@@ -5,6 +5,10 @@ export interface PlayerStory { player: string; tag: 'Trade' | 'Off-field' | 'Inj
 
 export const PLAYER_NEWS: PlayerStory[] = [
   {
+    player: 'K. Coleman', tag: 'Role', date: '2026-11-29', title: 'Coleman takes Long’s No.13 at Essendon',
+    body: 'The ex-Lion has Michael Long’s No.13 at the Bombers after being traded in on a four-year deal, and has been training since the early group returned this month. Essendon are keeping a close eye on a body that’s had an ACL, scopes, a hamstring and a concussion over three years. Bodega Boys kept him on a 66 average, so they need a clean run at half-back.',
+  },
+  {
     player: 'S. Cumming', tag: 'Role', date: '2026-11-27', title: 'Cumming handed Cotchin’s No.9',
     body: 'Richmond have pulled Trent Cotchin’s No.9 back out of the cupboard for Sam Cumming, who swaps from No.22 after a 14-game debut year interrupted by shoulder trouble. Cotchin gave it his blessing. A jumper doesn’t score points, but it shows where the Tigers rate him, and Ram Dawgs will hope a clean summer lifts that 59 average.',
   },
@@ -71,9 +75,5 @@ export const PLAYER_NEWS: PlayerStory[] = [
   {
     player: 'C. Warner', tag: 'Off-field', date: '2026-11-16', title: 'Warner rejoins Swans teammates',
     body: 'Warner was also at Monday’s session after police confirmed he won’t be charged, and says he’s just planning to get back into footy. His club ban was for the rest of 2026 only, so nothing is stopping a normal pre-season. Such Is Fyfe can pencil in a mid who averaged 92 last year for round 1.',
-  },
-  {
-    player: 'T. Greene', tag: 'Role', date: '2026-11-14', title: 'Greene settles in at Geelong',
-    body: 'Fresh off his free agency move from GWS, Greene says he expects a similar role at the Cats: mostly forward with a bit of midfield, and high half-forward an option. He’s 33 but still averaged 86 in 2026. If he gets those midfield minutes under Chris Scott, Serong So’Right have a handy forward-line keeper.',
   },
 ];
