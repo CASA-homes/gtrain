@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { Nav } from '@/components/Nav';
+import { InfoAutoClose } from '@/components/InfoAutoClose';
 import { getLeague, getMe } from '@/lib/data';
 import { createClient, currentLeagueId } from '@/lib/supabase/server';
 import { isSiteAdmin } from '@/lib/plan';
@@ -22,6 +23,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <>
       <Nav myTeamId={me.team_id} shortCode={me.is_guest ? 'G' : mine?.short_code ?? '?'} guest={!!me.is_guest} logo={mine?.logo_url ?? null} leagues={leagues} leagueId={lid} siteAdmin={siteAdmin} />
+      <InfoAutoClose />
       <main className="page">
         {picking && (
           <p className="su-prompt">

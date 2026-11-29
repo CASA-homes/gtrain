@@ -945,3 +945,7 @@
 .fn-stocks td a { color: inherit; text-decoration: none; } .fn-stocks td small { display: block; font-size: 11px; color: var(--muted); }
 .fn-stocks td.up { color: #1f7a43; } .fn-stocks td.dn { color: #c2462a; } .fn-stocks td small { color: inherit; opacity: .75; }
 .fn-stocks .mut { color: var(--muted); }
+/* Phones: info popups open as a card pinned to the bottom of the screen, full width, so they never run off the edge. */
+@media (max-width: 760px) {
+  .cs-pop { position: fixed; left: 12px; right: 12px; top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: auto; max-height: 70dvh; overflow-y: auto; z-index: 70; box-shadow: 0 -6px 30px rgb(0 0 0 / .25); }
+}

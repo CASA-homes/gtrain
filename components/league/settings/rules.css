@@ -40,7 +40,8 @@
 .rp-tip { position: relative; display: inline-flex; }
 .rp-tip > button { width: 18px; height: 18px; border-radius: 50%; border: 1px solid #aab3a6; background: #fff; font: italic 700 11px Georgia, serif; color: #4d554f; cursor: pointer; line-height: 1; padding: 0; }
 .rp-pop { position: absolute; z-index: 20; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); width: 260px; padding: 10px 12px; border-radius: 10px; background: var(--ink, #1c2420); color: #fff; font-size: 12.5px; line-height: 1.45; box-shadow: 0 6px 18px rgb(0 0 0 / .2); }
-@media (max-width: 560px) { .rp-dl > div, .rp-f { grid-template-columns: 1fr; gap: 2px; } .rp-f small { grid-column: 1; } .rp-pop { left: 0; transform: none; } }
+@media (max-width: 560px) { .rp-dl > div, .rp-f { grid-template-columns: 1fr; gap: 2px; } .rp-f small { grid-column: 1; } }
+@media (max-width: 760px) { .rp-pop { position: fixed; left: 12px; right: 12px; top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: auto; transform: none; z-index: 70; } }
 
 /* Settings grid: cards keep their own height so short ones don't leave empty boxes; the top row still lines up */
 .ls-grid { align-items: start; }
