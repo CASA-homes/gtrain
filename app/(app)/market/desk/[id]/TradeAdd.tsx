@@ -1,6 +1,13 @@
 'use client';
 // One club's "add to my side" row: type (player, pick, KT), then the asset, then who gets it (only asked with 3+ clubs).
 import { useState } from 'react';
+import { useFormStatus } from 'react-dom';
+
+/** Disabled while the add is being saved, so a double tap can't put the same asset on twice. */
+function AddButton({ disabled }: { disabled: boolean }) {
+  const { pending } = useFormStatus();
+  return <button className="btn dark" disabled={disabled || pending}>{pending ? 'Adding…' : '＋ Add'}</button>;
+}
 
 export interface TradeAsset { key: string; label: string; value: string }
 
@@ -39,7 +46,7 @@ export function TradeAdd({ from, toOptions, players, picks, bank, action }: {
           {toOptions.map((t) => <option key={t.id} value={t.id}>to {t.name}</option>)}
         </select>
       )}
-      <button className="btn dark" disabled={!value || (kind === 'kt' && bank != null && ktN > bank)}>＋ Add</button>
+      <AddButton disabled={!value || (kind === 'kt' && bank != null && ktN > bank)} />
       {kind === 'kt' && bank != null && ktN > bank && <span className="td-add-err">Only {bank.toLocaleString('en-AU')} KT in the bank</span>}
     </form>
   );

@@ -41,7 +41,8 @@ export async function addItem(deskId: string, form: FormData) {
     desk_id: deskId, from_team_id: from, to_team_id: to, added_by_team: me.team_id,
     player_id: kind === 'player' ? Number(raw) : null, pick_id: kind === 'pick' ? Number(raw) : null, kt: kind === 'kt' ? Number(raw) : null,
   });
-  back(deskId, error?.message);
+  // Already on the table (a double tap, or two tabs): nothing to do.
+  back(deskId, error && !/duplicate key|desk_items_(pick|player)/i.test(error.message) ? error.message : undefined);
 }
 
 export async function removeItem(deskId: string, itemId: string) {
