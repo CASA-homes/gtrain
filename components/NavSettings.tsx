@@ -44,7 +44,7 @@ export function NavSettings({ leagues, current, siteAdmin = false }: { leagues: 
             </div>
           </div>
           <div className="nset-sec">
-            <Link href="/account" className="nset-row" onClick={() => setOpen(false)}><b>Profile</b><span>Email and password</span></Link>
+            <Link href="/account" className="nset-row" onClick={() => setOpen(false)}><b>Profile</b><span>Details, app, delete account</span></Link>
             <Link href="/league" className="nset-row" onClick={() => setOpen(false)}><b>My league</b><span>{here?.name ?? 'League'}{here?.is_commish ? ' · commish' : ''}</span></Link>
             {here?.is_commish && <Link href="/league/settings" className="nset-row" onClick={() => setOpen(false)}><b>League settings</b><span>Invite coaches, rules</span></Link>}
             {siteAdmin && <Link href="/admin" className="nset-row" onClick={() => setOpen(false)}><b>Site admin</b><span>Every league, users, health</span></Link>}
