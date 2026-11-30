@@ -499,7 +499,7 @@ export function statusFromRank(rank: number): Status {
 }
 
 export const AGE_PHASES = [
-  { name: 'Youngsters', range: 'under 23', from: 0 },
+  { name: 'Developing', range: 'Under 23', from: 0 },
   { name: 'Near-prime', range: '23–24', from: 23 },
   { name: 'Prime', range: '25–27', from: 25 },
   { name: 'Matured', range: '28–30', from: 28 },

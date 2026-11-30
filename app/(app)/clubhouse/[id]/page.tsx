@@ -210,14 +210,18 @@ async function SquadHome({ league, teamId, me, isMine, legacy }: { league: Await
   const highlights = <PlayerHighlights players={a.players} all={league.players} clubName={a.team.name} />;
   return (
     <>
-      <div className="ch-top2">
-        <ClubNews teamId={a.team.id} mine={isMine} scout={isMine ? scout : null} listingOffers={listingOffers} />
-        <ClubMatchups league={league} teamId={a.team.id} legacy={legacy} />
-      </div>
+      {/* Club news is the coach's inbox. Anyone else sees Starting Squad straight away, with Matchups at the top of the right column. */}
+      {isMine && (
+        <div className="ch-top2">
+          <ClubNews teamId={a.team.id} mine scout={scout} listingOffers={listingOffers} />
+          <ClubMatchups league={league} teamId={a.team.id} legacy={legacy} />
+        </div>
+      )}
 
       {(show('highlights') || show('lines')) && <div className="ch-mtop">{show('highlights') && highlights}{show('lines') && <div className="card" style={{ padding: 14 }}>{lineStrength}</div>}</div>}
 
       <ClubhouseSplit players={rows} teamId={a.team.id} editable={isMine} saved={a.lineupSaved} shape={kc0.settings?.lineup}>
+        {!isMine && <ClubMatchups league={league} teamId={a.team.id} legacy={legacy} />}
         {show('highlights') && <div className="ch-desk">{highlights}</div>}
 
         {(show('lines') || show('ages')) && (<div className="ch-pair">
@@ -231,8 +235,9 @@ async function SquadHome({ league, teamId, me, isMine, legacy }: { league: Await
             </div>
             {avgAge != null ? (
               <>
-                <span style={{ font: '600 20px var(--font)', letterSpacing: '-.02em' }}>{AGE_PHASES[agePhase(avgAge)].name}</span>
-                <StepBar steps={AGE_PHASES.map((p) => ({ name: p.name, sub: p.range }))} active={agePhase(avgAge)} colours={[C.green2, C.green4, C.green5, C.green3, C.yellow]} />
+                <span style={{ font: '600 20px var(--font)', letterSpacing: '-.02em' }}>{AGE_PHASES[agePhase(avgAge)].name} <span className="muted" style={{ font: '500 12px var(--mono)', letterSpacing: 0 }}>{AGE_PHASES[agePhase(avgAge)].range}</span></span>
+                {/* Only the ages sit under the bar (the phase names are too long for five narrow columns); the active phase is named above. */}
+                <StepBar steps={AGE_PHASES.map((p) => ({ name: p.range.replace('Under ', '<') }))} active={agePhase(avgAge)} colours={[C.green2, C.green4, C.green5, C.green3, C.yellow]} />
               </>
             ) : (
               <span className="muted" style={{ fontSize: 13 }}>
@@ -279,7 +284,7 @@ async function SquadHome({ league, teamId, me, isMine, legacy }: { league: Await
             </div>,
           ]} />
 
-          <ListHealth teamId={a.team.id} teamName={a.team.name} />
+          {isMine && <ListHealth teamId={a.team.id} teamName={a.team.name} />}
 
           <div className="card" style={{ padding: '10px 14px 6px', display: 'flex', flexDirection: 'column', gap: 4, background: C.ink, color: '#f4f2ea', border: 0 }}>
             <span className="eyebrow" style={{ color: '#b9c4b6' }}>Premiership window</span>
@@ -340,7 +345,7 @@ async function SquadHome({ league, teamId, me, isMine, legacy }: { league: Await
           </div>
         </section>)}
 
-        {show('cuts') && (<section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {isMine && show('cuts') && (<section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div className="row-between"><h2 className="h2">Cut candidates</h2><span className="muted" style={{ fontSize: 12 }}>Weakest and oldest, by projected scoring 2027–29</span></div>
           <div className="card" style={{ overflow: 'hidden' }}>
             {gone.map((p, i) => (

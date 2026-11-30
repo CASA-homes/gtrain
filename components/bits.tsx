@@ -101,7 +101,7 @@ export function StepBar({ steps, active, colours }: { steps: { name: string; sub
       {steps.map((s, i) => (
         <div key={s.name} style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
           <span style={{ height: 6, borderRadius: 3, background: i === active ? colours[i] : C.empty }} />
-          <span style={{ fontSize: 11, lineHeight: 1.25, ...(i === active ? { fontWeight: 600 } : { color: C.muted }) }}>{s.name}</span>
+          <span title={s.name} style={{ fontSize: 11, lineHeight: 1.25, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', ...(i === active ? { fontWeight: 600 } : { color: C.muted }) }}>{s.name}</span>
           {s.sub && <span className="mono muted" style={{ fontSize: 10 }}>{s.sub}</span>}
         </div>
       ))}
