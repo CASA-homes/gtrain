@@ -15,7 +15,54 @@ const COLS: { k: SortKey; label: string }[] = [
   { k: 'chg', label: 'Change' }, { k: 'value', label: 'Value' }, { k: 'net', label: 'Sell today' },
 ];
 
-export function StockOwnership({ rows, rules, bank, mine }: { rows: Holding[]; rules: ShareRules; bank: number; mine: boolean }) {
+export interface HistoryPoint { day: string; profit: number; value: number }
+
+const fmtDay = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
+
+/** Profit over time: market value of what's held, minus what it cost (with fees), plus profit banked from sales. */
+function ProfitChart({ points }: { points: HistoryPoint[] }) {
+  const [hover, setHover] = useState<number | null>(null);
+  // Start from zero the day before the first trade, so the line shows the climb (or dip) from nothing.
+  const pts = points.length ? [{ day: '', profit: 0, value: 0 }, ...points] : [];
+  if (pts.length < 2) return null;
+  const W = 640, H = 150, P = { l: 8, r: 8, t: 14, b: 22 };
+  const ys = pts.map((p) => p.profit);
+  const hi = Math.max(0, ...ys), lo = Math.min(0, ...ys), span = hi - lo || 1;
+  const x = (i: number) => P.l + (i * (W - P.l - P.r)) / (pts.length - 1);
+  const y = (v: number) => P.t + ((hi - v) / span) * (H - P.t - P.b);
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.profit).toFixed(1)}`).join(' ');
+  const area = `${line} L${x(pts.length - 1).toFixed(1)},${y(0).toFixed(1)} L${x(0).toFixed(1)},${y(0).toFixed(1)} Z`;
+  const last = pts[pts.length - 1];
+  const up = last.profit >= 0;
+  const h = hover != null ? pts[hover] : null;
+  return (
+    <div className="fn-pchart">
+      <div className="fn-pchart-h">
+        <span>Profit over time</span>
+        <b className={(h ?? last).profit >= 0 ? 'up' : 'dn'}>{sg((h ?? last).profit)}</b>
+        <em>{h ? (h.day ? fmtDay(h.day) : 'Start') : 'Today'}</em>
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Portfolio profit over time, now ${sg(last.profit)}`}
+        onMouseLeave={() => setHover(null)}
+        onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); const i = Math.round(((e.clientX - r.left) / r.width * W - P.l) / ((W - P.l - P.r) / (pts.length - 1))); setHover(Math.max(0, Math.min(pts.length - 1, i))); }}>
+        <defs>
+          <clipPath id="pc-up"><rect x="0" y="0" width={W} height={y(0)} /></clipPath>
+          <clipPath id="pc-dn"><rect x="0" y={y(0)} width={W} height={H} /></clipPath>
+        </defs>
+        <path d={area} fill="#2e8a52" opacity=".14" clipPath="url(#pc-up)" />
+        <path d={area} fill="#c8432a" opacity=".14" clipPath="url(#pc-dn)" />
+        <line x1={P.l} x2={W - P.r} y1={y(0)} y2={y(0)} stroke="#9aa39b" strokeDasharray="3 4" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+        <path d={line} fill="none" stroke="#2e8a52" strokeWidth="2.2" clipPath="url(#pc-up)" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+        <path d={line} fill="none" stroke="#c8432a" strokeWidth="2.2" clipPath="url(#pc-dn)" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+        {hover != null && <line x1={x(hover)} x2={x(hover)} y1={P.t} y2={H - P.b} stroke="#151a16" strokeOpacity=".25" vectorEffect="non-scaling-stroke" />}
+        <circle cx={x(hover ?? pts.length - 1)} cy={y((h ?? last).profit)} r="4" fill={(h ?? last).profit >= 0 ? '#2e8a52' : '#c8432a'} />
+      </svg>
+      <div className="fn-pchart-x"><span>{fmtDay(points[0].day)}</span><span className={up ? 'up' : 'dn'}>{up ? 'In profit' : 'Down'} on market value</span><span>Today</span></div>
+    </div>
+  );
+}
+
+export function StockOwnership({ rows, rules, bank, mine, history = [] }: { rows: Holding[]; rules: ShareRules; bank: number; mine: boolean; history?: HistoryPoint[] }) {
   const [sheet, setSheet] = useState<ShareTarget | null>(null);
   // Click a column to sort by it (biggest first; click again to flip). Player sorts A–Z first.
   const [sort, setSort] = useState<{ k: SortKey; dir: 1 | -1 } | null>(null);
@@ -42,6 +89,7 @@ export function StockOwnership({ rows, rules, bank, mine }: { rows: Holding[]; r
         <div><span>Gain</span><b className={value - paid > 0 ? 'up' : value - paid < 0 ? 'dn' : ''}>{sg(value - paid)}</b></div>
         <div><span>If you sold all today, after fees and tax</span><b className={rows.length ? (back - paid >= 0 ? 'up' : 'dn') : ''}>{kt(back)}</b></div>
       </div>
+      {history.length > 0 && <ProfitChart points={history} />}
       {rows.length ? (
         <div className="fn-stocks">
           <table>

@@ -125,6 +125,8 @@ export async function ClubFinances({ teamId }: { teamId: number }) {
     return { id: h.player_id, name: name(h.player_id), sub: [p?.positions.join('/'), p?.afl_club].filter(Boolean).join(' · '), qty: h.qty, cost: h.cost_kt,
       price: d.rates.get(h.player_id) ?? 10, sold: soldBy.get(h.player_id) ?? h.qty, games: p?.career_games ?? 0, season: sz };
   }).sort((a, b) => b.price * b.qty - a.price * a.qty);
+  const { data: histRows } = await (await createClient()).rpc('kc_share_history', { t: teamId });
+  const shareHistory = ((histRows ?? []) as { day: string; value: number; cost: number; realised: number }[]).map((r) => ({ day: r.day, profit: r.value - r.cost + r.realised, value: r.value }));
   const shPaid = holdings.reduce((t, h) => t + h.cost, 0);
   const shValue = holdings.reduce((t, h) => t + h.price * h.qty, 0);
   const emptySpots = Math.max(0, 33 - club.list.size);
@@ -285,7 +287,7 @@ export async function ClubFinances({ teamId }: { teamId: number }) {
         </div>
 
         <div className="fn-pane fn-p4">
-          <StockOwnership rows={holdings} rules={shRules} bank={club.bank} mine={mine} />
+          <StockOwnership rows={holdings} rules={shRules} bank={club.bank} mine={mine} history={shareHistory} />
         </div>
 
         <div className="fn-pane fn-p1">
