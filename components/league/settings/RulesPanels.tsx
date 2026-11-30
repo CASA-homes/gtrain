@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition, type ReactNode } from 'react';
-import { saveFines, saveKeepersDraft, saveMilestones, saveScoring, saveTeamStructure, type Res } from '@/app/(app)/league/settings/actions';
+import { saveClauseRules, saveFines, saveKeepersDraft, saveMilestones, saveScoring, saveTeamStructure, type Res } from '@/app/(app)/league/settings/actions';
 import { DRAFT_ORDERS, FORMULA_KEYS, draftRounds, type LeagueRules, type Pos4 } from '@/lib/league-rules';
 import './rules.css';
 
@@ -267,6 +267,29 @@ export function FinesPanel({ commish, rules }: { commish: boolean; rules: League
         <Num label="Lopsided trade (per offence)" value={f.lopsided_trade} set={(v) => setF({ ...f, lopsided_trade: v })} min={0} max={1000} suffix="$" />
       </>}
       onSave={() => saveFines(f)}
+    />
+  );
+}
+
+/** Release clauses: the retention fee an owner pays to keep a player whose clause was paid. */
+export function ClausePanel({ commish, retainPct, levyPct, maxBuys }: { commish: boolean; retainPct: number; levyPct: number; maxBuys: number }) {
+  const [p, setP] = useState(String(retainPct));
+  const opts = Array.from({ length: 11 }, (_, i) => i * 10).map((n) => [String(n), n === 0 ? 'No KT: salary only' : n === 100 ? '100%: full match' : `${n}% of the clause`] as [string, string]);
+  const label = (n: number) => (n === 0 ? 'None: they only match the salary' : n === 100 ? 'The full clause (full match)' : `${n}% of the clause`);
+  return (
+    <Card title="Release clauses" commish={commish}
+      note={<>When a club pays a player’s clause, his owner has 48 hours to keep him. Keeping him means taking on the buyer’s salary terms plus the retention fee, which goes to the league bank. The buyer always gets their KT back. No answer in 48 hours and he goes.</>}
+      rows={[
+        ['Retention fee', label(retainPct)],
+        ['Time to decide', '48 hours, then the sale completes automatically'],
+        ['If he goes', `Owner gets the clause less the ${levyPct}% levy. He moves now in a transfer window, otherwise at season’s end`],
+        ['Clauses per window', `${maxBuys} per club`],
+      ]}
+      form={<>
+        <Sel label="Retention fee" value={p} set={(v) => setP(v)} options={opts} />
+        <small className="muted" style={{ fontSize: 12 }}>Example: a 400 KT clause costs the owner {Math.round(400 * Number(p) / 100)} KT to keep the player.</small>
+      </>}
+      onSave={() => saveClauseRules({ retain_pct: Number(p) })}
     />
   );
 }

@@ -138,7 +138,7 @@ function ClauseDialog({ r, buy, settings, onClose }: { r: CtRow; buy: BuyInfo; s
         </div>
         <ul className="cd-rules">
           <li><b>Pay the clause.</b> {kt(price)} up front, held for 48 hours.</li>
-          <li><b>His club gets 48 hours to match.</b> To keep him they pay the same {kt(price)} (burned) and give him your terms. Your KT comes back.</li>
+          <li><b>His club gets 48 hours to decide.</b> To keep him they take on your terms{(settings.retain_pct ?? 50) > 0 ? <> and pay a {kt(Math.floor(price * (settings.retain_pct ?? 50) / 100))} retention fee</> : null}. If they do, your {kt(price)} comes back in full. If not, he’s yours {buy.windowOpen ? 'straight away' : 'at season’s end'}.</li>
           <li><b>No match and he’s yours</b>, on your terms. He moves {when}.</li>
           <li><b>Any time of year.</b> {buy.maxBuys} clause offers per period ({buy.used} used). Balance your list by delisting when the window opens.</li>
           <li><b>Cap.</b> {k$(sal)} has to fit under your {k$(buy.seasonCap)} cap for {buy.joinSeason} ({k$(Math.max(0, buy.capRoom))} room).</li>
@@ -147,7 +147,7 @@ function ClauseDialog({ r, buy, settings, onClose }: { r: CtRow; buy: BuyInfo; s
         {msg?.ok ? note : (
           <>
             <button type="button" className="kc-btn cd-go" disabled={pending || blockers.length > 0}
-              onClick={() => go(() => buyClause(r.id, years), `Pay ${kt(price)} for ${r.name}’s release clause and offer him ${years} year${years > 1 ? 's' : ''} at ${k$(sal)}? ${buy.clubName} get 48 hours to match.`)}>
+              onClick={() => go(() => buyClause(r.id, years), `Pay ${kt(price)} for ${r.name}’s release clause and offer him ${years} year${years > 1 ? 's' : ''} at ${k$(sal)}? ${buy.clubName} get 48 hours to keep him.`)}>
               {pending ? 'Paying…' : `Pay the clause · ${kt(price)}`}
             </button>
             {note}

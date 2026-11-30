@@ -39,9 +39,9 @@ export async function ClubContracts({ teamId }: { teamId: number }) {
 
   const statusOf = (c: Contract): [CtStatus, string] => {
     const cl = pendingClaim.get(c.id);
-    if (cl) return ['claim', `Clause paid by ${team(cl.buyer_team)}`];
+    if (cl) return ['claim', `Clause paid by ${team(cl.buyer_team)} · keep him by ${new Date(cl.expires_at).toLocaleString('en-AU', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Perth' })} or he leaves`];
     const lv = leaving.get(c.player_id);
-    if (lv) return ['moving', `Signed with ${team(lv.team_id)} · moves at season end`];
+    if (lv) return ['moving', `Departing end of ${s.season} → ${team(lv.team_id)}`];
     const fa = faOf.get(c.player_id);
     if (fa) return ['pending', `Free agent · ${fa.offers} offer${fa.offers === 1 ? '' : 's'}${fa.closes_at ? ` · week ends ${new Date(fa.closes_at).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Australia/Perth' })}` : ''}`];
     const ext = ownNext.get(c.player_id);
@@ -96,14 +96,14 @@ export async function ClubContracts({ teamId }: { teamId: number }) {
   const uncontracted = [...club.list].filter((pid) => !d.byPlayer.has(pid)).map((pid) => d.players.get(pid)).filter((p): p is NonNullable<typeof p> => !!p);
   // One-year deals (final year, yellow) sit with the rest of the signed list, keeping their yellow fill. Players
   // signed with another club for next season stay here in purple: he still plays for you until season's end.
-  const underContract = [...rows.filter((r) => !r.tone), ...rows.filter((r) => r.tone === 'amber'), ...rows.filter((r) => r.tone === 'moving')];
+  const underContract = [...rows.filter((r) => r.tone === 'red'), ...rows.filter((r) => !r.tone), ...rows.filter((r) => r.tone === 'amber'), ...rows.filter((r) => r.tone === 'moving')];
   const unsignedRows: CtRow[] = uncontracted.map((p) => ({
       id: -p.id, playerId: p.id, name: p.full_name ?? p.name, positions: p.positions ?? [], club: p.afl_club ?? null, age: playerAge(p), avg: p.average ?? null,
       games: p.games ?? 0, salary: null, base: 0, rate: d.rates.get(p.id) ?? 0, start: null, end: null, yearsLeft: 0, tier: 'standard' as const, clause: null,
       status: 'none' as const, statusLabel: setup ? `Unsigned · goes to the draft pool on ${deadline || 'deadline day'}` : 'No contract · free agent', homeGrown: false, extEnd: null, extSalary: null, onAuction: false, dead: 0,
       trend: valueTrend(p), tone: setup ? 'unsigned' as const : 'fa' as const,
     })).sort((a, b) => b.rate - a.rate);
-  const faRows: CtRow[] = [...rows.filter((r) => r.tone === 'red' || r.tone === 'fa'), ...(setup ? [] : unsignedRows)];
+  const faRows: CtRow[] = [...rows.filter((r) => r.tone === 'fa'), ...(setup ? [] : unsignedRows)];
   const provCount = contracts.filter((c) => c.provisional).length;
   const room = club.keeperCapNow - club.salary;
 
@@ -134,24 +134,54 @@ export async function ClubContracts({ teamId }: { teamId: number }) {
           <div className="cs-k"><span>{s.season} salary</span><b>{moneyK(club.salary)}<small> / {moneyK(club.keeperCapNow)}</small></b><em className={room < 0 ? 'kc-down' : 'kc-up'}>{room < 0 ? `${moneyK(-room)} over` : `${moneyK(room)} room`}</em></div>
         </div>
       </section>
-      {canManage && incomingClaims.length > 0 && (
-        <section className="kc-card warn" aria-labelledby="clm-h">
-          <h2 id="clm-h">Release clause paid · decide within 48 hours</h2>
-          <p className="kc-sub">Match by paying the same amount (it’s burned and the buyer is refunded) and giving him the buyer’s terms. Or let him go: you get the fee less the {s.levy_pct}% levy, and he moves {windowOpen ? 'straight away (the window is open)' : `at the end of ${s.season}, playing out the season with you`}. No answer in 48 hours and he goes.</p>
-          {incomingClaims.map((c) => {
-            const con = d.active.find((x) => x.id === c.contract_id);
-            return (
-              <div key={c.id} className="kc-kv" style={{ alignItems: 'center', flexWrap: 'wrap', paddingTop: 12 }}>
-                <span style={{ color: 'var(--ink)' }}><b>{name(c.player_id)}</b> · {team(c.buyer_team)} paid {kt(c.price_kt)}{c.offer_years && c.offer_salary_k ? <> and offer {c.offer_years} yr{c.offer_years > 1 ? 's' : ''} at {money(c.offer_salary_k)}</> : con ? ` · ${money(con.salary_k)} to ${con.end_season}` : ''} · <KcClock endsAt={c.expires_at} /> left</span>
-                <span style={{ display: 'inline-flex', gap: 8 }}>
-                  <RunButton run="match" id={c.id} small kind="dark" label={`Match · ${kt(c.price_kt)}`} disabled={club.bank < c.price_kt} confirmText={`Pay ${kt(c.price_kt)} to keep ${name(c.player_id)}?${c.offer_years && c.offer_salary_k ? ` He stays on ${team(c.buyer_team)}’s terms: ${c.offer_years} year${c.offer_years > 1 ? 's' : ''} at ${money(c.offer_salary_k)}.` : ''}`} />
-                  <RunButton run="complete" id={c.id} small kind="plain" label="Let him go" confirmText={`Let ${name(c.player_id)} go? You get ${kt(c.price_kt - Math.floor((c.price_kt * s.levy_pct) / 100))} now and he moves ${windowOpen ? 'straight away' : 'at season end'}.`} />
-                </span>
+      {canManage && incomingClaims.map((c) => {
+        const con = d.active.find((x) => x.id === c.contract_id);
+        const p = d.players.get(c.player_id);
+        const retain = s.retain_pct ?? 50;
+        const fee = Math.floor((c.price_kt * retain) / 100);
+        const levy = Math.floor((c.price_kt * s.levy_pct) / 100);
+        const offerSal = c.offer_salary_k ?? con?.salary_k ?? 0;
+        const offerYrs = c.offer_years ?? (con ? Math.max(1, con.end_season - s.season + 1) : 1);
+        const capYear = windowOpen ? s.season : s.season + 1;
+        const capAfter = committed(teamId, capYear) - (con?.salary_k ?? 0) + offerSal;
+        const keepEnd = capYear + offerYrs - 1;
+        const short = fee > club.bank;
+        const overCap = capAfter > s.season_cap_k;
+        return (
+          <section key={c.id} className="kc-card clm-card" aria-labelledby={`clm-${c.id}`}>
+            <div className="clm-top">
+              <h2 id={`clm-${c.id}`}>Release clause paid</h2>
+              <span className="clm-clock"><KcClock endsAt={c.expires_at} /> left</span>
+            </div>
+            <div className="clm-who">
+              <b>{p?.full_name ?? name(c.player_id)}</b>
+              <span>{(p?.positions ?? []).join('/')}{p ? ` · ${playerAge(p) ?? ''}` : ''} · {d.teams.find((t) => t.id === c.buyer_team)?.name ?? team(c.buyer_team)} paid {kt(c.price_kt)}</span>
+            </div>
+            <div className="clm-deals">
+              <div><span>His deal now</span><b>{con ? `${money(con.salary_k)} to ${con.end_season}` : '–'}</b></div>
+              <div><span>Their offer</span><b>{money(offerSal)} · {offerYrs} yr{offerYrs > 1 ? 's' : ''}</b></div>
+            </div>
+            <div className="clm-opts">
+              <div className="clm-opt">
+                <h3>Keep him</h3>
+                <p>{fee > 0 ? <>Pay {kt(fee)} ({retain}% of the clause) into the league bank. </> : <>No KT needed. </>}He stays on their terms: {money(offerSal)} to {keepEnd}. {d.teams.find((t) => t.id === c.buyer_team)?.short_code ?? 'They'} get their {kt(c.price_kt)} back.</p>
+                <p className="clm-after">Cap {capYear}: {money(capAfter)} of {money(s.season_cap_k)}{overCap ? ' · over the cap' : ''} · Bank after: {kt(club.bank - fee)}</p>
+                <RunButton run="match" id={c.id} kind="dark" label={fee > 0 ? `Keep him · ${kt(fee)}` : 'Keep him'} disabled={short || overCap}
+                  confirmText={`Keep ${name(c.player_id)}? ${fee > 0 ? `${kt(fee)} leaves your bank for good. ` : ''}His salary becomes ${money(offerSal)} a year, to ${keepEnd}. You can only keep him this way once this season.`} />
+                {short && <small className="clm-warn">You need {kt(fee)} and have {kt(club.bank)}.</small>}
+                {overCap && <small className="clm-warn">His new salary would take you over the {capYear} cap. Clear room first.</small>}
               </div>
-            );
-          })}
-        </section>
-      )}
+              <div className="clm-opt">
+                <h3>Let him go</h3>
+                <p>You get {kt(c.price_kt - levy)} now ({kt(c.price_kt)} less the {s.levy_pct}% levy). {windowOpen ? 'The window is open, so he leaves straight away.' : `He plays out ${s.season} with you and moves at season’s end.`}</p>
+                <RunButton run="complete" id={c.id} kind="plain" label={`Let him go · +${kt(c.price_kt - levy)}`}
+                  confirmText={`Let ${name(c.player_id)} go? You get ${kt(c.price_kt - levy)} now and he ${windowOpen ? 'leaves straight away' : 'moves at season’s end'}.`} />
+              </div>
+            </div>
+            <p className="clm-foot">No answer in 48 hours and he goes, as if you’d let him go.</p>
+          </section>
+        );
+      })}
 
       {canManage && myPendingFas.length > 0 && (
         <section className="kc-card" aria-labelledby="pfa-h">
@@ -216,7 +246,7 @@ export async function ClubContracts({ teamId }: { teamId: number }) {
           <h2 id="ct-h">Contracts</h2>
           {windowOpen && <span className="kc-tag exp">Window open · clause levels locked</span>}
         </div>
-        <ContractsTable title="Under contract" note="Everyone signed, including extensions. Light yellow: final year, re-sign before it runs out. Purple: signed with another club for next season, plays for you until season’s end." rows={underContract} settings={s} years={years} canManage={canManage} mine={mine} windowOpen={windowOpen} buy={buy} deadline={setup ? deadline : null} />
+        <ContractsTable title="Under contract" note="Everyone signed, including extensions. Red: a club has paid his release clause, decide within 48 hours. Light yellow: final year, re-sign before it runs out. Purple: departing, signed with another club for next season and plays for you until season’s end." rows={underContract} settings={s} years={years} canManage={canManage} mine={mine} windowOpen={windowOpen} buy={buy} deadline={setup ? deadline : null} />
       </section>
 
       <section className="kc-card rk-card" id="rookie" aria-labelledby="rk-h" data-tour="rookie">

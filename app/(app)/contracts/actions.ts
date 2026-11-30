@@ -63,13 +63,13 @@ export async function settleAuction(auctionId: number) {
   return run('kc_settle', { aid: auctionId }, (d) => (d === 'sold' ? 'Sold. He joins the winner at season end.' : d === 'unsold' ? 'No valid bids: he stays put.' : 'Auction closed.'));
 }
 export async function buyClause(contractId: number, years: number) {
-  return run('kc_buy', { cid: contractId, p_years: years }, () => 'Clause paid. His club has 48 hours to match. If they don’t, he signs with you and moves at the next window.');
+  return run('kc_buy', { cid: contractId, p_years: years }, () => 'Clause paid. His club has 48 hours to keep him. If they don’t, he’s yours: straight away if a window is open, otherwise at season’s end.');
 }
 export async function matchClaim(claimId: number) {
-  return run('kc_match', { claim_id: claimId }, () => 'Matched. He stays on the new terms and the buyer gets their tokens back.');
+  return run('kc_match', { claim_id: claimId }, () => 'Kept. He stays on the new terms, the retention fee went to the league bank and the buyer got their KT back.');
 }
 export async function completeClaim(claimId: number) {
-  return run('kc_complete_claim', { claim_id: claimId }, (d) => (d === 'completed' ? 'Done. He’s signed with his new club and moves at the next window. Tokens paid, less the levy.' : 'The buy fell through and the buyer was refunded.'));
+  return run('kc_complete_claim', { claim_id: claimId }, (d) => (d === 'completed' ? 'Done. He’s signed with his new club. The fee is in your bank, less the levy.' : 'The buy fell through and the buyer was refunded.'));
 }
 /** Commish: set the contract deadline, or null to go back to one month before the draft. */
 export async function setDeadline(at: string | null) {

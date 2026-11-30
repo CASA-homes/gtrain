@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import { PushToggle } from '@/components/PushToggle';
 import { switchLeague } from '@/app/actions/league';
 
 export type MyLeague = { id: number; name: string; is_commish: boolean };
@@ -48,6 +49,7 @@ export function NavSettings({ leagues, current, siteAdmin = false }: { leagues: 
             {here?.is_commish && <Link href="/league/settings" className="nset-row" onClick={() => setOpen(false)}><b>League settings</b><span>Invite coaches, rules</span></Link>}
             {siteAdmin && <Link href="/admin" className="nset-row" onClick={() => setOpen(false)}><b>Site admin</b><span>Every league, users, health</span></Link>}
           </div>
+          <PushToggle />
           {leagues.length > 1 && (
             <div className="nset-sec">
               <span className="nset-h">Switch league</span>

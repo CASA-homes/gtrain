@@ -94,6 +94,14 @@ export async function saveFines(v: LeagueRules['fines']): Promise<Res> {
   return done(await saveRules({ fines: f as LeagueRules['fines'] }), 'Fines saved.');
 }
 
+/** Release clauses: how much of the clause the owner pays (to the league bank) to keep his player. 0-100%. */
+export async function saveClauseRules(v: { retain_pct: number }): Promise<Res> {
+  if (!(await commish())) return { ok: false, message: 'Only the commish can change release clause rules.' };
+  const pct = int(v.retain_pct, 0, 100);
+  if (pct == null) return { ok: false, message: 'The retention fee goes from 0% to 100% of the clause.' };
+  return done(await saveKc({ retain_pct: pct }), pct === 0 ? 'Owners keep a player by matching the salary only.' : `Owners pay ${pct}% of the clause to keep a player.`);
+}
+
 export async function saveBankStart(kt: number): Promise<Res> {
   if (!(await commish())) return { ok: false, message: 'Only the commish can set the league bank.' };
   const n = int(kt, 0, 100000);

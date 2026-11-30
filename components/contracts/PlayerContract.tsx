@@ -58,7 +58,7 @@ export async function PlayerContractStrip({ playerId, ownerTeamId }: { playerId:
   const { s, c, next, fa, claim, team, holder, rate, clause, leaving } = x;
   // Contract status: a short label in its own cell, the full story in the tooltip.
   let status = c ? `${yearsLeft(s, c)} yrs left` : holder ? 'No contract' : 'Unsigned'; let full = status; let tone = '';
-  if (claim) { status = 'Clause paid'; full = `Clause paid by ${team(claim.buyer_team)}. ${team(claim.seller_team)} can match`; tone = 'warn'; }
+  if (claim) { status = 'Clause paid'; full = `Clause paid by ${team(claim.buyer_team)}. ${team(claim.seller_team)} have 48 hours to keep him`; tone = 'warn'; }
   else if (leaving && next) { status = 'Signed elsewhere'; full = `Joins ${team(next.team_id)} at season end · ${short(next.salary_k)} to ${next.end_season}`; tone = 'move'; }
   else if (fa) { status = 'Free agent'; full = `Free agent · ${fa.offers} offer${fa.offers === 1 ? '' : 's'}`; tone = 'fa'; }
   else if (c && isFinalYear(s, c) && next) { status = `Extended to ${next.end_season}`; full = `Extended to ${next.end_season} at ${short(next.salary_k)}`; tone = 'ok'; }
@@ -83,7 +83,7 @@ export async function PlayerContractRow({ playerId, ownerTeamId }: { playerId: n
   if (!x) return null;
   const { s, c, next, fa, claim, team, holder, clause, leaving } = x;
   let status = c ? `${yearsLeft(s, c)} yr${yearsLeft(s, c) === 1 ? '' : 's'} left` : holder ? 'No contract' : 'Unsigned'; let full = status; let tone = c ? 'ok' : 'warn';
-  if (claim) { status = 'Clause paid'; full = `Clause paid by ${team(claim.buyer_team)}. ${team(claim.seller_team)} can match`; tone = 'red'; }
+  if (claim) { status = 'Clause paid'; full = `Clause paid by ${team(claim.buyer_team)}. ${team(claim.seller_team)} have 48 hours to keep him`; tone = 'red'; }
   else if (leaving && next) { status = 'Signed elsewhere'; full = `Joins ${team(next.team_id)} at season end · ${short(next.salary_k)} to ${next.end_season}`; tone = 'move'; }
   else if (fa) { status = 'Free agent'; full = `Free agent · ${fa.offers} offer${fa.offers === 1 ? '' : 's'}`; tone = 'fa'; }
   else if (c && isFinalYear(s, c) && next) { status = `Extended to ${next.end_season}`; full = `Extended to ${next.end_season} at ${short(next.salary_k)}`; tone = 'ok'; }

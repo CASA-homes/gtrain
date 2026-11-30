@@ -2835,6 +2835,7 @@ button.md-slot:hover { border-color: #cdd2cb; }
 .nset-row b { font: 600 13.5px var(--font); } .nset-row span { font-size: 12px; color: var(--muted); }
 .nset-row.cur b::after { content: ' ✓'; color: #2f5d46; }
 .nset-row:disabled { cursor: default; }
+.nset-note { font-size: 12px; color: var(--muted); padding: 2px 8px 4px; line-height: 1.45; }
 .nset-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 3px; border-radius: 10px; background: #eef0ec; }
 .nset-seg button { border: 0; background: none; padding: 6px; border-radius: 8px; font: 600 13px var(--font); color: var(--muted); cursor: pointer; }
 .nset-seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .08); }

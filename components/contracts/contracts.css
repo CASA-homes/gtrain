@@ -949,3 +949,24 @@
 @media (max-width: 760px) {
   .cs-pop { position: fixed; left: 12px; right: 12px; top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: auto; max-height: 70dvh; overflow-y: auto; z-index: 70; box-shadow: 0 -6px 30px rgb(0 0 0 / .25); }
 }
+
+/* Release clause decision card (owner) */
+.clm-card { border: 1.5px solid #d96a4a; display: flex; flex-direction: column; gap: 12px; }
+.clm-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.clm-top h2 { margin: 0; }
+.clm-clock { font: 600 12px var(--mono); color: #a23d27; background: #fbe4dd; border-radius: 99px; padding: 4px 10px; white-space: nowrap; }
+.clm-who { display: flex; flex-direction: column; gap: 2px; }
+.clm-who b { font-size: 16px; } .clm-who span { font-size: 13px; color: var(--muted); }
+.clm-deals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.clm-deals > div { background: var(--sunk, #f3f5f0); border-radius: 10px; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; }
+.clm-deals span { font-size: 12px; color: var(--muted); } .clm-deals b { font-size: 15px; }
+.clm-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.clm-opt { border: 1px solid var(--khq-line, #e4e7e1); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.clm-opt h3 { margin: 0; font-size: 15px; }
+.clm-opt p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.clm-opt .clm-after { font-size: 12px; color: var(--ink); }
+.clm-opt > button, .clm-opt .kc-btn { align-self: stretch; justify-content: center; }
+.clm-warn { font-size: 12px; color: #a23d27; }
+.clm-foot { margin: 0; font-size: 12px; color: var(--muted); }
+@media (max-width: 640px) { .clm-opts { grid-template-columns: 1fr; } }
+.theme-dark .clm-clock { background: #4a2219; color: #f3a58f; }

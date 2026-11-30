@@ -24,7 +24,7 @@ export async function ContractsStrip({ teamId, mine }: { teamId: number; mine: b
   const alerts: { text: string; href: string; tone: 'err' | 'warn' }[] = [];
   if (mine) {
     for (const c of d.claims.filter((x) => x.status === 'pending' && x.seller_team === teamId))
-      alerts.push({ text: `${team(c.buyer_team)} paid ${name(c.player_id)}'s clause (${kt(c.price_kt)}). Match or let him go.`, href: `${base}?view=contracts`, tone: 'err' });
+      alerts.push({ text: `${team(c.buyer_team)} paid ${name(c.player_id)}'s clause (${kt(c.price_kt)}). Keep him or let him go within 48 hours.`, href: `${base}?view=contracts`, tone: 'err' });
     const offers = d.freeAgents.filter((f) => f.kind === 'pending' && f.ex_team === teamId && f.offers > 0);
     if (offers.length) alerts.push({ text: `${offers.reduce((t, f) => t + f.offers, 0)} offers on your pending free agents.`, href: `${base}?view=contracts`, tone: 'warn' });
     const finalYear = d.active.filter((c) => c.team_id === teamId && c.end_season <= s.season && !d.pending.some((p) => p.player_id === c.player_id) && !d.pendingFa.has(c.player_id)).length;
