@@ -81,12 +81,17 @@ export default async function Clubhouse({ params, searchParams }: { params: Prom
   for (const l of LINES) a.lineup.lines[l].forEach((p, i) => { slotOf.set(p.id, l); posOf.set(p.id, a.lineupSaved ? (p.lineup_pos ?? i) : i); });
   a.lineup.bench.forEach((p, i) => { slotOf.set(p.id, 'BENCH'); posOf.set(p.id, a.lineupSaved ? (p.lineup_pos ?? i) : i); });
   const rates = await getRates();
+  const kc0 = await getContracts();
+  const ctTo = new Map<number, number>();
+  if (kc0.ready) for (const c of kc0.active) if (c.team_id === a.team.id) ctTo.set(c.player_id, Math.max(c.end_season, ctTo.get(c.player_id) ?? 0));
+  const ctSeason = kc0.settings?.season ?? CURRENT_SEASON + 1;
   const rows: SquadPlayer[] = a.players.map((p: PlayerRow) => {
     const r = league.ratings.get(p.id)!;
     return {
       id: p.id, name: p.name, positions: p.positions, afl_club: p.afl_club, average: p.average, last5: p.last5,
       games: p.games, tons: played(p.last5).filter((s) => s >= 100).length, form: form(p),
       valueStars: r.valueStars, mv: rates.get(p.id) ?? null, potential: r.potential, is_keeper: p.is_keeper || p.is_rookie_keeper, status: p.status,
+      contract_to: ctTo.get(p.id) ?? null, contracted: kc0.ready ? (ctTo.get(p.id) ?? 0) >= ctSeason : undefined,
       slot: slotOf.get(p.id) ?? null, pos: posOf.get(p.id) ?? null, photo_path: p.photo_path, dfs_id: p.dfs_id,
       ...trendOf(p),
     };
