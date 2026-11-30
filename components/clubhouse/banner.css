@@ -93,3 +93,7 @@
   .cb-tabs svg { display: none; }
   .cb-alert { flex-wrap: wrap; font-size: 12.5px; }
 }
+/* While the next tab loads, the page stays put and dims slightly under the tabs. */
+.cb-wrap:has(.cb-tabs.busy) ~ * { opacity: .55; transition: opacity .15s .1s; pointer-events: none; }
+.cb-tabs.busy a[aria-current='page'] { background-image: linear-gradient(90deg, #ecdcae 0%, #f7efd6 50%, #ecdcae 100%); background-size: 200% 100%; animation: cb-load 1s linear infinite; }
+@keyframes cb-load { to { background-position: -200% 0; } }

@@ -3,6 +3,7 @@ import { getPlan } from '@/lib/plan';
 import { isLegacyLeague } from '@/lib/league-scope';
 import { CLUBHOUSE_SECTIONS } from '@/lib/team-colours';
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { ListHealth } from '@/components/ListHealth';
 import { ClubhouseSplit } from '@/components/ClubhouseSplit';
@@ -24,6 +25,7 @@ import { clubGames, nameKey } from '@/lib/club-games';
 import { PlayerHighlights } from '@/components/PlayerHighlights';
 import { ClubBanner } from '@/components/clubhouse/ClubBanner';
 import { ClubNews } from '@/components/clubhouse/ClubNews';
+import { ClubTabs } from '@/components/clubhouse/ClubTabs';
 import { keeperSpots, listSize } from '@/lib/keepers';
 import { ClubMatchups } from '@/components/clubhouse/ClubMatchups';
 import { ClubContracts } from '@/components/contracts/ClubContracts';
@@ -60,28 +62,67 @@ function trendOf(p: PlayerRow): { age: number | null; prevAvg: number | null; de
 export default async function Clubhouse({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ view?: string }> }) {
   const { id } = await params;
   const { view } = await searchParams;
-  const [league, me, plan] = await Promise.all([getLeague(), getMe(), getPlan()]);
+  const [league, me, plan, legacy, rates, kc] = await Promise.all([getLeague(), getMe(), getPlan(), isLegacyLeague(), getRates(), getContracts()]);
   const a = league.byTeam.get(Number(id));
   if (!a) notFound();
   const isMine = me?.team_id === a.team.id;
   const tab = view === 'contracts' || view === 'finances' || view === 'picks' ? view : 'squad';
-  const gq = await (await createClient()).from('club_games').select('season, player_name, games').eq('team_id', a.team.id);
+  const bank = kc.ready ? kc.clubs.get(a.team.id)?.bank ?? null : null;
+  const squadValue = rates.size ? a.players.reduce((t, p) => t + (rates.get(p.id) ?? 0), 0) : null;
+  const club = kc.ready ? kc.clubs.get(a.team.id) : undefined;
+  const contracted = kc.ready && kc.settings && club ? { n: club.keptNow, limit: keeperSpots(kc.settings) } : null;
+  const cap = kc.ready && kc.settings && club ? { salary: club.salary, hard: club.keeperCapNow, soft: kc.settings.season_cap_k } : null;
+  const deadlinePassed = !!kc.settings?.setup_until && new Date(kc.settings.setup_until) <= new Date();
+  const contractsBadge = isMine && kc.ready ? kc.claims.filter((c) => c.status === 'pending' && c.seller_team === a.team.id).length + (contracted && contracted.n > contracted.limit ? 1 : 0) : 0;
+
+  return (
+    <div className="wrap">
+      <div className="cb-wrap">
+      <ClubBanner team={a.team} premierships={a.premierships} rank={a.rank} squadValue={squadValue}
+        contracted={contracted} squad={{ n: a.players.length, limit: listSize(kc.settings) }} bank={bank}
+        cap={cap} season={kc.settings?.season ?? CURRENT_SEASON + 1} canEdit={isMine || !!me?.is_commish} />
+      <ClubTabs teamId={a.team.id} tab={tab} badges={{ contracts: contractsBadge }} />
+      </div>
+
+      {isMine && contracted && contracted.n > contracted.limit && (
+        <div className="cb-alert" role="alert">
+          <span aria-hidden="true">⚠</span>
+          <span><b>{contracted.n} players are contracted into {kc.settings?.season}, and the limit is {contracted.limit}.</b> {deadlinePassed ? `Deadline day has passed, so the commish will release ${contracted.n - contracted.limit} of your choosing. Tell them who.` : `Release or trade ${contracted.n - contracted.limit} before deadline day${kc.settings?.setup_until ? `, ${new Date(kc.settings.setup_until).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Australia/Perth' })}` : ''}, or the commish releases them for you.`}</span>
+          <span className="sp" />
+          <Link href={`/clubhouse/${a.team.id}?view=contracts`} className="btn">Release a player</Link>
+          <Link href="/market/new" className="btn dark">Find a trade</Link>
+        </div>
+      )}
+
+      {tab === 'picks' ? <ClubPicks teamId={a.team.id} /> : tab === 'contracts' ? (plan.isPro ? <ClubContracts teamId={a.team.id} /> : <ProLock feature="Contracts and the salary cap" blurb="Sign players to contracts, manage the cap, pay release clauses and bid on free agents." />) : tab === 'finances' ? (plan.isPro ? <ClubFinances teamId={a.team.id} /> : <ProLock feature="Club finances" blurb="Your KT bank, cap room, term deposits and loans." />) : (
+        <Suspense fallback={<div className="sk-row" aria-busy="true"><div className="sk sk-block" /><div className="sk sk-block" /></div>}>
+          <SquadHome league={league} teamId={a.team.id} me={me} isMine={isMine} legacy={legacy} />
+        </Suspense>
+      )}
+    </div>
+  );
+}
+
+/** The Clubhouse tab's content. Only this tab runs the heavy work (premiership windows for every club, the redraft
+ *  mock, cut candidates), so Picks, Contracts and Finances open quickly; it streams in under the banner. */
+async function SquadHome({ league, teamId, me, isMine, legacy }: { league: Awaited<ReturnType<typeof getLeague>>; teamId: number; me: Awaited<ReturnType<typeof getMe>>; isMine: boolean; legacy: boolean }) {
+  const a = league.byTeam.get(teamId)!;
+  const supabase = await createClient();
+  const [gq, { data: listings }] = await Promise.all([
+    supabase.from('club_games').select('season, player_name, games').eq('team_id', a.team.id),
+    supabase.from('listings').select('id, kind, asking, status, ends_at, players(name, positions), offers(count)')
+      .eq('team_id', a.team.id).in('status', ['open', 'pending']).order('created_at', { ascending: false }),
+  ]);
   const gamesReady = !gq.error;
-  const legacy = await isLegacyLeague();
   const games = clubGames(legacy ? a.team.name : '', gq.data ?? []);
 
-  const supabase = await createClient();
-  const { data: listings } = await supabase
-    .from('listings').select('id, kind, asking, status, ends_at, players(name, positions), offers(count)')
-    .eq('team_id', a.team.id).in('status', ['open', 'pending']).order('created_at', { ascending: false });
 
   // Which slot each player is in: the coach's saved lineup, or the auto-picked Best 22.
   const slotOf = new Map<number, Slot | null>();
   const posOf = new Map<number, number>();
   for (const l of LINES) a.lineup.lines[l].forEach((p, i) => { slotOf.set(p.id, l); posOf.set(p.id, a.lineupSaved ? (p.lineup_pos ?? i) : i); });
   a.lineup.bench.forEach((p, i) => { slotOf.set(p.id, 'BENCH'); posOf.set(p.id, a.lineupSaved ? (p.lineup_pos ?? i) : i); });
-  const rates = await getRates();
-  const kc0 = await getContracts();
+  const [rates, kc0] = await Promise.all([getRates(), getContracts()]);
   const ctTo = new Map<number, number>();
   if (kc0.ready) for (const c of kc0.active) if (c.team_id === a.team.id) ctTo.set(c.player_id, Math.max(c.end_season, ctTo.get(c.player_id) ?? 0));
   const ctSeason = kc0.settings?.season ?? CURRENT_SEASON + 1;
@@ -163,53 +204,12 @@ export default async function Clubhouse({ params, searchParams }: { params: Prom
             </div>
           ))}
         </section>;
-  const kc = await getContracts();
-  const bank = kc.ready ? kc.clubs.get(a.team.id)?.bank ?? null : null;
-  const salaryK = kc.ready ? kc.clubs.get(a.team.id)?.salary ?? null : null;
-  const premier = season?.premier_id === a.team.id;
-  const squadValue = rates.size ? a.players.reduce((t, p) => t + (rates.get(p.id) ?? 0), 0) : null;
-  const club = kc.ready ? kc.clubs.get(a.team.id) : undefined;
-  const contracted = kc.ready && kc.settings && club ? { n: club.keptNow, limit: keeperSpots(kc.settings) } : null;
-  const cap = kc.ready && kc.settings && club ? { salary: club.salary, hard: club.keeperCapNow, soft: kc.settings.season_cap_k } : null;
-  const deadlinePassed = !!kc.settings?.setup_until && new Date(kc.settings.setup_until) <= new Date();
-  const contractsBadge = isMine && kc.ready ? kc.claims.filter((c) => c.status === 'pending' && c.seller_team === a.team.id).length + (contracted && contracted.n > contracted.limit ? 1 : 0) : 0;
   const firstPick = outlook.lines[0];
   const scout = firstPick ? { pick: firstPick.pick, text: firstPick.call === 'rookie' ? `${firstPick.rookie} should be there${firstPick.rookieType ? `, ${firstPick.rookieType}` : ''}. He suits our list.` : `${firstPick.vet} is the win-now play, about ${firstPick.vetProj} projected.` } : null;
   const listingOffers = (listings ?? []).map((l) => ({ id: l.id as number, name: (l.players as unknown as { name: string }).name, offers: (l.offers as unknown as { count: number }[])[0]?.count ?? 0 }));
   const highlights = <PlayerHighlights players={a.players} all={league.players} clubName={a.team.name} />;
   return (
-    <div className="wrap">
-      <div className="cb-wrap">
-      <ClubBanner team={a.team} premierships={a.premierships} rank={a.rank} squadValue={squadValue}
-        contracted={contracted} squad={{ n: a.players.length, limit: listSize(kc.settings) }} bank={bank}
-        cap={cap} season={kc.settings?.season ?? CURRENT_SEASON + 1} canEdit={isMine || !!me?.is_commish} />
-      <nav className="cb-tabs" aria-label="Clubhouse view">
-        <Link href={`/clubhouse/${a.team.id}`} aria-current={tab === 'squad' ? 'page' : undefined}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2" /><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5" /><circle cx="17" cy="9" r="2.4" /><path d="M16.5 14.6c2.3.3 4 1.9 4.5 4.6" /></svg>Clubhouse
-        </Link>
-        <Link href={`/clubhouse/${a.team.id}?view=picks`} aria-current={tab === 'picks' ? 'page' : undefined}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>Picks
-        </Link>
-        <Link href={`/clubhouse/${a.team.id}?view=contracts`} aria-current={tab === 'contracts' ? 'page' : undefined}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5M10 13h6M10 17h4" /></svg>Contracts{contractsBadge > 0 && <em>{contractsBadge}</em>}
-        </Link>
-        <Link href={`/clubhouse/${a.team.id}?view=finances`} aria-current={tab === 'finances' ? 'page' : undefined}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5" /><path d="M3 10h18M16 15h2" /></svg>Finances
-        </Link>
-      </nav>
-      </div>
-
-      {isMine && contracted && contracted.n > contracted.limit && (
-        <div className="cb-alert" role="alert">
-          <span aria-hidden="true">⚠</span>
-          <span><b>{contracted.n} players are contracted into {kc.settings?.season}, and the limit is {contracted.limit}.</b> {deadlinePassed ? `Deadline day has passed, so the commish will release ${contracted.n - contracted.limit} of your choosing. Tell them who.` : `Release or trade ${contracted.n - contracted.limit} before deadline day${kc.settings?.setup_until ? `, ${new Date(kc.settings.setup_until).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Australia/Perth' })}` : ''}, or the commish releases them for you.`}</span>
-          <span className="sp" />
-          <Link href={`/clubhouse/${a.team.id}?view=contracts`} className="btn">Release a player</Link>
-          <Link href="/market/new" className="btn dark">Find a trade</Link>
-        </div>
-      )}
-
-      {tab === 'picks' ? <ClubPicks teamId={a.team.id} /> : tab === 'contracts' ? (plan.isPro ? <ClubContracts teamId={a.team.id} /> : <ProLock feature="Contracts and the salary cap" blurb="Sign players to contracts, manage the cap, pay release clauses and bid on free agents." />) : tab === 'finances' ? (plan.isPro ? <ClubFinances teamId={a.team.id} /> : <ProLock feature="Club finances" blurb="Your KT bank, cap room, term deposits and loans." />) : <>
+    <>
       <div className="ch-top2">
         <ClubNews teamId={a.team.id} mine={isMine} scout={isMine ? scout : null} listingOffers={listingOffers} />
         <ClubMatchups league={league} teamId={a.team.id} legacy={legacy} />
@@ -217,7 +217,7 @@ export default async function Clubhouse({ params, searchParams }: { params: Prom
 
       {(show('highlights') || show('lines')) && <div className="ch-mtop">{show('highlights') && highlights}{show('lines') && <div className="card" style={{ padding: 14 }}>{lineStrength}</div>}</div>}
 
-      <ClubhouseSplit players={rows} teamId={a.team.id} editable={isMine} saved={a.lineupSaved} shape={kc.settings?.lineup}>
+      <ClubhouseSplit players={rows} teamId={a.team.id} editable={isMine} saved={a.lineupSaved} shape={kc0.settings?.lineup}>
         {show('highlights') && <div className="ch-desk">{highlights}</div>}
 
         {(show('lines') || show('ages')) && (<div className="ch-pair">
@@ -377,7 +377,6 @@ export default async function Clubhouse({ params, searchParams }: { params: Prom
           current={a.players.map((p) => nameKey(p.full_name ?? p.name))}
           links={Object.fromEntries([...league.freeAgents, ...league.players].flatMap((p) => { const v = { id: p.id, afl_club: p.afl_club, photo_path: p.photo_path, dfs_id: p.dfs_id }; return [[nameKey(p.name), v], [nameKey(p.full_name ?? p.name), v]]; }))} />)}
       </ClubhouseSplit>
-      </>}
-    </div>
+    </>
   );
 }
