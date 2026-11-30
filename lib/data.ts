@@ -122,10 +122,10 @@ export const getLeague = cache(async (): Promise<League> => {
   return league;
 });
 
-type LeagueRaw = { teams: unknown[]; squad: unknown[]; seasons: unknown[]; ladder: unknown[]; picks: unknown[]; ids?: { id: number; dfs_id: string }[] };
+type LeagueRaw = { teams: unknown[]; squad: unknown[]; seasons: unknown[]; ladder: unknown[]; picks: unknown[]; ids?: { id: number; dfs_id: string }[]; all?: unknown[] };
 
 async function fetchLeagueRaw(supabase: Awaited<ReturnType<typeof createClient>>, strict = false): Promise<LeagueRaw> {
-  const [teamsQ, squadQ, seasonsQ, ladderQ, picksQ, idsQ] = await Promise.all([
+  const [teamsQ, squadQ, seasonsQ, ladderQ, picksQ, idsQ, allQ] = await Promise.all([
     loadTeams(supabase),
     (() => {
       const sel = (pos: boolean) => supabase.from('squad').select(`
@@ -146,12 +146,16 @@ async function fetchLeagueRaw(supabase: Awaited<ReturnType<typeof createClient>>
     })(),
     // Database ids by AFL (Champion Data) id, so unrostered free agents carry the same id as their database record.
     supabase.from('players').select('id, dfs_id').not('dfs_id', 'is', null).range(0, 9999),
+    // Every player in the database, so a league's free agents are everyone not on one of its lists (not just the
+    // players nobody owns in G-Train, which is what the saved free-agent snapshot holds).
+    supabase.from('players').select(`id, name, full_name, positions, afl_club, birth_date, draft_pick, draft_year, dfs_id, height_cm, debut_year, career_games, hist, photo_path, list_status,
+      player_seasons ( season, games, average, last5, status, box, games_log )`).range(0, 4999),
   ]);
   if (strict) {
     const bad = [teamsQ, squadQ, seasonsQ, ladderQ, picksQ].find((q) => q.error || q.data == null);
     if (bad) throw new Error('League data failed to load');
   }
-  return { teams: teamsQ.data ?? [], squad: squadQ.data ?? [], seasons: seasonsQ.data ?? [], ladder: ladderQ.data ?? [], picks: picksQ.data ?? [], ids: (idsQ.data ?? []) as { id: number; dfs_id: string }[] };
+  return { teams: teamsQ.data ?? [], squad: squadQ.data ?? [], seasons: seasonsQ.data ?? [], ladder: ladderQ.data ?? [], picks: picksQ.data ?? [], ids: (idsQ.data ?? []) as { id: number; dfs_id: string }[], all: allQ.data ?? [] };
 }
 
 function buildLeague(raw: LeagueRaw): League {
@@ -185,6 +189,25 @@ function buildLeague(raw: LeagueRaw): League {
     ...f, id: (f.dfs_id && dbId.get(f.dfs_id)) || f.id, team_id: 0, is_keeper: false, is_rookie_keeper: false, photo_path: null, list_status: null, lineup: null,
   }));
   const ownedPct = new Map(FA_ROWS.map((f) => [(f.dfs_id && dbId.get(f.dfs_id)) || f.id, f.owned_pct]));
+  // Anyone in the database who is on neither this league's lists nor the snapshot joins the free agents too.
+  {
+    const taken = new Set<number>([...players.map((p) => p.id), ...freeAgents.map((p) => p.id)]);
+    const takenDfs = new Set<string>([...players, ...freeAgents].map((p) => p.dfs_id).filter((x): x is string => !!x));
+    for (const r of (raw.all ?? []) as SquadRow['players'][]) {
+      if (taken.has(r.id) || (r.dfs_id && takenDfs.has(r.dfs_id))) continue;
+      if (r.list_status === 'Delisted' || r.list_status === 'Retired') continue;
+      const cur = (r.player_seasons ?? []).find((x) => x.season === CURRENT_SEASON);
+      freeAgents.push({
+        id: r.id, name: r.name, positions: positionsFor(r.full_name, r.positions), afl_club: r.afl_club, birth_date: r.birth_date,
+        draft_pick: r.draft_pick, draft_year: r.draft_year, full_name: r.full_name, dfs_id: r.dfs_id, height_cm: r.height_cm,
+        debut_year: r.debut_year, career_games: r.career_games, hist: r.hist, photo_path: r.photo_path, list_status: r.list_status,
+        box: cur?.box ?? null, games_log: cur?.games_log ?? null, lineup: null, lineup_pos: null,
+        team_id: 0, is_keeper: false, is_rookie_keeper: false,
+        games: cur?.games ?? null, average: cur?.average != null ? Number(cur.average) : null, last5: cur?.last5 ?? [], status: cur?.status ?? null,
+      } as PlayerRow);
+      taken.add(r.id);
+    }
+  }
   // The 2026 draft class. Re-drafted and re-listed players keep their record (now at the club that picked them);
   // everyone else joins the free agents until a coach drafts him.
   const byName = new Map([...players, ...freeAgents].filter((p) => p.full_name).map((p) => [p.full_name!.toLowerCase(), p]));

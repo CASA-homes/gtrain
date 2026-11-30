@@ -8,7 +8,7 @@ import { TRADES_2026 } from '@/lib/trades-2026';
 import { PLAYER_NEWS } from '@/lib/player-news';
 import { best22, LINES } from '@/lib/ratings';
 import { getLeague, getMe, CURRENT_SEASON } from '@/lib/data';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, currentLeagueId } from '@/lib/supabase/server';
 import { getLeagueName, leagueTitle } from '@/lib/league-name';
 import { postNews, rsvp } from './actions';
 import { LeagueHistory } from '@/components/LeagueHistory';
@@ -22,6 +22,12 @@ import { getLeagueRules } from '@/lib/league-rules-server';
 
 export default async function LeaguePage() {
   const legacy = await isLegacyLeague();
+  // New leagues: trade highlights come from this league's own approved trades, once squads are locked.
+  const sbT = await createClient();
+  const { data: lgRow } = legacy ? { data: null } : await sbT.from('leagues').select('setup_mode, squads_locked_at').eq('id', await currentLeagueId()).maybeSingle();
+  const settingUp = !legacy && (lgRow as { setup_mode?: string | null; squads_locked_at?: string | null } | null)?.setup_mode === 'picks' && !(lgRow as { squads_locked_at?: string | null } | null)?.squads_locked_at;
+  const { data: tq } = legacy || settingUp ? { data: null } : await sbT.from('trades').select('id, team_a, team_b, a_gives, b_gives, created_at, decided_at').eq('league_id', await currentLeagueId()).eq('status', 'approved').order('decided_at', { ascending: false }).limit(20);
+  const ownTrades = (tq ?? []) as { id: string; team_a: number; team_b: number; a_gives: string; b_gives: string; created_at: string; decided_at: string | null }[];
   const profile = await getLeagueProfile();
   const [league, me, leagueName, rules] = await Promise.all([getLeague(), getMe(), getLeagueName(), getLeagueRules()]);
   const cup = await buildCup(league, me?.team_id ?? 0);
@@ -210,13 +216,30 @@ export default async function LeaguePage() {
 
         {/* Middle: trade highlights, then chat */}
         <div style={{ flex: '999 1 380px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 24 }}>
-          <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <div>
-              <span className="eyebrow">{TRADES_2026.length} trades this season · newest first</span>
-              <h2 className="h2" style={{ fontSize: 22 }}>Trade highlights {CURRENT_SEASON}</h2>
-            </div>
-            <TradeHighlights trades={TRADES_2026} players={league.players} teams={league.teams} />
-          </section>
+          {legacy ? (
+            <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div>
+                <span className="eyebrow">{TRADES_2026.length} trades this season · newest first</span>
+                <h2 className="h2" style={{ fontSize: 22 }}>Trade highlights {CURRENT_SEASON}</h2>
+              </div>
+              <TradeHighlights trades={TRADES_2026} players={league.players} teams={league.teams} />
+            </section>
+          ) : (
+            // Other leagues: only this league's own approved trades, and only once its squads are locked in.
+            <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div>
+                <span className="eyebrow">{settingUp ? 'Starts once squads are locked' : `${ownTrades.length} trade${ownTrades.length === 1 ? '' : 's'} · newest first`}</span>
+                <h2 className="h2" style={{ fontSize: 22 }}>Trade highlights</h2>
+              </div>
+              {settingUp || !ownTrades.length
+                ? <div className="card muted" style={{ padding: 18, fontSize: 14 }}>{settingUp ? 'Trades are recorded here once your league is fully set up and squads are locked.' : 'No trades yet. Approved trades show up here.'}</div>
+                : <div className="card" style={{ padding: 0 }}>{ownTrades.map((t) => (
+                    <div key={t.id} style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 8, padding: '10px 14px', borderTop: '1px solid var(--line)', fontSize: 13.5 }}>
+                      <span><b>{name(t.team_a)}</b> get {t.b_gives} · <b>{name(t.team_b)}</b> get {t.a_gives}</span>
+                      <span className="muted" style={{ fontSize: 12 }}>{new Date(t.decided_at ?? t.created_at).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', timeZone: 'Australia/Perth' })}</span>
+                    </div>))}</div>}
+            </section>
+          )}
           <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <h2 className="h2" style={{ fontSize: 20 }}>Chat</h2>
             {me && <Chat initial={(chat ?? []).reverse()} teams={league.teams} myTeamId={me.team_id} readOnly={!!me.is_guest} />}

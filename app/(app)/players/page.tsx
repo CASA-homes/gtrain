@@ -8,6 +8,7 @@ import { ATTRS } from '@/lib/scouting';
 import { CLUBS } from '@/lib/clubs';
 import { positions2025 } from '@/lib/positions-2025';
 import { AskPlayers } from '@/components/AskPlayers';
+import { QuickSelect } from '@/components/players/QuickSelect';
 
 type SP = { q?: string; line?: string; team?: string; sort?: string; f1?: string; m1?: string; f2?: string; m2?: string; agemin?: string; agemax?: string; avgmax?: string; mine?: string;
   own?: string; club?: string; status?: string; period?: string; yr?: string; n?: string };
@@ -162,7 +163,17 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
   const active = (preset: Record<string, string>) => Object.entries(preset).every(([k, v]) => sp[k as keyof SP] === v);
   const presetHref = (preset: Record<string, string>) => `/players?${new URLSearchParams({ ...(own !== 'all' ? { own } : {}), ...(y25 ? { yr: '2025' } : {}), ...(line ? { line } : {}), ...preset }).toString()}`;
   const ownHref = (o: string) => `/players?${new URLSearchParams({ ...(o !== 'all' ? { own: o } : {}), ...(sp.q ? { q: sp.q } : {}), ...(line ? { line } : {}), ...(club ? { club } : {}), ...(status ? { status } : {}), ...(period !== 'season' ? { period } : {}), ...(y25 || y27 ? { yr: yearSel } : {}) }).toString()}`;
-  const activeFilters = [line, club, status, team && own !== 'free' ? 'team' : null, sp.mine, period !== 'season' ? period : null, sp.agemin, sp.agemax, sp.avgmax, ...filters.map((f) => f[0])].filter(Boolean).length;
+  // Change one or more URL params, keep the rest (minus paging).
+  const quickHref = (set: Record<string, string | null>) => {
+    const u = new URLSearchParams();
+    for (const [key, v] of Object.entries(sp)) if (v != null && v !== '' && key !== 'n' && !(key in set)) u.set(key, String(v));
+    for (const [key, v] of Object.entries(set)) if (v) u.set(key, v);
+    const qs = u.toString();
+    return qs ? `/players?${qs}` : '/players';
+  };
+  const CUR_LABEL = '2026';
+  const rowsAll = [...league.players, ...league.freeAgents];
+  const activeFilters = [club, status, team && own !== 'free' ? 'team' : null, sp.mine, period !== 'season' ? period : null, sp.agemin, sp.agemax, sp.avgmax, ...filters.map((f) => f[0])].filter(Boolean).length;
   const periodLabel = PERIODS.find(([k]) => k === period)![1];
   const groups = ['Rating', 'Fantasy profile', 'Game attributes'] as const;
   const statOptions = (withBlank: boolean) => (
@@ -202,44 +213,24 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
       <form className="card players-filter" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
         {own !== 'all' && <input type="hidden" name="own" value={own} />}
         {(y25 || y27) && <input type="hidden" name="yr" value={yearSel} />}
+        {line && <input type="hidden" name="line" value={line} />}
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <input name="q" defaultValue={sp.q} placeholder="Search a player" className="input" style={{ flex: 1, minWidth: 0 }} aria-label="Search a player" />
-          <span className="own-toggle own-year pf-year-m" role="tablist" aria-label="Season">
-              {(['2027', '2026', '2025'] as const).map((y) => {
-                const u = new URLSearchParams();
-                for (const [key, v] of Object.entries(sp)) if (v != null && v !== '' && key !== 'yr' && key !== 'period' && key !== 'n') u.set(key, String(v));
-                if (y !== '2026') u.set('yr', y);
-                const on = y === yearSel;
-                return <Link key={y} href={`/players?${u.toString()}`} role="tab" aria-selected={on} className={on ? 'on' : undefined} title={y === '2027' ? 'The 2026 draft class' : undefined}>{y}</Link>;
-              })}
-          </span>
           <button type="submit" className="btn dark pf-go">Go</button>
         </div>
+          <div className="pf-qrow">
+            <QuickSelect label="Season" value={yearSel} options={(['2026', '2027', '2025'] as const).map((y) => [y, y === '2027' ? '2027 · draft class' : y === CUR_LABEL ? `${y} · current` : y, quickHref({ yr: y === '2026' ? null : y, period: null })])} />
+            <QuickSelect label="Show" value={own} options={([['all', 'All', y27 ? classAll.length : rowsAll.length], ['owned', 'Owned', y27 ? classCount('owned') : league.players.length], ['free', 'Not owned', y27 ? classCount('free') : league.freeAgents.length], ['watch', 'Watchlist', y27 ? classCount('watch') : watch.ids.size]] as const).map(([k, lab, n]) => [k, `${lab} (${n})`, quickHref({ own: k === 'all' ? null : k, team: k === 'free' ? null : sp.team ?? null })])} />
+            <QuickSelect label="Position" value={line ?? ''} options={[['', 'All positions', quickHref({ line: null })], ...LINES.map((l) => [l, l, quickHref({ line: l })] as [string, string, string])]} />
+          </div>
         <details open={activeFilters > 0 || undefined}>
           <summary className="pf-row">
             <span className="btn">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4" /></svg>
               <span className="pf-lab">Filters</span>{activeFilters ? <span className="pf-n">{activeFilters}</span> : null}
             </span>
-            <span className="own-toggle own-year pf-year-d" role="tablist" aria-label="Season">
-              {(['2027', '2026', '2025'] as const).map((y) => {
-                const u = new URLSearchParams();
-                for (const [key, v] of Object.entries(sp)) if (v != null && v !== '' && key !== 'yr' && key !== 'period' && key !== 'n') u.set(key, String(v));
-                if (y !== '2026') u.set('yr', y);
-                const on = y === yearSel;
-                return <Link key={y} href={`/players?${u.toString()}`} role="tab" aria-selected={on} className={on ? 'on' : undefined} title={y === '2027' ? 'The 2026 draft class' : undefined}>{y}</Link>;
-              })}
-            </span>
-            <span className="own-toggle own-main" role="tablist" aria-label="Ownership">
-              {([['all', 'All', y27 ? classAll.length : null], ['owned', 'Owned', y27 ? classCount('owned') : league.players.length], ['free', 'Not owned', y27 ? classCount('free') : league.freeAgents.length], ['watch', 'Watchlist', y27 ? classCount('watch') : watch.ids.size]] as const).map(([k, lab, n]) => (
-                <Link key={k} href={ownHref(k)} role="tab" aria-selected={own === k} className={own === k ? 'on' : undefined}>
-                  {lab}{n != null && <span>{n}</span>}
-                </Link>
-              ))}
-            </span>
           </summary>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, alignItems: 'end', marginTop: 12 }}>
-            {sel('line', 'Position', sp.line ?? '', <><option value="">All positions</option>{LINES.map((l) => <option key={l}>{l}</option>)}</>)}
             {sel('club', 'AFL club', club ?? '', <><option value="">All clubs</option>{Object.entries(CLUBS).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([k, c]) => <option key={k} value={k}>{c.name}</option>)}</>)}
             {sel('status', 'Status', status ?? '', <><option value="">All statuses</option><option value="playing">Playing</option><option value="injured">Injured</option></>)}
             {!y25 && sel('period', 'Stats from', period, <>{PERIODS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</>)}
