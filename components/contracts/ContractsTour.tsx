@@ -9,7 +9,15 @@ const KEY = 'khq-tour-contracts-v1';
 
 const Tag = ({ c, children }: { c: string; children: React.ReactNode }) => <span className={`kc-tag ${c}`} style={{ marginRight: 6 }}>{children}</span>;
 
-function steps(setup: boolean, keeperCap: number, softCap: number, deadline: string, label: string): Step[] {
+/** The league's clause settings, so the tour quotes real numbers. */
+export interface ClauseRules { std: number; high: number; highPrem: number; nonePrem: number; ktPerK: number; retain: number; levy: number; maxBuys: number; maxYears: number }
+const DEFAULT_CLAUSE: ClauseRules = { std: 25, high: 50, highPrem: 20, nonePrem: 40, ktPerK: 100, retain: 50, levy: 10, maxBuys: 2, maxYears: 5 };
+const ktFmt = (n: number) => `${Math.round(n).toLocaleString('en-AU')} KT`;
+
+function steps(setup: boolean, keeperCap: number, softCap: number, deadline: string, label: string, c: ClauseRules): Step[] {
+  const perK = (pct: number) => (c.ktPerK * pct) / 100;   // KT of clause per $1k of market value
+  const eg = 100;                                          // worked example: a $100k player
+  const egClause = eg * perK(c.std);
   return [
     {
       title: 'Welcome to your contracts',
@@ -39,16 +47,35 @@ function steps(setup: boolean, keeperCap: number, softCap: number, deadline: str
       ),
     },
     {
-      title: 'Release clauses',
+      title: 'Release clauses: your choice',
       body: (
         <>
-          <p style={{ margin: '0 0 6px' }}>A clause is the KT price another coach can pay to take your player straight away.</p>
+          <p style={{ margin: '0 0 6px' }}>A release clause is the KT price a rival coach can pay to take your player. You pick one of three when you sign him: the harder he is to poach, the more he costs you in salary.</p>
           <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 4 }}>
-            <li><b>Standard:</b> cheapest salary, lowest clause. Easiest to poach.</li>
-            <li><b>High:</b> +20% salary, clause doubles.</li>
-            <li><b>No clause</b> <span aria-hidden="true">🔒</span>: +40% salary, nobody can buy him.</li>
+            <li><b>Standard:</b> normal salary. Clause is {perK(c.std)} KT per $1k of market value (a ${eg}k player is {ktFmt(egClause)}). Easiest to poach.</li>
+            <li><b>High:</b> +{c.highPrem}% salary. Clause is {perK(c.high)} KT per $1k ({ktFmt(eg * perK(c.high))} for a ${eg}k player).</li>
+            <li><b>No clause</b> <span aria-hidden="true">🔒</span>: +{c.nonePrem}% salary. Nobody can buy him.</li>
           </ul>
-          <p style={{ margin: '6px 0 0' }}>Rising young players on cheap clauses are the ones rivals will target.</p>
+          <p style={{ margin: '6px 0 0' }}>The clause follows his market value, so a player in form gets dearer to poach. Draftees have no clause until the mid-season window. Rising young players on a standard clause are the ones rivals target.</p>
+        </>
+      ),
+    },
+    {
+      title: 'When a rival pays your clause',
+      body: (
+        <>
+          <ol style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 6 }}>
+            <li><b>They pay the clause in KT</b> and choose his new contract: 1 to {c.maxYears} years. His salary becomes the higher of what you pay him now or his market value for that length, and it has to fit under their soft cap. Each club can pay {c.maxBuys} clauses per window.</li>
+            <li><b>You get a notification and 48 hours.</b> Their KT is held, and no one else can pay his clause in the meantime.</li>
+            <li><b>Keep him:</b> pay a retention fee of {c.retain}% of the clause ({ktFmt(egClause * c.retain / 100)} on a {ktFmt(egClause)} clause) and the rival gets their KT back. He stays, but <b>on the terms they offered</b>: their salary and length, which must fit under your cap. You can only keep the same player once a season.</li>
+            <li><b>Let him go</b> (or let the 48 hours run out): you get the clause less a {c.levy}% league levy ({ktFmt(egClause * (100 - c.levy) / 100)} of {ktFmt(egClause)}).
+              <ul style={{ margin: '4px 0 0', paddingLeft: 16, display: 'grid', gap: 3 }}>
+                <li><b>During a trade window</b>, he moves to their club straight away on the new contract.</li>
+                <li><b>Outside a window</b>, he stays and plays for you until the end of the season, marked <b>Departing</b>, then joins them from next season.</li>
+              </ul>
+            </li>
+          </ol>
+          <p style={{ margin: '8px 0 0' }}>The clause decision card shows on your Contracts tab, at the top of Under contract, with the countdown and both options.</p>
         </>
       ),
     },
@@ -90,11 +117,12 @@ function steps(setup: boolean, keeperCap: number, softCap: number, deadline: str
 
 /** A small "How contracts work" button that opens the tour from anywhere on the page. */
 export function TourButton({ className = 'kc-btn small' }: { className?: string }) {
-  return <button type="button" className={className} onClick={() => window.dispatchEvent(new Event('khq-tour-open'))}>How contracts work</button>;
+  // Close any open info popup first, so the tour isn't hidden behind it.
+  return <button type="button" className={className} onClick={() => { document.querySelectorAll('details[open]').forEach((d) => d.removeAttribute('open')); window.dispatchEvent(new Event('khq-tour-open')); }}>How contracts work</button>;
 }
 
-export function ContractsTour({ setup, keeperCap, softCap, deadline, showButton = true, keepers = '17 + 1' }: { setup: boolean; keeperCap: number; softCap: number; deadline: string; showButton?: boolean; keepers?: string }) {
-  const list = useMemo(() => steps(setup, keeperCap, softCap, deadline, keepers), [setup, keeperCap, softCap, deadline, keepers]);
+export function ContractsTour({ setup, keeperCap, softCap, deadline, showButton = true, keepers = '17 + 1', clause = DEFAULT_CLAUSE }: { setup: boolean; keeperCap: number; softCap: number; deadline: string; showButton?: boolean; keepers?: string; clause?: ClauseRules }) {
+  const list = useMemo(() => steps(setup, keeperCap, softCap, deadline, keepers, clause), [setup, keeperCap, softCap, deadline, keepers, clause]);
   const [i, setI] = useState<number | null>(null);
   useEffect(() => { try { if (!localStorage.getItem(KEY)) setI(0); } catch { /* storage blocked: skip the auto tour */ } }, []);
 

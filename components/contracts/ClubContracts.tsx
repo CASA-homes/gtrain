@@ -109,7 +109,8 @@ export async function ClubContracts({ teamId }: { teamId: number }) {
 
   return (
     <div className="kc-stack">
-      {mine && <ContractsTour setup={setup} keeperCap={s.keeper_cap_k} softCap={s.season_cap_k - s.keeper_cap_k} deadline={deadline || 'deadline day'} showButton={!setup} keepers={keeperLabel(s)} />}
+      {mine && <ContractsTour setup={setup} keeperCap={s.keeper_cap_k} softCap={s.season_cap_k - s.keeper_cap_k} deadline={deadline || 'deadline day'} showButton={!setup} keepers={keeperLabel(s)}
+        clause={{ std: s.clause_std_pct, high: s.clause_high_pct, highPrem: s.high_pct, nonePrem: s.none_pct, ktPerK: Number(s.kt_per_k), retain: s.retain_pct ?? 50, levy: s.levy_pct, maxBuys: s.max_buys, maxYears: s.max_years }} />}
       <section className="kc-card cs-card" aria-labelledby="cs-h" data-tour="setup">
         <div className="cs-head">
           <h2 id="cs-h">Contract summary</h2>

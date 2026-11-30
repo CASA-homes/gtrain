@@ -665,8 +665,8 @@
 
 /* Contracts tour */
 .tour-hl { position: relative; z-index: 60; box-shadow: 0 0 0 3px var(--khq-brass), 0 0 0 100vmax rgb(16 30 22 / .5) !important; border-radius: 14px; scroll-margin-top: 80px; }
-.tour-dim { position: fixed; inset: 0; z-index: 60; background: rgb(16 30 22 / .5); }
-.tour-card { position: fixed; z-index: 70; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(460px, calc(100vw - 24px));
+.tour-dim { position: fixed; inset: 0; z-index: 75; background: rgb(16 30 22 / .5); }
+.tour-card { position: fixed; z-index: 80; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(460px, calc(100vw - 24px));
   background: var(--surface); border-radius: 18px; padding: 16px 18px 14px; box-shadow: 0 24px 60px -20px rgb(0 0 0 / .45); display: grid; gap: 8px; animation: tourIn .25s ease; }
 @keyframes tourIn { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .tour-top { display: flex; justify-content: space-between; align-items: center; font: 600 11px var(--font); letter-spacing: .1em; text-transform: uppercase; color: var(--khq-brass-text); }
