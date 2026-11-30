@@ -1,6 +1,7 @@
 'use client';
 // Club settings: your club colour and which sections show on your clubhouse page.
 import { useEffect, useState, useTransition } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { CLUB_COLOURS, CLUBHOUSE_SECTIONS } from '@/lib/team-colours';
 import { setClubSettings } from '@/app/(app)/clubhouse/[id]/logo-actions';
@@ -35,7 +36,7 @@ export function ClubSettings({ teamId, colour, hidden, cog }: { teamId: number; 
           <i style={{ background: colour ?? 'conic-gradient(#2563c9 0 25%, #1d8a3c 0 50%, #d6a92a 0 75%, #d23b2a 0)' }} />Club settings
         </button>
       )}
-      {open && (
+      {open && createPortal(
         <div className="cs-back" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
           <div className="cs-sheet" role="dialog" aria-modal="true" aria-label="Club settings">
             <div className="cs-head"><h3>Club settings</h3><button type="button" className="cs-x" onClick={() => setOpen(false)} aria-label="Close">✕</button></div>
@@ -76,7 +77,7 @@ export function ClubSettings({ teamId, colour, hidden, cog }: { teamId: number; 
             </div>
           </div>
         </div>
-      )}
+      , document.body)}
     </>
   );
 }

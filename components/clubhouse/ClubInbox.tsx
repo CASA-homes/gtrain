@@ -1,5 +1,5 @@
 'use client';
-// Club news panel: the top four messages, with the full inbox in a popup.
+// Club news panel: three messages show on desktop and the rest scroll inside the panel; the full inbox opens in a popup.
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
@@ -33,9 +33,9 @@ export function ClubInbox({ msgs }: { msgs: InboxMsg[] }) {
     <section className="card cn" aria-labelledby="cn-h">
       <div className="cn-head">
         <h2 id="cn-h" className="eyebrow">Club news{unread ? ` · ${unread} new` : ''}</h2>
-        {msgs.length > 4 && <button type="button" className="cn-more" onClick={() => setOpen(true)}>Open inbox ({msgs.length}) →</button>}
+        {msgs.length > 3 && <button type="button" className="cn-more" onClick={() => setOpen(true)}>Open inbox ({msgs.length}) →</button>}
       </div>
-      {msgs.slice(0, 4).map((m, i) => <Row key={i} m={m} />)}
+      <div className="cn-scroll">{msgs.map((m, i) => <Row key={i} m={m} />)}</div>
       {open && createPortal(
         <div className="cn-back" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
           <div className="cn-sheet" role="dialog" aria-modal="true" aria-label="Club inbox">

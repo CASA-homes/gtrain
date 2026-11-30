@@ -1,6 +1,14 @@
-.cn { display: flex; flex-direction: column; padding-bottom: 6px; min-width: 0; }
+.cn { display: flex; flex-direction: column; padding-bottom: 4px; min-width: 0; }
 .cn-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px 6px; }
 .cn-head h2 { margin: 0; }
+/* Desktop: Club news takes Matchups' height (size containment, then stretched by the row) and shows about three
+   messages; the rest scroll inside the panel. */
+.cn-scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+@media (min-width: 761px) {
+  .ch-top2 > .cn { contain: size; min-height: 150px; }
+  .cn-scroll { flex: 1; min-height: 0; }
+  .cn-msg { padding: 5px 14px; }
+}
 .cn-more { all: unset; cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--ink); }
 .cn-more:hover { text-decoration: underline; }
 .cn-msg { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 14px; font-size: 13px;
@@ -25,4 +33,6 @@ a.cn-msg:hover { background: #f7f9f5; }
   .cn-back { place-items: end stretch; padding: 0; }
   .cn-sheet { width: 100%; border-radius: 16px 16px 0 0; max-height: 85vh; }
   .cn-msg { padding: 6px 12px; font-size: 12.5px; }
+  .cn-scroll { max-height: none; }
+  .cn-scroll .cn-msg:nth-child(n+5) { display: none; }
 }

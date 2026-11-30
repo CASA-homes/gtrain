@@ -26,8 +26,8 @@ export function capStatus(c: NonNullable<CapState>) {
   return { tone: 'g' as const, label: 'Within cap', note: `${fmtK(c.hard - c.salary)} to hard` };
 }
 
-export function ClubBanner({ team, premierships, rank, best18, contracted, squad, bank, cap, season, canEdit }: {
-  team: Team; premierships: number[]; rank: number; best18: number;
+export function ClubBanner({ team, premierships, rank, squadValue, contracted, squad, bank, cap, season, canEdit }: {
+  team: Team; premierships: number[]; rank: number; squadValue: number | null;
   contracted: { n: number; limit: number } | null; squad: { n: number; limit: number };
   bank: number | null; cap: CapState; season: number; canEdit: boolean;
 }) {
@@ -38,7 +38,7 @@ export function ClubBanner({ team, premierships, rank, best18, contracted, squad
   const stats = (
     <div className="cb-stats">
       <div className="cb-st"><span>Power rank</span><b>#{rank}</b></div>
-      <div className="cb-st"><span>Best 18 avg</span><b>{Math.round(best18).toLocaleString()}</b></div>
+      <div className="cb-st" title="Every player on the list at market value"><span>Squad value</span><b>{squadValue != null ? (squadValue >= 1000 ? `$${(squadValue / 1000).toFixed(2)}M` : `$${Math.round(squadValue)}k`) : '–'}</b></div>
       {contracted && <div className={`cb-st ${over ? 'bad' : ''}`} title={`Players contracted to the end of ${season} or longer. The limit is ${contracted.limit} on deadline day.`}><span>Contracted</span><b>{contracted.n}<small> / {contracted.limit}</small></b></div>}
       <div className="cb-st"><span>Squad</span><b>{squad.n}<small> / {squad.limit}</small></b></div>
     </div>
@@ -60,7 +60,7 @@ export function ClubBanner({ team, premierships, rank, best18, contracted, squad
       <div className="cb-sp" />
       <div className="cb-stats-wrap">{stats}</div>
       <div className="cb-money">
-        <div className="cb-tile cb-kt"><span>KT bank</span><b>{bank != null ? shortKt(bank) : '–'}</b></div>
+        <div className="cb-tile cb-kt"><div className="cb-row"><span>KT bank</span></div><div className="cb-row"><b>{bank != null ? shortKt(bank) : '–'}</b></div><div className="cb-bar-sp" /></div>
         <div className="cb-tile cb-sal">
           <div className="cb-row"><span>Salary {season}</span>{st && <em className={`cb-pill ${st.tone}`}><i />{st.label}</em>}</div>
           <div className="cb-row"><b>{cap ? fmtK(cap.salary) : '–'}</b>{st && <span className="cb-to">{st.note}</span>}</div>

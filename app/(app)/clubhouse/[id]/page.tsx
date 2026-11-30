@@ -162,6 +162,7 @@ export default async function Clubhouse({ params, searchParams }: { params: Prom
   const bank = kc.ready ? kc.clubs.get(a.team.id)?.bank ?? null : null;
   const salaryK = kc.ready ? kc.clubs.get(a.team.id)?.salary ?? null : null;
   const premier = season?.premier_id === a.team.id;
+  const squadValue = rates.size ? a.players.reduce((t, p) => t + (rates.get(p.id) ?? 0), 0) : null;
   const club = kc.ready ? kc.clubs.get(a.team.id) : undefined;
   const contracted = kc.ready && kc.settings && club ? { n: club.keptNow, limit: keeperSpots(kc.settings) } : null;
   const cap = kc.ready && kc.settings && club ? { salary: club.salary, hard: club.keeperCapNow, soft: kc.settings.season_cap_k } : null;
@@ -174,7 +175,7 @@ export default async function Clubhouse({ params, searchParams }: { params: Prom
   return (
     <div className="wrap">
       <div className="cb-wrap">
-      <ClubBanner team={a.team} premierships={a.premierships} rank={a.rank} best18={a.best18}
+      <ClubBanner team={a.team} premierships={a.premierships} rank={a.rank} squadValue={squadValue}
         contracted={contracted} squad={{ n: a.players.length, limit: listSize(kc.settings) }} bank={bank}
         cap={cap} season={kc.settings?.season ?? CURRENT_SEASON + 1} canEdit={isMine || !!me?.is_commish} />
       <nav className="cb-tabs" aria-label="Clubhouse view">
