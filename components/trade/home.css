@@ -90,3 +90,5 @@
   .th-auc-top h2 { font-size: 24px; }
   .th-main { padding-top: 16px; gap: 14px; }
 }
+/* When the squad-picking banner sits above the market, don't pull the ticker up under it. */
+.su-prompt + .th, .page:has(> .su-prompt) .th { margin-top: 0; }

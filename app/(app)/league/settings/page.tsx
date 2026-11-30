@@ -14,7 +14,7 @@ import { LeagueCoaches } from '@/components/LeagueCoaches';
 import { createClient } from '@/lib/supabase/server';
 import { getPlan, isSiteAdmin, PRO_PER_COACH } from '@/lib/plan';
 import { LeagueBankPanel } from '@/components/league/LeagueBankPanel';
-import { ClausePanel, FinesPanel, KeepersDraftPanel, MilestonesPanel, ScoringPanel, TeamStructurePanel } from '@/components/league/settings/RulesPanels';
+import { ClausePanel, SalaryCapPanel, FinesPanel, KeepersDraftPanel, MilestonesPanel, ScoringPanel, TeamStructurePanel } from '@/components/league/settings/RulesPanels';
 import { formulaOpen, getLeagueRules } from '@/lib/league-rules-server';
 import '@/components/league/league-bank.css';
 
@@ -121,6 +121,7 @@ export default async function LeagueSettingsPage() {
           <CupPrizes variant="settings" settings={prizes} isCommish={!!me?.is_commish} teams={teams} />
         </section>
         <FinesPanel commish={commish} rules={rules.fines} />
+        <SalaryCapPanel commish={commish} caps={{ keeper_cap_k: kc.settings?.keeper_cap_k ?? 900, season_cap_k: kc.settings?.season_cap_k ?? 1100, deficit_max_k: kc.settings?.deficit_max_k ?? 0, deficit_fee_kt: kc.settings?.deficit_fee_kt ?? 0 }} />
         <ClausePanel commish={commish} retainPct={kc.settings?.retain_pct ?? 50} levyPct={kc.settings?.levy_pct ?? 10} maxBuys={kc.settings?.max_buys ?? 2} />
       </div>
       <p className="muted" style={{ fontSize: 12, margin: 0 }}>From the league’s settings on Keeper, plus {leagueName} house rules.</p>

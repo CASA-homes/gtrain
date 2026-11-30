@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition, type ReactNode } from 'react';
-import { saveClauseRules, saveFines, saveKeepersDraft, saveMilestones, saveScoring, saveTeamStructure, type Res } from '@/app/(app)/league/settings/actions';
+import { saveClauseRules, saveSalaryCap, saveFines, saveKeepersDraft, saveMilestones, saveScoring, saveTeamStructure, type Res } from '@/app/(app)/league/settings/actions';
 import { DRAFT_ORDERS, FORMULA_KEYS, draftRounds, type LeagueRules, type Pos4 } from '@/lib/league-rules';
 import './rules.css';
 
@@ -290,6 +290,30 @@ export function ClausePanel({ commish, retainPct, levyPct, maxBuys }: { commish:
         <small className="muted" style={{ fontSize: 12 }}>Example: a 400 KT clause costs the owner {Math.round(400 * Number(p) / 100)} KT to keep the player.</small>
       </>}
       onSave={() => saveClauseRules({ retain_pct: Number(p) })}
+    />
+  );
+}
+
+/** Salary cap: hard (keeper) cap, soft (in-season) cap, deficit allowance and fee. */
+export function SalaryCapPanel({ commish, caps }: { commish: boolean; caps: { keeper_cap_k: number; season_cap_k: number; deficit_max_k: number; deficit_fee_kt: number } }) {
+  const [c, setC] = useState(caps);
+  const k = (n: number) => `$${n.toLocaleString()}k`;
+  return (
+    <Card title="Salary cap" commish={commish}
+      note={<>The hard cap is what a club’s keepers must fit under at keeper time. The soft cap is the ceiling during the season, so the gap between them is room for draftees, signings and trades.</>}
+      rows={[
+        ['Hard cap', `${k(caps.keeper_cap_k)}: keepers must fit under it`],
+        ['Soft cap', `${k(caps.season_cap_k)}: the in-season ceiling (${k(caps.season_cap_k - caps.keeper_cap_k)} of room above the hard cap)`],
+        ['Deficit allowance', caps.deficit_max_k ? `Up to ${k(caps.deficit_max_k)} over the hard cap at keeper time, taken off next season’s cap` : 'None: keepers must fit exactly'],
+        ['Deficit fee', caps.deficit_fee_kt ? `${caps.deficit_fee_kt.toLocaleString()} KT to the league bank for running a deficit` : 'None'],
+      ]}
+      form={<>
+        <Num label="Hard cap (keepers)" value={c.keeper_cap_k} set={(n) => setC({ ...c, keeper_cap_k: n })} min={100} max={10000} suffix="$k" />
+        <Num label="Soft cap (in season)" value={c.season_cap_k} set={(n) => setC({ ...c, season_cap_k: n })} min={100} max={20000} suffix="$k" help="At least the hard cap." />
+        <Num label="Deficit allowance" value={c.deficit_max_k} set={(n) => setC({ ...c, deficit_max_k: n })} min={0} max={1000} suffix="$k" help="How far over the hard cap a club can keep, paid back from next season’s cap. 0 = none." />
+        <Num label="Deficit fee" value={c.deficit_fee_kt} set={(n) => setC({ ...c, deficit_fee_kt: n })} min={0} max={100000} suffix="KT" />
+      </>}
+      onSave={() => saveSalaryCap(c)}
     />
   );
 }

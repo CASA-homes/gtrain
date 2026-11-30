@@ -1,10 +1,8 @@
 'use client';
-// Header settings cog: theme, profile, this league, switch league, join another league.
+// Header settings cog: commish alerts, theme, profile, this league, notifications, sign out. Leagues live in LeagueSwitch.
 import Link from 'next/link';
-import { useEffect, useRef, useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import { PushToggle } from '@/components/PushToggle';
-import { switchLeague } from '@/app/actions/league';
 
 export type MyLeague = { id: number; name: string; is_commish: boolean };
 /** Something waiting on the commish (commish_todo): shown as a red dot on the cog and a list at the top of the menu. */
@@ -14,9 +12,6 @@ export function NavSettings({ leagues, current, siteAdmin = false, todo = [] }: 
   const waiting = todo.reduce((t, x) => t + x.n, 0);
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(false);
-  const [code, setCode] = useState('');
-  const [pending, start] = useTransition();
-  const router = useRouter();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { setDark(document.documentElement.classList.contains('theme-dark')); }, []);
   useEffect(() => {
@@ -62,22 +57,6 @@ export function NavSettings({ leagues, current, siteAdmin = false, todo = [] }: 
             {siteAdmin && <Link href="/admin" className="nset-row" onClick={() => setOpen(false)}><b>Site admin</b><span>Every league, users, health</span></Link>}
           </div>
           <PushToggle />
-          {leagues.length > 1 && (
-            <div className="nset-sec">
-              <span className="nset-h">Switch league</span>
-              {leagues.map((l) => (
-                <button key={l.id} type="button" className={`nset-row${l.id === current ? ' cur' : ''}`} disabled={pending || l.id === current}
-                  onClick={() => start(async () => { const r = await switchLeague(l.id); if (r.ok) { setOpen(false); router.push('/clubhouse'); router.refresh(); } })}>
-                  <b>{l.name}</b><span>{l.id === current ? 'Viewing now' : 'Switch'}</span>
-                </button>
-              ))}
-            </div>
-          )}
-          <form className="nset-sec nset-join" onSubmit={(e) => { e.preventDefault(); const c = code.trim().toUpperCase(); if (c) { setOpen(false); router.push(`/join/${encodeURIComponent(c)}`); } }}>
-            <span className="nset-h">Join another league</span>
-            <div><input className="input" value={code} onChange={(e) => setCode(e.target.value)} placeholder="League code" autoCapitalize="characters" aria-label="League code" /><button className="btn dark" disabled={!code.trim()}>Join</button></div>
-          </form>
-          <a href="/start" className="nset-sec nset-row" onClick={() => setOpen(false)}><b>Start a new league</b><span /></a>
           <form action="/auth/signout" method="post" className="nset-sec">
             <button type="submit" className="nset-row"><b>Sign out</b><span /></button>
           </form>

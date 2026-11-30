@@ -23,7 +23,7 @@ export function TourVideo() {
         <div className="kl-tour-bg" role="dialog" aria-modal="true" aria-label="Keeper HQ tour" onClick={() => setOpen(false)}>
           <div className="kl-tour-box" onClick={(e) => e.stopPropagation()}>
             <button type="button" className="kl-tour-x" onClick={() => setOpen(false)} aria-label="Close">×</button>
-            <video ref={vid} src="/promo/keeperhq-tour.mp4" poster="/promo/keeperhq-tour.jpg" controls playsInline autoPlay muted preload="metadata" />
+            <video ref={vid} src="/landing/keeperhq-tour.mp4" poster="/landing/keeperhq-tour.jpg" controls playsInline autoPlay muted preload="metadata" />
           </div>
         </div>,
         document.body,

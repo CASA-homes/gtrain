@@ -94,6 +94,18 @@ export async function saveFines(v: LeagueRules['fines']): Promise<Res> {
   return done(await saveRules({ fines: f as LeagueRules['fines'] }), 'Fines saved.');
 }
 
+/** Salary cap: the keeper hard cap (what kept players must fit under), the in-season soft cap (draftees and signings
+ *  on top), and how far over the hard cap a club may run at keeper time and what that costs. */
+export async function saveSalaryCap(v: { keeper_cap_k: number; season_cap_k: number; deficit_max_k: number; deficit_fee_kt: number }): Promise<Res> {
+  if (!(await commish())) return { ok: false, message: 'Only the commish can change the salary cap.' };
+  const hard = int(v.keeper_cap_k, 100, 10000), soft = int(v.season_cap_k, 100, 20000);
+  const def = int(v.deficit_max_k, 0, 1000), fee = int(v.deficit_fee_kt, 0, 100000);
+  if (hard == null || soft == null) return { ok: false, message: 'Caps go from $100k to $10,000k (hard) or $20,000k (soft).' };
+  if (soft < hard) return { ok: false, message: 'The soft cap has to be at least the hard cap.' };
+  if (def == null || fee == null) return { ok: false, message: 'Check the deficit allowance and fee.' };
+  return done(await saveKc({ keeper_cap_k: hard, season_cap_k: soft, deficit_max_k: def, deficit_fee_kt: fee }), `Salary cap saved: hard $${hard}k, soft $${soft}k.`);
+}
+
 /** Release clauses: how much of the clause the owner pays (to the league bank) to keep his player. 0-100%. */
 export async function saveClauseRules(v: { retain_pct: number }): Promise<Res> {
   if (!(await commish())) return { ok: false, message: 'Only the commish can change release clause rules.' };
