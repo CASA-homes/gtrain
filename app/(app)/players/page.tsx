@@ -14,7 +14,7 @@ type SP = { q?: string; line?: string; team?: string; sort?: string; f1?: string
   own?: string; club?: string; status?: string; period?: string; yr?: string; n?: string };
 
 /** Rows drawn per page load: the full list was 790 rows and a 5 MB page. "Show more" adds another batch. */
-const PAGE = 100;
+const PAGE = 50;
 
 const INJURED = ['SHORT', 'LONG', 'SEASON', 'TEST', 'INJ'];
 const PERIODS = [['season', 'Season average'], ['l10', 'Last 10 games'], ['l5', 'Last 5 games'], ['l3', 'Last 3 games'], ['l1', 'Last game']] as const;
@@ -208,7 +208,6 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
         </div>
       </div>
 
-      <AskPlayers />
 
       <form className="card players-filter" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
         {own !== 'all' && <input type="hidden" name="own" value={own} />}
@@ -218,18 +217,18 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
           <input name="q" defaultValue={sp.q} placeholder="Search a player" className="input" style={{ flex: 1, minWidth: 0 }} aria-label="Search a player" />
           <button type="submit" className="btn dark pf-go">Go</button>
         </div>
+        <input type="checkbox" id="pf-open" className="pf-tg" defaultChecked={activeFilters > 0} aria-label="Show filters" />
           <div className="pf-qrow">
             <QuickSelect label="Season" value={yearSel} options={(['2026', '2027', '2025'] as const).map((y) => [y, y === '2027' ? '2027 · draft class' : y === CUR_LABEL ? `${y} · current` : y, quickHref({ yr: y === '2026' ? null : y, period: null })])} />
             <QuickSelect label="Show" value={own} options={([['all', 'All', y27 ? classAll.length : rowsAll.length], ['owned', 'Owned', y27 ? classCount('owned') : league.players.length], ['free', 'Not owned', y27 ? classCount('free') : league.freeAgents.length], ['watch', 'Watchlist', y27 ? classCount('watch') : watch.ids.size]] as const).map(([k, lab, n]) => [k, `${lab} (${n})`, quickHref({ own: k === 'all' ? null : k, team: k === 'free' ? null : sp.team ?? null })])} />
             <QuickSelect label="Position" value={line ?? ''} options={[['', 'All positions', quickHref({ line: null })], ...LINES.map((l) => [l, l, quickHref({ line: l })] as [string, string, string])]} />
-          </div>
-        <details open={activeFilters > 0 || undefined}>
-          <summary className="pf-row">
-            <span className="btn">
+            <label htmlFor="pf-open" className="btn pf-fbtn" role="button" tabIndex={0}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4" /></svg>
               <span className="pf-lab">Filters</span>{activeFilters ? <span className="pf-n">{activeFilters}</span> : null}
-            </span>
-          </summary>
+            </label>
+            <AskPlayers compact />
+          </div>
+        <div className="pf-panel">
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, alignItems: 'end', marginTop: 12 }}>
             {sel('club', 'AFL club', club ?? '', <><option value="">All clubs</option>{Object.entries(CLUBS).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([k, c]) => <option key={k} value={k}>{c.name}</option>)}</>)}
             {sel('status', 'Status', status ?? '', <><option value="">All statuses</option><option value="playing">Playing</option><option value="injured">Injured</option></>)}
@@ -264,7 +263,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
                 style={{ fontSize: 12, minHeight: 30, ...(active(pr.q) ? { background: C.ink, color: '#fff', borderColor: C.ink } : {}) }}>{pr.name}</Link>
             ))}
           </nav>
-        </details>
+        </div>
       </form>
       {y25 && <p style={{ margin: 0, fontSize: 13, background: '#fbf3dc', color: '#7a5a12', borderRadius: 10, padding: '8px 12px' }}>Showing <b>2025</b> averages, games played and AFL Fantasy positions. Owners, ratings and value are still current (2026).</p>}
       {y27 && <p style={{ margin: 0, fontSize: 13, background: '#e8f0fb', color: '#2c4a72', borderRadius: 10, padding: '8px 12px' }}>The <b>2026 AFL draft class</b>: {league.draftClass.filter((d) => d.pick.kind === 'national').length} National Draft picks and {league.draftClass.filter((d) => d.pick.kind === 'rookie').length} Rookie Draft picks, in order. They’re free agents in the keeper league until a coach drafts them, and they show in All, Not owned and your watchlist on the 2026 tab too. No AFL games yet, so there’s no average or value. Potential is fantasy potential: where he was picked, his junior average (Champion Data ranking points, from Kevin Sheehan’s top 40) and his role, so ball-winning midfielders rate high and tall defenders and key forwards rate low. Positions are the clubs’ descriptions until AFL Fantasy sets 2027 positions.</p>}

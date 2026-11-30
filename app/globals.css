@@ -3212,7 +3212,30 @@ input.im-mini { width: 110px; cursor: text; }
 .pf-qs select { min-height: 38px; border-radius: 10px; border: 1px solid var(--line); background: #fff; padding: 0 10px; font: 600 13.5px var(--font); color: var(--ink); width: 100%; min-width: 0; }
 .pf-qs.busy select { opacity: .6; }
 .theme-dark .pf-qs select { background: #1d2420; color: #e8ece6; border-color: #2c3530; }
-@media (min-width: 900px) { .pf-qrow { grid-template-columns: repeat(3, minmax(0, 220px)); } }
+@media (min-width: 900px) {
+  .pf-qrow { display: flex; align-items: flex-end; gap: 8px; }
+  .pf-qrow .pf-qs { width: 190px; flex: none; }
+}
+/* Filters toggle + compact ask field in the same row */
+.pf-tg { position: absolute; opacity: 0; pointer-events: none; width: 0; height: 0; }
+.pf-panel { display: none; }
+.pf-tg:checked ~ .pf-panel { display: block; }
+.pf-fbtn { min-height: 38px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.pf-tg:checked ~ .pf-qrow .pf-fbtn { background: var(--ink); color: #fff; border-color: var(--ink); }
+.pf-tg:focus-visible ~ .pf-qrow .pf-fbtn { outline: 2px solid var(--khq-sage, #3f6b52); outline-offset: 2px; }
+.ask-compact { flex: 1 1 220px; min-width: 0; max-width: 380px; }
+.ask-mini { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 10px; padding: 0 0 0 10px; background: #fff; min-height: 38px; }
+.ask-mini .ask-spark { font-size: 13px; }
+.ask-mini .input { border: 0; min-height: 36px; padding: 0 4px; flex: 1; min-width: 0; font-size: 13.5px; background: none; box-shadow: none; }
+.ask-mini .btn { min-height: 30px; padding: 0 12px; margin-right: 3px; border-radius: 8px; }
+.ask-pop { width: min(760px, calc(100vw - 32px)); max-height: 85dvh; overflow: auto; align-items: stretch !important; text-align: left; position: relative; gap: 10px; }
+.ask-pop-x { position: absolute; top: 8px; right: 10px; background: none; border: 0; font-size: 24px; color: var(--muted); cursor: pointer; }
+.theme-dark .ask-mini { background: #1d2420; border-color: #2c3530; }
+@media (max-width: 899px) {
+  .pf-qrow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pf-qrow .pf-fbtn { grid-column: span 1; justify-content: center; }
+  .pf-qrow .ask-compact { grid-column: span 2; max-width: none; }
+}
 /* Commish alerts: red count on the settings cog, "Needs you" list in the menu */
 .nset-btn { position: relative; }
 .nset-dot { position: absolute; top: -3px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px; background: #d4442a; color: #fff; font: 700 10.5px/17px var(--font); text-align: center; box-shadow: 0 0 0 2px var(--bg, #fff); pointer-events: none; }
