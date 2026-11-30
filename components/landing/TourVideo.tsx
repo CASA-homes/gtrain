@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 /** "Watch the 30-second tour": a play button on the homepage that opens the promo video over the page. */
 export function TourVideo() {
@@ -18,13 +19,14 @@ export function TourVideo() {
         <span className="kl-tour-play" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.5v9l7-4.5z" fill="currentColor" /></svg></span>
         Watch the 30-second tour
       </button>
-      {open && (
+      {open && createPortal(
         <div className="kl-tour-bg" role="dialog" aria-modal="true" aria-label="Keeper HQ tour" onClick={() => setOpen(false)}>
           <div className="kl-tour-box" onClick={(e) => e.stopPropagation()}>
             <button type="button" className="kl-tour-x" onClick={() => setOpen(false)} aria-label="Close">×</button>
             <video ref={vid} src="/promo/keeperhq-tour.mp4" poster="/promo/keeperhq-tour.jpg" controls playsInline autoPlay muted preload="metadata" />
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );
