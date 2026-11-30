@@ -7,8 +7,11 @@ import { PushToggle } from '@/components/PushToggle';
 import { switchLeague } from '@/app/actions/league';
 
 export type MyLeague = { id: number; name: string; is_commish: boolean };
+/** Something waiting on the commish (commish_todo): shown as a red dot on the cog and a list at the top of the menu. */
+export type CommishTodo = { kind: string; n: number; label: string; href: string };
 
-export function NavSettings({ leagues, current, siteAdmin = false }: { leagues: MyLeague[]; current: number; siteAdmin?: boolean }) {
+export function NavSettings({ leagues, current, siteAdmin = false, todo = [] }: { leagues: MyLeague[]; current: number; siteAdmin?: boolean; todo?: CommishTodo[] }) {
+  const waiting = todo.reduce((t, x) => t + x.n, 0);
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(false);
   const [code, setCode] = useState('');
@@ -31,11 +34,20 @@ export function NavSettings({ leagues, current, siteAdmin = false }: { leagues: 
   const here = leagues.find((l) => l.id === current);
   return (
     <div className="nset" ref={ref}>
-      <button type="button" className="nset-btn" aria-label="Settings" title="Settings" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" className="nset-btn" aria-label={waiting ? `Settings, ${waiting} thing${waiting === 1 ? '' : 's'} need you` : 'Settings'} title={waiting ? `${waiting} thing${waiting === 1 ? '' : 's'} need you` : 'Settings'} aria-expanded={open} onClick={() => setOpen(!open)}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></svg>
+        {waiting > 0 && <span className="nset-dot" aria-hidden="true">{waiting > 9 ? '9+' : waiting}</span>}
       </button>
       {open && (
         <div className="nset-menu" role="menu">
+          {todo.length > 0 && (
+            <div className="nset-sec nset-todo">
+              <span className="nset-h">Needs you</span>
+              {todo.map((t) => (
+                <Link key={t.kind} href={t.href} className="nset-row" onClick={() => setOpen(false)}><b><i className="nset-tdot" aria-hidden="true" />{t.label}</b><span>Open</span></Link>
+              ))}
+            </div>
+          )}
           <div className="nset-sec">
             <span className="nset-h">Theme</span>
             <div className="nset-seg" role="radiogroup" aria-label="Theme">

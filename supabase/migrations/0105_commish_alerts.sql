@@ -1,0 +1,6 @@
+-- Commish alerts (applied via MCP as commish_todo + commish_push_alerts):
+--   commish_todo()            what needs the commish now: join requests, squads to sign off, disputes, trades, draft requests
+--   notify_commish()          queue a push for every commish of a league
+--   join_requests_notify_trg  push the commish when someone asks to join
+--   squad_setup_notify_trg    push the commish when a squad is submitted; tell the coach when it's signed off
+-- See the database for the function bodies; this file records the change.

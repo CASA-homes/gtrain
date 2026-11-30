@@ -79,6 +79,7 @@ export default async function LeagueSettingsPage() {
         </section>
         <LeagueBankPanel commish={!!me?.is_commish} />
         {coaches && <LeagueCoaches rows={coaches} clubs={league.teams.map((t) => ({ id: t.id, name: t.name }))} />}
+        <span id="coaches" style={{ display: 'block', height: 0, scrollMarginTop: 80 }} aria-hidden="true" />
         {joinAdmin && <InviteCoaches admin={joinAdmin} />}
         {me?.is_commish && !profile.legacy && (
           <section className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>

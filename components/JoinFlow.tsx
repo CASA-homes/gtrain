@@ -120,14 +120,21 @@ export function JoinFlow({ code, league, clubs, signedIn, status }: {
           </div>
           <button type="button" className="lg-btn" disabled={!team || busy} onClick={claim}><i aria-hidden="true" />{busy ? 'Sending…' : 'Ask to join'}</button>
           {err && <span role="status" className="lg-err">{err}</span>}
-          <span className="lg-note">Your commish approves it, then you’re in.</span>
+          <span className="lg-note">Your commish accepts you, then you pick your squad and they review it.</span>
         </div>
       )}
 
       {step === 'done' && (
         done === 'member'
           ? <div className="lg"><div className="lg-ok"><i aria-hidden="true">✓</i><span><b>You’re in {league}.</b></span></div><a className="lg-btn" href="/clubhouse"><i aria-hidden="true" />Go to your clubhouse</a></div>
-          : <div className="lg"><div className="lg-ok"><i aria-hidden="true">✓</i><span><b>Request sent.</b> Your commish will approve you shortly. Come back to keeperhq.au and log in once they have.</span></div></div>
+          : <div className="lg">
+              <div className="lg-ok"><i aria-hidden="true">✓</i><span><b>Request sent.</b> Here’s what happens next.</span></div>
+              <ol className="jn-next">
+                <li><span>1</span><div><b>Your commish accepts you</b> into {league}. It’s usually quick.</div></li>
+                <li><span>2</span><div><b>Log in at keeperhq.au</b> and go to <b>League → Squad setup</b> to pick your players off the AFL list.</div></li>
+                <li><span>3</span><div><b>Submit your squad.</b> The commish reviews it and signs it off.</div></li>
+              </ol>
+            </div>
       )}
     </div>
   );
