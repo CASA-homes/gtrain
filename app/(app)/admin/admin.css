@@ -67,3 +67,5 @@
   .adm-lg-body { grid-template-columns: 1fr; }
   .adm-lgs th:nth-child(4), .adm-lgs td:nth-child(4), .adm-lgs th:nth-child(5), .adm-lgs td:nth-child(5) { display: none; }
 }
+/* Phones: wide tables scroll sideways inside the card instead of widening the page. */
+@media (max-width: 640px) { .adm-t { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: nowrap; } }
