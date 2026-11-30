@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { TourVideo } from '@/components/landing/TourVideo';
 import { Gate, GateLink } from '@/components/landing/Gate';
 import { KeeperMark, KeeperWordmark } from '@/components/KeeperMark';
 import { CardFan, type FanData, type HeatGame } from '@/components/landing/CardFan';
@@ -95,6 +96,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
         </div>
         <div className="kl-bottom">
         <p className="kl-slogan">Keep your stars. <b>Build your dynasty.</b></p>
+        <TourVideo />
         <div className="kl-form">
           {me ? (
             <Link href="/live" className="kl-enter">
