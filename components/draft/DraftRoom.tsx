@@ -118,8 +118,11 @@ export function DraftRoom({ teams, pool, initial, ready, me }: { teams: RoomTeam
   const startsIn = room.starts_at ? (new Date(room.starts_at).getTime() - nowMs) / 1000 : null;
 
   // Clock hit zero: ask the server to auto-pick or skip (it re-checks the time, so every screen can ask).
+  // A bot coach's club (rehearsal leagues) is asked after 3 seconds instead.
+  const botOnClock = live && curTeam != null && (st.bot_teams ?? []).includes(curTeam);
   useEffect(() => {
-    if (!live || onBreak || left > -0.5 || anim) return;
+    if (!live || onBreak || anim) return;
+    if (botOnClock ? room.pick_seconds - left < 3.2 : left > -0.5) return;
     if (Date.now() - lastTick.current < 3000) return;
     lastTick.current = Date.now();
     supabase.rpc('draft_room_tick', { y: DRAFT_YEAR }).then(() => refresh());
@@ -335,7 +338,7 @@ export function DraftRoom({ teams, pool, initial, ready, me }: { teams: RoomTeam
                 <b className={`num ${ringText.length > 5 ? 'long' : ''}`}>{ringText}</b>
               </div>
               <div className="dr-who">
-                <span className="dr-k g">{done ? 'Draft complete' : paused ? 'Paused' : onBreak ? 'Break · back in' : live ? (cur?.makeup ? 'On the clock · make-up pick' : 'On the clock') : 'First pick'}</span>
+                <span className="dr-k g">{done ? 'Draft complete' : paused ? 'Paused' : onBreak ? 'Break · back in' : live ? (botOnClock ? 'On the clock · bot coach' : cur?.makeup ? 'On the clock · make-up pick' : 'On the clock') : 'First pick'}</span>
                 <h2>{done ? 'That’s a wrap' : curTeam != null ? tn(curTeam) : '—'}</h2>
                 <p>{done ? `${st.sels.filter((s) => s.player).length} players drafted` : curTeam != null ? team.get(curTeam)?.coach : ''}</p>
                 {!done && cur && <span className="pk">{cur.makeup ? 'Skipped pick, taken at the end' : `${cur.overall != null ? `Pick ${cur.overall}` : 'Cup bonus pick'} · Round ${cur.rnd}${(() => { const p = st.picks.find((x) => x.id === cur.pick_id); return p && p.orig !== p.owner ? ` · via ${tn(p.orig)}` : ''; })()}`}</span>}
@@ -429,7 +432,7 @@ export function DraftRoom({ teams, pool, initial, ready, me }: { teams: RoomTeam
                   <div>
                     <span className="dr-k g">{latest.overall ? `Pick ${latest.overall}` : 'Make-up pick'} · {tn(latest.team_id)}</span>
                     <b>{latest.player.n}</b>
-                    <span className="sub dr-cl"><Chip club={latest.player.club} />{latest.player.club} <Pos l={latest.player.pos} />{latest.how === 'auto' ? ' · from their queue' : latest.how === 'commish' ? ' · by the commish' : ''}</span>
+                    <span className="sub dr-cl"><Chip club={latest.player.club} />{latest.player.club} <Pos l={latest.player.pos} />{latest.how === 'auto' ? ' · from their queue' : latest.how === 'commish' ? ' · by the commish' : latest.how === 'bot' ? ' · by the bot coach' : ''}</span>
                   </div>
                 </div>
               ) : <div className="dr-last"><Av p={null} size="l" /><div><span className="dr-k">Waiting</span><b>No picks yet</b><span className="sub">The first pick lands here</span></div></div>}
@@ -479,7 +482,7 @@ export function DraftRoom({ teams, pool, initial, ready, me }: { teams: RoomTeam
         {anim && (
           anim.kind === 'pick' ? (anim.phase === 'ann' ? (
             <div className="dr-rv ann">
-              <span className="dr-k g">{anim.sel.how === 'auto' ? 'Auto-picked from their queue' : anim.sel.how === 'commish' ? 'Entered by the commish' : 'The pick is in'}</span>
+              <span className="dr-k g">{anim.sel.how === 'auto' ? 'Auto-picked from their queue' : anim.sel.how === 'commish' ? 'Entered by the commish' : anim.sel.how === 'bot' ? 'Picked by the bot coach' : 'The pick is in'}</span>
               <p className="dr-ann">{anim.sel.overall ? `At pick ${anim.sel.overall}` : 'With their make-up pick'},<br /><b>{withThe(tn(anim.sel.team_id))}</b> have selected…</p>
               <div className="dr-dots"><i /><i /><i /></div>
             </div>
