@@ -971,3 +971,10 @@
 @media (max-width: 640px) { .clm-opts { grid-template-columns: 1fr; } }
 .theme-dark .clm-clock { background: #4a2219; color: #f3a58f; }
 .su-prompt + .kc-page, .page:has(> .su-prompt) .kc-page { margin-top: 0; }
+
+/* Commish: clubs over the contracted limit */
+.kc-ol { border: 1px solid var(--line); border-radius: 10px; background: var(--surface, #fff); }
+.kc-ol summary { cursor: pointer; padding: 10px 12px; font-size: 14px; }
+.kc-ol-list { border-top: 1px solid var(--line); }
+.kc-ol-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 7px 12px; font-size: 13.5px; border-top: 1px solid var(--line-soft, #f1f3ef); }
+.kc-ol-row:first-child { border-top: 0; }

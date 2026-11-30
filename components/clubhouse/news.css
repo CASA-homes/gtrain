@@ -1,0 +1,28 @@
+.cn { display: flex; flex-direction: column; padding-bottom: 6px; min-width: 0; }
+.cn-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px 6px; }
+.cn-head h2 { margin: 0; }
+.cn-more { all: unset; cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--ink); }
+.cn-more:hover { text-decoration: underline; }
+.cn-msg { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 14px; font-size: 13px;
+  border-top: 1px solid var(--line-soft, #f1f3ef); color: inherit; text-decoration: none; }
+a.cn-msg:hover { background: #f7f9f5; }
+.cn-av { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 700 9.5px var(--font); color: #fff; }
+.cn-av.lm { background: #3f6b52; } .cn-av.td { background: #2f6fa8; } .cn-av.sc { background: #a8780f; } .cn-av.lo { background: #151a16; }
+.cn-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cn-t b { font-weight: 700; color: var(--muted); font-size: 11px; letter-spacing: .03em; text-transform: uppercase; margin-right: 6px; }
+.cn-msg.un .cn-t { font-weight: 650; }
+.cn-msg.urgent .cn-t { color: #8f2f1b; }
+.cn-msg time { font: 500 11px var(--mono); color: var(--muted); display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+.cn-msg.un time::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #c8432a; }
+.cn-back { position: fixed; inset: 0; z-index: 1000; background: rgb(15 20 16 / .45); display: grid; place-items: center; padding: 16px; }
+.cn-sheet { width: min(640px, 100%); max-height: min(78vh, 720px); display: flex; flex-direction: column; background: #fff; border-radius: 16px; box-shadow: 0 20px 60px rgb(0 0 0 / .3); overflow: hidden; }
+.cn-sheet-h { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.cn-sheet-h h3 { margin: 0; font-size: 17px; }
+.cn-list { overflow: auto; padding-bottom: 6px; }
+.cn-list .cn-t { white-space: normal; }
+.cn-list .cn-msg { padding: 10px 16px; align-items: start; }
+@media (max-width: 760px) {
+  .cn-back { place-items: end stretch; padding: 0; }
+  .cn-sheet { width: 100%; border-radius: 16px 16px 0 0; max-height: 85vh; }
+  .cn-msg { padding: 6px 12px; font-size: 12.5px; }
+}

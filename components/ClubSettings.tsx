@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { CLUB_COLOURS, CLUBHOUSE_SECTIONS } from '@/lib/team-colours';
 import { setClubSettings } from '@/app/(app)/clubhouse/[id]/logo-actions';
 
-export function ClubSettings({ teamId, colour, hidden }: { teamId: number; colour: string | null; hidden: string[] }) {
+export function ClubSettings({ teamId, colour, hidden, cog }: { teamId: number; colour: string | null; hidden: string[]; cog?: boolean }) {
   const [open, setOpen] = useState(false);
   const [col, setCol] = useState(colour);
   const [hide, setHide] = useState<string[]>(hidden);
@@ -26,9 +26,15 @@ export function ClubSettings({ teamId, colour, hidden }: { teamId: number; colou
   const toggle = (k: string) => setHide((h) => (h.includes(k) ? h.filter((x) => x !== k) : [...h, k]));
   return (
     <>
-      <button type="button" className="btn club-head-cta cs-open" onClick={() => setOpen(true)}>
-        <i style={{ background: colour ?? 'conic-gradient(#2563c9 0 25%, #1d8a3c 0 50%, #d6a92a 0 75%, #d23b2a 0)' }} />Club settings
-      </button>
+      {cog ? (
+        <button type="button" className="cb-cog" onClick={() => setOpen(true)} aria-label="Club settings" title="Club settings">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>
+        </button>
+      ) : (
+        <button type="button" className="btn club-head-cta cs-open" onClick={() => setOpen(true)}>
+          <i style={{ background: colour ?? 'conic-gradient(#2563c9 0 25%, #1d8a3c 0 50%, #d6a92a 0 75%, #d23b2a 0)' }} />Club settings
+        </button>
+      )}
       {open && (
         <div className="cs-back" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
           <div className="cs-sheet" role="dialog" aria-modal="true" aria-label="Club settings">
@@ -36,7 +42,7 @@ export function ClubSettings({ teamId, colour, hidden }: { teamId: number; colou
 
             <section className="cs-sec">
               <span className="cs-k">Club colour</span>
-              <span className="cs-note">Highlights your clubhouse and colours your score and margin graph in matchups.</span>
+              <span className="cs-note">Sets your club banner and colours your score and margin graph in matchups.</span>
               <div className="cs-swatches">
                 {CLUB_COLOURS.map((c) => (
                   <button key={c.hex} type="button" className={`cs-sw ${col === c.hex ? 'on' : ''}`} style={{ background: c.hex }} title={c.name} aria-label={c.name} aria-pressed={col === c.hex} onClick={() => setCol(c.hex)} />

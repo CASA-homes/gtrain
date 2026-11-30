@@ -1,11 +1,9 @@
 import { ProLock } from '@/components/ProLock';
 import { getPlan } from '@/lib/plan';
-import { ClubSettings } from '@/components/ClubSettings';
 import { isLegacyLeague } from '@/lib/league-scope';
 import { CLUBHOUSE_SECTIONS } from '@/lib/team-colours';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ClubLogoEditor } from '@/components/ClubLogoEditor';
 import { ListHealth } from '@/components/ListHealth';
 import { ClubhouseSplit } from '@/components/ClubhouseSplit';
 import { StatusOverride } from './StatusOverride';
@@ -23,10 +21,10 @@ import { VerdictTabs } from '@/components/VerdictTabs';
 import { WindowChart } from '@/components/WindowChart';
 import { ClubGames } from '@/components/ClubGames';
 import { clubGames, nameKey } from '@/lib/club-games';
-import { StadiumArt } from '@/components/StadiumArt';
 import { PlayerHighlights } from '@/components/PlayerHighlights';
-import { ClubHeadMore } from '@/components/ClubHeadMore';
-import { ContractsStrip } from '@/components/contracts/ContractsStrip';
+import { ClubBanner } from '@/components/clubhouse/ClubBanner';
+import { ClubNews } from '@/components/clubhouse/ClubNews';
+import { keeperSpots, listSize } from '@/lib/keepers';
 import { ClubMatchups } from '@/components/clubhouse/ClubMatchups';
 import { ClubContracts } from '@/components/contracts/ClubContracts';
 import { ClubFinances } from '@/components/contracts/ClubFinances';
@@ -164,85 +162,51 @@ export default async function Clubhouse({ params, searchParams }: { params: Prom
   const bank = kc.ready ? kc.clubs.get(a.team.id)?.bank ?? null : null;
   const salaryK = kc.ready ? kc.clubs.get(a.team.id)?.salary ?? null : null;
   const premier = season?.premier_id === a.team.id;
+  const club = kc.ready ? kc.clubs.get(a.team.id) : undefined;
+  const contracted = kc.ready && kc.settings && club ? { n: club.keptNow, limit: keeperSpots(kc.settings) } : null;
+  const cap = kc.ready && kc.settings && club ? { salary: club.salary, hard: club.keeperCapNow, soft: kc.settings.season_cap_k } : null;
+  const deadlinePassed = !!kc.settings?.setup_until && new Date(kc.settings.setup_until) <= new Date();
+  const contractsBadge = isMine && kc.ready ? kc.claims.filter((c) => c.status === 'pending' && c.seller_team === a.team.id).length + (contracted && contracted.n > contracted.limit ? 1 : 0) : 0;
+  const firstPick = outlook.lines[0];
+  const scout = firstPick ? { pick: firstPick.pick, text: firstPick.call === 'rookie' ? `${firstPick.rookie} should be there${firstPick.rookieType ? `, ${firstPick.rookieType}` : ''}. He suits our list.` : `${firstPick.vet} is the win-now play, about ${firstPick.vetProj} projected.` } : null;
+  const listingOffers = (listings ?? []).map((l) => ({ id: l.id as number, name: (l.players as unknown as { name: string }).name, offers: (l.offers as unknown as { count: number }[])[0]?.count ?? 0 }));
   const highlights = <PlayerHighlights players={a.players} all={league.players} clubName={a.team.name} />;
   return (
     <div className="wrap">
-      <header className={`club-head ${a.team.colour ? 'has-colour' : ''} ${premier ? 'is-premier' : ''}`} style={a.team.colour ? ({ '--club': a.team.colour } as React.CSSProperties) : undefined}>
-        {season?.premier_id === a.team.id && (
-          <div className="club-head-band">
-            <svg width="13" height="14" viewBox="0 0 26 28" aria-hidden="true"><path d="M7 2 H19 V9 C19 13 16.5 16 13 16 C9.5 16 7 13 7 9 Z" fill="currentColor" /><rect x="11.5" y="16" width="3" height="5" fill="currentColor" /><rect x="7.5" y="21" width="11" height="4" rx="1" fill="currentColor" /></svg>
-            {CURRENT_SEASON} PREMIERS
-          </div>
-        )}
-        <StadiumArt className="club-head-art" />
-        <div className="club-head-body">
-          <div className="club-head-id">
-            <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, flex: 'none', position: 'relative' }}>
-              <TeamBadge code={a.team.short_code} logo={a.team.logo_url} />
-              {(isMine || me?.is_commish) && <span className="club-logo-desk"><ClubLogoEditor teamId={a.team.id} hasLogo={!!a.team.logo_url} icon /></span>}
-            </span>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px 12px', flexWrap: 'wrap' }}>
-                <h1 className="club-head-name">{a.team.name}</h1>
-                {a.premierships.length > 0 && (
-                  <span style={{ display: 'inline-flex', gap: 4, flexWrap: 'wrap' }}>
-                    {a.premierships.map((y) => <span key={y} className="flag-chip"><Cup size={11} /> {y}</span>)}
-                  </span>
-                )}
-              </div>
-              <div className="ch-kpis-desk">
-                <div><span>Power rank</span><b>#{a.rank}</b></div>
-                <div><span>Best 18 avg</span><b>{Math.round(a.best18).toLocaleString()}</b></div>
-                <div><span>Keepers</span><b>{keepers.length} / {kc.settings?.keepers ?? 18}</b></div>
-                <div><span>Squad</span><b>{a.players.length} / {kc.settings?.list_size ?? 33}</b></div>
-              </div>
-            </div>
-          </div>
-          <div className="ch-right-desk">
-            <div className="ch-stats-desk">
-              <div><b>{bank != null ? bank.toLocaleString('en-AU') : '–'}</b><span>KT bank</span></div>
-              <div><b>{salaryK != null ? `$${salaryK}k` : '–'}</b><span>Salary</span></div>
-            </div>
-            {(isMine || me?.is_commish) && <div className="ch-acts-desk"><ClubSettings teamId={a.team.id} colour={a.team.colour ?? null} hidden={a.team.clubhouse_hide ?? []} /><Link href={`/clubhouse/${a.team.id}/keepers`} className="btn dark club-head-cta">{isMine ? 'Set keepers' : `Set ${a.team.short_code} keepers`}</Link></div>}
-          </div>
-          <div className="club-head-stats">
-            <div><b>#{a.rank}</b><span>Power rank</span></div>
-            <div><b>{bank != null ? (bank >= 10000 ? `${(bank / 1000).toFixed(bank % 1000 ? 1 : 0)}k` : bank.toLocaleString('en-AU')) : '–'}</b><span>KT bank</span></div>
-            <div><b>{salaryK != null ? `$${salaryK}k` : '–'}</b><span>Salary</span></div>
-          </div>
-          <ClubHeadMore>
-          <div className="club-head-kpis">
-            <div className="kpi"><span className="eyebrow">Power rank</span><b>#{a.rank}</b></div>
-            <div className="kpi"><span className="eyebrow">Best 18 avg</span><b>{Math.round(a.best18).toLocaleString()}</b></div>
-            <div className="kpi"><span className="eyebrow">Keepers</span><b>{keepers.length} / {kc.settings?.keepers ?? 18}</b></div>
-            <div className="kpi"><span className="eyebrow">Squad</span><b>{a.players.length} / {kc.settings?.list_size ?? 33}</b></div>
-            {bank != null && <div className="kpi ch-kpi-bank"><span className="eyebrow">Bank</span><b>{bank.toLocaleString('en-AU')} KT</b></div>}
-          </div>
-          {(isMine || me?.is_commish) && <div className="club-head-acts"><ClubSettings teamId={a.team.id} colour={a.team.colour ?? null} hidden={a.team.clubhouse_hide ?? []} /><Link href={`/clubhouse/${a.team.id}/keepers`} className="btn dark club-head-cta">{isMine ? 'Set keepers' : `Set ${a.team.short_code} keepers`}</Link></div>}
-          {(isMine || me?.is_commish) && <div className="club-logo-mob"><ClubLogoEditor teamId={a.team.id} hasLogo={!!a.team.logo_url} /></div>}
-          </ClubHeadMore>
-        </div>
-      </header>
-
-      <nav className="ch-tabs" aria-label="Clubhouse view">
+      <div className="cb-wrap">
+      <ClubBanner team={a.team} premierships={a.premierships} rank={a.rank} best18={a.best18}
+        contracted={contracted} squad={{ n: a.players.length, limit: listSize(kc.settings) }} bank={bank}
+        cap={cap} season={kc.settings?.season ?? CURRENT_SEASON + 1} canEdit={isMine || !!me?.is_commish} />
+      <nav className="cb-tabs" aria-label="Clubhouse view">
         <Link href={`/clubhouse/${a.team.id}`} aria-current={tab === 'squad' ? 'page' : undefined}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2" /><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5" /><circle cx="17" cy="9" r="2.4" /><path d="M16.5 14.6c2.3.3 4 1.9 4.5 4.6" /></svg>Squad
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2" /><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5" /><circle cx="17" cy="9" r="2.4" /><path d="M16.5 14.6c2.3.3 4 1.9 4.5 4.6" /></svg>Clubhouse
         </Link>
         <Link href={`/clubhouse/${a.team.id}?view=picks`} aria-current={tab === 'picks' ? 'page' : undefined}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>Picks
         </Link>
         <Link href={`/clubhouse/${a.team.id}?view=contracts`} aria-current={tab === 'contracts' ? 'page' : undefined}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5M10 13h6M10 17h4" /></svg>Contracts
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5M10 13h6M10 17h4" /></svg>Contracts{contractsBadge > 0 && <em>{contractsBadge}</em>}
         </Link>
         <Link href={`/clubhouse/${a.team.id}?view=finances`} aria-current={tab === 'finances' ? 'page' : undefined}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5" /><path d="M3 10h18M16 15h2" /></svg>Finances
         </Link>
       </nav>
+      </div>
+
+      {isMine && contracted && contracted.n > contracted.limit && (
+        <div className="cb-alert" role="alert">
+          <span aria-hidden="true">⚠</span>
+          <span><b>{contracted.n} players are contracted into {kc.settings?.season}, and the limit is {contracted.limit}.</b> {deadlinePassed ? `Deadline day has passed, so the commish will release ${contracted.n - contracted.limit} of your choosing. Tell them who.` : `Release or trade ${contracted.n - contracted.limit} before deadline day${kc.settings?.setup_until ? `, ${new Date(kc.settings.setup_until).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Australia/Perth' })}` : ''}, or the commish releases them for you.`}</span>
+          <span className="sp" />
+          <Link href={`/clubhouse/${a.team.id}?view=contracts`} className="btn">Release a player</Link>
+          <Link href="/market/new" className="btn dark">Find a trade</Link>
+        </div>
+      )}
 
       {tab === 'picks' ? <ClubPicks teamId={a.team.id} /> : tab === 'contracts' ? (plan.isPro ? <ClubContracts teamId={a.team.id} /> : <ProLock feature="Contracts and the salary cap" blurb="Sign players to contracts, manage the cap, pay release clauses and bid on free agents." />) : tab === 'finances' ? (plan.isPro ? <ClubFinances teamId={a.team.id} /> : <ProLock feature="Club finances" blurb="Your KT bank, cap room, term deposits and loans." />) : <>
       <div className="ch-top2">
+        <ClubNews teamId={a.team.id} mine={isMine} scout={isMine ? scout : null} listingOffers={listingOffers} />
         <ClubMatchups league={league} teamId={a.team.id} legacy={legacy} />
-        <ContractsStrip teamId={a.team.id} mine={isMine} />
       </div>
 
       {(show('highlights') || show('lines')) && <div className="ch-mtop">{show('highlights') && highlights}{show('lines') && <div className="card" style={{ padding: 14 }}>{lineStrength}</div>}</div>}
@@ -267,7 +231,6 @@ export default async function Clubhouse({ params, searchParams }: { params: Prom
             ) : (
               <span className="muted" style={{ fontSize: 13 }}>
                 {keepers.length ? 'Player ages arrive with the first stats feed.' : 'No keepers set for 2027 yet.'}
-                {(isMine || me?.is_commish) && <> <Link href={`/clubhouse/${a.team.id}/keepers`}>Set keepers</Link></>}
               </span>
             )}
           </div>

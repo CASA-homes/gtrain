@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { KcHeader } from '@/components/contracts/KcHeader';
-import { DeadlineControl, FaDeadlineControl, RunButton, SettingsForm, WindowControl } from '@/components/contracts/client';
+import { DeadlineControl, FaDeadlineControl, ReleaseButton, RunButton, SettingsForm, WindowControl } from '@/components/contracts/client';
 import { CommishFinances, type CfClub, type CfShare } from '@/components/contracts/CommishFinances';
 import { createClient } from '@/lib/supabase/server';
-import { getContracts, kt, moneyK } from '@/lib/contracts';
-import { keeperLabel } from '@/lib/keepers';
+import { getContracts, kt, moneyK, releaseCost } from '@/lib/contracts';
+import { keeperLabel, keeperSpots } from '@/lib/keepers';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,6 +37,45 @@ export default async function ContractsAdmin() {
               <section className="kc-card"><div className="kc-stat"><span>Free agents</span><b>{d.freeAgents.length}</b><em>{d.freeAgents.reduce((a, f) => a + f.offers, 0)} offers tabled</em></div></section>
               <section className="kc-card"><div className="kc-stat"><span>Tokens in the league</span><b>{kt(d.totalKt)}</b><em>{s.start_kt.toLocaleString('en-AU')} KT a club to start</em></div></section>
             </div>
+            {(() => {
+              // Clubs with more players contracted into the coming season than the keeper limit. Before deadline day it's
+              // the coach's job; after it, the commish releases the player the coach picks.
+              const limit = keeperSpots(s);
+              const over = [...d.clubs.values()].filter((c) => c.keptNow > limit);
+              if (!over.length) return null;
+              const passed = !!s.setup_until && new Date(s.setup_until) <= new Date();
+              return (
+                <section className={`kc-card ${passed ? 'warn' : ''}`} id="over-limit" aria-labelledby="ol-h">
+                  <h2 id="ol-h">Over the contracted limit</h2>
+                  <p className="kc-sub">{passed
+                    ? `Deadline day has passed. Each club below has more than ${limit} players contracted into ${s.season}. Ask the coach which player to let go, then delist him here. The club pays the usual dead money and fee.`
+                    : `These clubs have more than ${limit} players contracted into ${s.season}. They have until deadline day to release or trade. After that, you delist the player each coach picks.`}</p>
+                  <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {over.map((c) => {
+                      const rows = d.active.filter((x) => x.team_id === c.team.id && x.start_season <= s.season && x.end_season >= s.season)
+                        .sort((a, b) => a.salary_k - b.salary_k);
+                      return (
+                        <details key={c.team.id} className="kc-ol">
+                          <summary><b>{c.team.name}</b> · {c.keptNow} contracted, {c.keptNow - limit} over · coach {c.team.coach_name}</summary>
+                          <div className="kc-ol-list">
+                            {rows.map((x) => {
+                              const cost = releaseCost(s, x);
+                              return (
+                                <div key={x.id} className="kc-ol-row">
+                                  <span>{d.players.get(x.player_id)?.name ?? `Player ${x.player_id}`}</span>
+                                  <span className="muted">{moneyK(x.salary_k)} to {x.end_season}</span>
+                                  {passed ? <ReleaseButton contractId={x.id} name={d.players.get(x.player_id)?.name ?? 'him'} dead={cost.now} later={cost.later} laterYears={cost.laterYears} fee={cost.fee} /> : <span />}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </details>
+                      );
+                    })}
+                  </div>
+                </section>
+              );
+            })()}
             <section className="kc-card" aria-labelledby="kd-h">
               <h2 id="kd-h">Key dates</h2>
               <p className="kc-sub">The contract deadline is the last day to sign or delist. At the deadline, anyone unsigned goes into the draft pool, and from then until the draft players only move by trade (player for player). It’s one month before the draft unless you pick another date.</p>

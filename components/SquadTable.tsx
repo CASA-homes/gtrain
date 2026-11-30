@@ -93,7 +93,6 @@ export function SquadTable({ players, teamId, editable, saved, onToggle, shape =
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const SLOT_COUNT = slotCount(shape);
-  const starting = shape.DEF + shape.MID + shape.RUC + shape.FWD + SLOT_COUNT.BENCH;
   const start0 = useMemo(() => initBoard(players, shape), [players, shape]);
   const [board, setBoard] = useState<Board>(start0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -170,7 +169,7 @@ export function SquadTable({ players, teamId, editable, saved, onToggle, shape =
   const count = (s: Slot | 'EXT') => (s === 'EXT' ? board.ext.length : board.cells[s].filter((x) => x != null).length);
   const blocks = [
     {
-      title: `Starting ${starting}`,
+      title: 'Starting Squad',
       sub: saved ? 'Set by the coach' : `${shape.DEF} DEF · ${shape.MID} MID · ${shape.RUC} RUC · ${shape.FWD} FWD · ${SLOT_COUNT.BENCH} bench, auto-picked on 2026 average`,
       groups: [
         ...LINES.map((l) => ({ key: l as Slot | 'EXT', name: LINE_NAMES[l], colour: C[l], need: SLOT_COUNT[l] })),
