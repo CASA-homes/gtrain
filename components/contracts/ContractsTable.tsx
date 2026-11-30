@@ -225,7 +225,7 @@ function Row({ r, years, settings, canManage, mine, windowOpen, onBid, deadline 
               <ExtendControl contractId={0} signPlayerId={r.playerId} name={r.name} rate={r.rate} homeGrown={setup} settings={settings} />
             </div>
           )}
-          {canManage && r.lockedUntil && new Date(r.lockedUntil) > new Date() && <p className="kc-sub" style={{ margin: 0 }}>Extended recently: locked until {new Date(r.lockedUntil).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })}.</p>}
+          {canManage && r.lockedUntil && new Date(r.lockedUntil) > new Date() && <p className="kc-sub" style={{ margin: 0 }}>Extended recently: locked until {new Date(r.lockedUntil).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Australia/Perth' })}.</p>}
           {canManage && !(r.lockedUntil && new Date(r.lockedUntil) > new Date()) && r.extEnd == null && r.end != null && r.salary != null && ['contract', 'final', 'rookie', 'draft'].includes(r.status) && r.end < settings.season + settings.max_years - 1 && (
             <details className="ct2-sign ct2-ext">
               <summary><b>Extend {r.name}</b><span className="kc-sub">Add up to {settings.season + settings.max_years - 1 - r.end} year{settings.season + settings.max_years - 1 - r.end > 1 ? 's' : ''} after {r.end}, at today’s market value {k$(r.rate)}{r.homeGrown ? ` less ${settings.home_grown_pct}% home-grown` : ''} +{settings.ext_premium_pct}%{setup ? ', no fee until deadline day' : `, plus a ${kt(settings.ext_fee_kt)} fee`}.</span></summary>

@@ -541,7 +541,7 @@ function Fixtures({ round, games }: { round: number; games: { home: string; away
   // Times in the viewer's own time zone, so only render them after mount.
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
-  const t = (iso: string) => new Date(iso).toLocaleString('en-AU', { weekday: 'short', hour: 'numeric', minute: '2-digit' }).replace(' am', 'am').replace(' pm', 'pm').replace(',', '');
+  const t = (iso: string) => new Date(iso).toLocaleString('en-AU', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Perth' }).replace(' am', 'am').replace(' pm', 'pm').replace(',', '');
   return (
     <div className="sq-fx" aria-label={`AFL round ${round} fixture`}>
       <span className="sq-fx-r">R{round}</span>
@@ -559,7 +559,7 @@ function Fixtures({ round, games }: { round: number; games: { home: string; away
 function Lineups({ games, savedIds, locks, current, onPick, minis = [] }: { games: GameOpt[]; savedIds: string[]; locks: Record<string, string | null>; current: string; onPick: (id: string) => void; minis?: MiniLink[] }) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => { setNow(Date.now()); const t = setInterval(() => setNow(Date.now()), 30_000); return () => clearInterval(t); }, []);
-  const when = (iso: string) => new Date(iso).toLocaleString('en-AU', { weekday: 'short', hour: 'numeric', minute: '2-digit' }).replace(' am', 'am').replace(' pm', 'pm').replace(',', '');
+  const when = (iso: string) => new Date(iso).toLocaleString('en-AU', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Perth' }).replace(' am', 'am').replace(' pm', 'pm').replace(',', '');
   const done = games.filter((g) => savedIds.includes(g.id)).length;
   return (
     <section className="rh-card sq-locks" aria-label="Your lineups">

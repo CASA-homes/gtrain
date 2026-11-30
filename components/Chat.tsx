@@ -6,7 +6,7 @@ interface Msg { id: string; team_id: number; body: string; pinned: boolean; crea
 interface TeamLite { id: number; name: string; short_code: string; logo_url?: string | null }
 
 const HUES = ['#1f6b3a', '#3f7fb5', '#7a5fc0', '#c48a1f', '#d0583f', '#4f9a5f', '#151a16', '#8a6a12', '#2a3a2f', '#7a1d12'];
-const fmt = (iso: string) => new Date(iso).toLocaleString('en-AU', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+const fmt = (iso: string) => new Date(iso).toLocaleString('en-AU', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Perth' });
 
 /** League chat. New messages arrive live through Supabase Realtime. */
 export function Chat({ initial, teams, myTeamId, readOnly = false }: { initial: Msg[]; teams: TeamLite[]; myTeamId: number; readOnly?: boolean }) {

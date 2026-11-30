@@ -68,9 +68,9 @@ export function DepositForm({ bank }: { bank: number }) {
   const term = TERMS.find((t) => t.months === months) ?? TERMS[1];
   const back = n + Math.floor((n * term.pct) / 100);
   const due = new Date(); due.setMonth(due.getMonth() + months);
-  const dueTxt = due.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
+  const dueTxt = due.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Australia/Perth' });
   const [ask, setAsk] = useState(false);
-  const today = new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
+  const today = new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Australia/Perth' });
   return (
     <form className="fn-form" onSubmit={(e) => { e.preventDefault(); setAsk(true); }}>
       <div className="sgn-tiers" role="radiogroup" aria-label="Deposit term">
