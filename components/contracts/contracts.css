@@ -978,3 +978,18 @@
 .kc-ol-list { border-top: 1px solid var(--line); }
 .kc-ol-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 7px 12px; font-size: 13.5px; border-top: 1px solid var(--line-soft, #f1f3ef); }
 .kc-ol-row:first-child { border-top: 0; }
+
+/* Salary cap info popup and the over-the-hard-cap note */
+.fn-capinfo { display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.5; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--ink); }
+.fn-capinfo h4 { margin: 8px 0 0; font: 700 14px var(--font); }
+.fn-capinfo p, .fn-capinfo ul { margin: 0; }
+.fn-capinfo ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.fn-capinfo-you { margin-top: 6px !important; padding: 8px 10px; border-radius: 10px; background: #fbefd6; color: #6e4a0a; }
+.fn-over { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 10px 0 2px; padding: 9px 12px; border-radius: 10px; background: #fbefd6; color: #6e4a0a; font-size: 13px; line-height: 1.45; }
+.fn-over.bad { background: #fbe2da; color: #8f2f1b; }
+
+/* Stock portfolio: sortable columns */
+.fn-sort { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font: inherit; color: inherit; white-space: nowrap; }
+.fn-sort i { font-style: normal; font-size: 10px; opacity: .45; }
+.fn-sort:hover i, .fn-sort.on i { opacity: 1; }
+.fn-sort.on { color: var(--ink); }

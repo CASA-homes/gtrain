@@ -8,6 +8,7 @@
 //  The rookie slot itself is set on the Contracts tab (this season only, before drop day).
 import Link from 'next/link';
 import { RunButton } from '@/components/contracts/client';
+import { InfoPopover } from '@/components/InfoPopover';
 import { CapBar, CapBarPlayers, CapSimulator, CollectDeposits, DepositForm, LoanForm, LoanRespond, type SimPlayer } from '@/components/contracts/finance-client';
 import { getContracts, kt, moneyK, playerAge, releaseCost, valueTrend } from '@/lib/contracts';
 import { shareRules } from '@/lib/shares';
@@ -157,6 +158,26 @@ export async function ClubFinances({ teamId }: { teamId: number }) {
   }
   if (club.bank >= 200 && !openDeps.length) tips.push({ t: 'Put idle KT to work', d: `A ${kt(Math.floor(club.bank / 2))} one-year term deposit returns 10%.`, v: `+${kt(Math.floor((Math.floor(club.bank / 2) * 10) / 100))}` });
 
+  const lowered = club.keeperCapNow < s.keeper_cap_k;
+  const deficitRoom = club.deficitUsed || lowered ? 0 : s.deficit_max_k;
+  const capInfo = (
+    <InfoPopover title="How the salary cap works" hint="How the salary cap works">
+      <div className="fn-capinfo">
+        <p>Every contracted player's salary counts against your cap. There are two caps.</p>
+        <h4>Hard cap · {moneyK(s.keeper_cap_k)}</h4>
+        <p>Checked on deadline day, before the draft. The players you keep for {season} must fit under it. If you're over, release or trade players before the deadline, or the commish releases one for you.</p>
+        <h4>Soft cap · {moneyK(s.season_cap_k)}</h4>
+        <p>The ceiling during the season, after the draft. It leaves {moneyK(s.season_cap_k - s.keeper_cap_k)} of room above the hard cap for draftees, free agents and trades. You can't sign, trade for or claim a player whose salary would take you over it.</p>
+        <h4>Deficit · up to {moneyK(s.deficit_max_k)}</h4>
+        <p>On deadline day you can finish up to {moneyK(s.deficit_max_k)} over the hard cap instead of releasing someone. It costs {s.deficit_fee_kt.toLocaleString('en-AU')} KT, and your hard cap the next season drops by the amount you went over, so you start that season with less room than everyone else.</p>
+        <ul>
+          <li>You can only run a deficit once in a row. In the season after a deficit you must fit under the lowered hard cap, with no deficit allowed.</li>
+          <li>After that season, your hard cap goes back to {moneyK(s.keeper_cap_k)}.</li>
+        </ul>
+        {lowered && <p className="fn-capinfo-you">Your {season} hard cap is {moneyK(club.keeperCapNow)}, {moneyK(s.keeper_cap_k - club.keeperCapNow)} lower because of last season's deficit. No deficit is allowed this season.</p>}
+      </div>
+    </InfoPopover>
+  );
   return (
     <div className="kc-stack fin-page">
       <div className={`fn-top${mine ? ' two' : ''}`}>
@@ -166,13 +187,24 @@ export async function ClubFinances({ teamId }: { teamId: number }) {
         <input type="radio" name="fn-cap" id="fn-c2" hidden />
         <input type="radio" name="fn-cap" id="fn-c4" hidden />
         <div className="fn-caphead">
-          <h2 id="cap-h" className="eyebrow" style={{ margin: 0 }}>{season} salary cap</h2>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><h2 id="cap-h" className="eyebrow" style={{ margin: 0 }}>{season} salary cap</h2>{capInfo}</span>
           {mine && <div className="fn-capseg" role="tablist" aria-label="Cap view"><label htmlFor="fn-c1" role="tab">This season</label><label htmlFor="fn-c3" role="tab">Player %</label><label htmlFor="fn-c2" role="tab">Future seasons</label><label htmlFor="fn-c4" role="tab">Dead money{deadTotal > 0 ? <em className="fn-segn">{moneyK(deadTotal)}</em> : null}</label></div>}
           <span className={`fn-pill ${club.salary > s.season_cap_k ? 'dn' : 'up'}`}>{moneyK(s.season_cap_k - club.salary)} room</span>
         </div>
         <div className="fn-cap1">
           <div className="fn-big"><b>{moneyK(club.salary)}</b><span>of {moneyK(s.season_cap_k)}</span></div>
           <CapBar salary={club.salary} rookie={rookieNow?.salary_k ?? 0} keeperCap={s.keeper_cap_k} seasonCap={s.season_cap_k} taxLine={s.tax_line_k} label="salary" dead={deadThisSeason} />
+          {nextOver > 0 && (
+            <div className={`fn-over ${nextOver > deficitRoom ? 'bad' : ''}`} role="status">
+              <b>{moneyK(nextOver)} over the {season} hard cap.</b>{' '}
+              {deficitRoom > 0 && nextOver <= deficitRoom
+                ? <>On deadline day you can carry this as a deficit for {s.deficit_fee_kt.toLocaleString('en-AU')} KT. Your {season + 1} hard cap would then be {moneyK(s.keeper_cap_k - nextOver)}, and no deficit is deficitRoomed that season.</>
+                : deficitRoom > 0
+                  ? <>The most you can carry as a deficit is {moneyK(deficitRoom)}, so clear at least {moneyK(nextOver - deficitRoom)} before deadline day or the commish releases a player.</>
+                  : <>You can't run a deficit this season{lowered ? ' (you ran one last season)' : ''}, so get under the cap before deadline day or the commish releases a player.</>}
+              {capInfo}
+            </div>
+          )}
           <div className="fn-kpis">
             <div><span>{season} keepers</span><b className={nextOver > 0 ? 'dn' : ''}>{nextOver > 0 ? `${moneyK(nextOver)} over` : `${moneyK(-nextOver)} under`}</b></div>
             <div><span>Rookie slot</span><b className="brass">{rookieNow ? (d.players.get(rookieNow.player_id)?.name ?? '—') : 'Empty'}{canManage && !rookieLocked && <> · <Link href={`/clubhouse/${teamId}?view=contracts#rookie`} className="fn-set">{rookieNow ? 'Change' : 'Set'}</Link></>}</b></div>

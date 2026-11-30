@@ -9,13 +9,30 @@ export interface Holding { id: number; name: string; sub: string; qty: number; c
 
 const kt = (n: number) => `${Math.round(n).toLocaleString('en-AU')} KT`;
 const sg = (n: number) => `${n >= 0 ? '+' : '−'}${kt(Math.abs(n))}`;
+type SortKey = 'name' | 'qty' | 'per' | 'price' | 'chg' | 'value' | 'net';
+const COLS: { k: SortKey; label: string }[] = [
+  { k: 'name', label: 'Player' }, { k: 'qty', label: 'Shares' }, { k: 'per', label: 'Paid a share' }, { k: 'price', label: 'Now' },
+  { k: 'chg', label: 'Change' }, { k: 'value', label: 'Value' }, { k: 'net', label: 'Sell today' },
+];
 
 export function StockOwnership({ rows, rules, bank, mine }: { rows: Holding[]; rules: ShareRules; bank: number; mine: boolean }) {
   const [sheet, setSheet] = useState<ShareTarget | null>(null);
+  // Click a column to sort by it (biggest first; click again to flip). Player sorts A–Z first.
+  const [sort, setSort] = useState<{ k: SortKey; dir: 1 | -1 } | null>(null);
   const paid = rows.reduce((t, r) => t + r.cost, 0);
   const value = rows.reduce((t, r) => t + r.price * r.qty, 0);
   const back = rows.reduce((t, r) => t + sellReturn(r.price, r.qty, r.qty, r.cost, rules.feePct, rules.taxPct).net, 0);
   const room = shareRoom(bank, paid, rules.limitPct);
+  const calc = rows.map((r) => {
+    const per = r.cost / r.qty;
+    return { r, per, chg: ((r.price - per) / per) * 100, s: sellReturn(r.price, r.qty, r.qty, r.cost, rules.feePct, rules.taxPct) };
+  });
+  const val = (x: (typeof calc)[number], k: SortKey): number | string =>
+    k === 'name' ? x.r.name : k === 'qty' ? x.r.qty : k === 'per' ? x.per : k === 'price' ? x.r.price : k === 'chg' ? x.chg : k === 'value' ? x.r.price * x.r.qty : x.s.net;
+  const sorted = sort ? [...calc].sort((a, b) => {
+    const va = val(a, sort.k), vb = val(b, sort.k);
+    return (typeof va === 'string' ? va.localeCompare(vb as string) : (va as number) - (vb as number)) * sort.dir;
+  }) : calc;
 
   return (
     <>
@@ -23,16 +40,26 @@ export function StockOwnership({ rows, rules, bank, mine }: { rows: Holding[]; r
         <div><span>Portfolio value</span><b>{kt(value)}</b></div>
         <div><span>You paid</span><b>{kt(paid)}</b></div>
         <div><span>Gain</span><b className={value - paid > 0 ? 'up' : value - paid < 0 ? 'dn' : ''}>{sg(value - paid)}</b></div>
-        <div><span>If you sold all today</span><b>{kt(back)}</b>{rows.length ? <em className={back - paid >= 0 ? 'up' : 'dn'}>{sg(back - paid)} after fees and tax</em> : null}</div>
+        <div><span>If you sold all today, after fees and tax</span><b className={rows.length ? (back - paid >= 0 ? 'up' : 'dn') : ''}>{kt(back)}</b></div>
       </div>
       {rows.length ? (
         <div className="fn-stocks">
           <table>
-            <thead><tr><th>Player</th><th>Shares</th><th>Paid a share</th><th>Now</th><th>Change</th><th>Value</th><th>Sell today</th>{mine && <th aria-label="Sell" />}</tr></thead>
+            <thead><tr>
+              {COLS.map((c) => {
+                const on = sort?.k === c.k;
+                return (
+                  <th key={c.k} aria-sort={on ? (sort!.dir === -1 ? 'descending' : 'ascending') : undefined}>
+                    <button type="button" className={`fn-sort${on ? ' on' : ''}`} onClick={() => setSort(on ? { k: c.k, dir: sort!.dir === -1 ? 1 : -1 } : { k: c.k, dir: c.k === 'name' ? 1 : -1 })}>
+                      {c.label}<i aria-hidden="true">{on ? (sort!.dir === -1 ? '↓' : '↑') : '↕'}</i>
+                    </button>
+                  </th>
+                );
+              })}
+              {mine && <th aria-label="Sell" />}
+            </tr></thead>
             <tbody>
-              {rows.map((r) => {
-                const per = r.cost / r.qty, chg = ((r.price - per) / per) * 100;
-                const s = sellReturn(r.price, r.qty, r.qty, r.cost, rules.feePct, rules.taxPct);
+              {sorted.map(({ r, per, chg, s }) => {
                 return (
                   <tr key={r.id}>
                     <td><Link href={`/players/${r.id}`}><b>{r.name}</b></Link><small>{r.sub}</small></td>

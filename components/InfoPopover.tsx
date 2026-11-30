@@ -2,7 +2,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 
 /** Small ⓘ button that opens a dialog with server-rendered details. Closes on Esc, backdrop click or the close button. */
-export function InfoPopover({ title, children, label }: { title: string; children: ReactNode; label?: string }) {
+export function InfoPopover({ title, children, label, hint = 'Why this player' }: { title: string; children: ReactNode; label?: string; hint?: string }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!open) return;
@@ -18,7 +18,7 @@ export function InfoPopover({ title, children, label }: { title: string; childre
           {label}
         </button>
       ) : (
-        <button type="button" onClick={() => setOpen(true)} aria-label={`Why: ${title}`} title="Why this player"
+        <button type="button" onClick={() => setOpen(true)} aria-label={hint === 'Why this player' ? `Why: ${title}` : hint} title={hint}
           style={{ width: 26, height: 26, borderRadius: 13, border: '1px solid var(--line)', background: '#fff', cursor: 'pointer', font: '600 13px var(--font)', color: '#1f6b3a', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
           i
         </button>
