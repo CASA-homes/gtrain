@@ -75,8 +75,6 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
 
   return (
     <div className="wrap">
-      <span className="mono muted" style={{ fontSize: 12 }}><Link href="/players">Players</Link> / {p.name}</span>
-
       <header className="phx">
         {/* One card: who he is and his numbers on the left, the summary on the right. */}
         <div className="phx-main">

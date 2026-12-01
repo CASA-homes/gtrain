@@ -1784,7 +1784,7 @@ button.md-slot:hover { border-color: #cdd2cb; }
 @media (max-width: 480px) { .mx-statline.one b { font-size: 11px; } .mx-statline.one em { font-size: 7.5px; } }
 
 /* player page: form and season averages as single scrolling rows */
-.pc-form.pc-row { display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding: 2px 1px 6px; }
+.pc-form.pc-row { display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding: 4px 4px 6px; }
 .pc-form.pc-row .pc-fchip { flex: 0 0 44px; }
 @media (max-width: 1100px) { .pc-top { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pc-top > .pc-card:last-child:not(:only-child) { grid-column: 2; } }
 @media (max-width: 760px) { .pc-top > .pc-card:first-child:not(:only-child), .pc-top > .pc-card:last-child:not(:only-child) { grid-column: 1 / -1; } }
@@ -3095,7 +3095,7 @@ input.im-mini { width: 110px; cursor: text; }
   .pc-top .pc-card { padding: 10px 14px 8px; gap: 4px; }
   .pc-top .pc-card h3 { margin: 0; }
   .pc-top .pc-fchip b { padding: 4px 0; }
-  .pc-top .pc-form.pc-row { padding: 1px 1px 4px; }
+  .pc-top .pc-form.pc-row { padding: 4px 4px 4px; }
 }
 
 /* Desktop profile header: photo, name block and player summary all start on one top line, and the header sits
