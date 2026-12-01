@@ -1,5 +1,6 @@
 // Server-only: the draft room's player pool, the clubs with their keepers, and the room state.
 import { createClient } from '@/lib/supabase/server';
+import { getContracts } from '@/lib/contracts';
 import type { League } from '@/lib/data';
 import type { PlayerRow } from '@/lib/ratings';
 import { age } from '@/lib/ratings';
@@ -35,26 +36,38 @@ export function profileLine(pos: string): Line[] {
   return out.length ? out : ['MID'];
 }
 
+/** Players under contract for the draft year in this league, provisional deals included: they're kept, not draftable.
+ *  (G-Train also flags keepers on the squad; new leagues keep players through contracts only.) */
+export async function contractedForDraft(): Promise<Map<number, number>> {
+  const d = await getContracts();
+  const out = new Map<number, number>();
+  if (!d.ready) return out;
+  for (const c of [...d.active, ...d.pending]) {
+    if (c.start_season <= DRAFT_YEAR && c.end_season >= DRAFT_YEAR && c.team_id != null) out.set(c.player_id, c.team_id);
+  }
+  return out;
+}
+
 /** Clubs in the draft (the ten that hold picks), each with its keepers for 2027. */
-export function roomTeams(league: League): RoomTeam[] {
+export function roomTeams(league: League, kept: Map<number, number> = new Map()): RoomTeam[] {
   const holders = new Set(league.picks.filter((p) => p.year === DRAFT_YEAR).map((p) => p.owner_team_id));
   return league.teams.filter((t) => holders.has(t.id)).map((t, i) => ({
     id: t.id, name: t.name, short: t.short_code, coach: t.coach_name, colour: t.colour ?? FALLBACK_TEAM_COLOURS[i % FALLBACK_TEAM_COLOURS.length],
-    keepers: league.players.filter((p) => p.team_id === t.id && (p.is_keeper || p.is_rookie_keeper)).map((p) => toPlayer(p, null)),
+    keepers: league.players.filter((p) => (kept.has(p.id) ? kept.get(p.id) === t.id : p.team_id === t.id && (p.is_keeper || p.is_rookie_keeper))).map((p) => toPlayer(p, null)),
   }));
 }
 
 /** Everyone who can be drafted: players not kept, unowned AFL players, and the 2026 AFL draftees. Best average first. */
-export function roomPool(league: League): DraftPlayer[] {
+export function roomPool(league: League, kept: Map<number, number> = new Map()): DraftPlayer[] {
   const teamName = new Map(league.teams.map((t) => [t.id, t.name]));
   const known = new Set<string>();
   const out: DraftPlayer[] = [];
   for (const p of league.players) {
-    if (p.is_keeper || p.is_rookie_keeper || OUT.test(p.list_status ?? '')) continue;
+    if (p.is_keeper || p.is_rookie_keeper || kept.has(p.id) || OUT.test(p.list_status ?? '')) continue;
     out.push(toPlayer(p, teamName.get(p.team_id) ?? null)); known.add((p.full_name ?? p.name).toLowerCase());
   }
   for (const p of league.freeAgents) {
-    if (OUT.test(p.list_status ?? '')) continue;
+    if (kept.has(p.id) || OUT.test(p.list_status ?? '')) continue;
     out.push(toPlayer(p, null)); known.add((p.full_name ?? p.name).toLowerCase());
   }
   out.sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1));

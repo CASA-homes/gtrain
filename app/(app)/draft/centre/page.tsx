@@ -7,7 +7,7 @@ import { Countdown, DraftSettings, StartDraftButton } from '@/components/draft/D
 import { DraftReview, UndoPostButton } from '@/components/draft/DraftReview';
 import { CLUB_COLOURS } from '@/lib/draft-room';
 import { getLeague, getMe } from '@/lib/data';
-import { loadReady, loadRoomState, loadSignoff, roomPool, roomTeams } from '@/lib/draft-room-data';
+import { loadReady, loadRoomState, loadSignoff, roomPool, roomTeams , contractedForDraft } from '@/lib/draft-room-data';
 import { DRAFT_YEAR, naPicks, orderPicks, upcoming, type RoomPick } from '@/lib/draft-room';
 import PROFILES from '@/lib/draft-profiles-2026.json';
 
@@ -23,7 +23,8 @@ export default async function DraftCentrePage() {
   const me = await getMe();
   if (!me) redirect('/');
   const [league, { ready, state }, readyMap, signoff] = await Promise.all([getLeague(), loadRoomState(), loadReady(), loadSignoff()]);
-  const teams = roomTeams(league);
+  const kept = await contractedForDraft();
+  const teams = roomTeams(league, kept);
   const team = new Map(teams.map((t) => [t.id, t]));
   const tn = (id: number) => team.get(id)?.name ?? 'Club';
   const room = state.room;
@@ -82,7 +83,7 @@ export default async function DraftCentrePage() {
   }
 
   // ---- names to watch ----
-  const pool = roomPool(league);
+  const pool = roomPool(league, kept);
   const taken = new Set(state.sels.map((s) => s.player_key));
   const draftees = (PROFILES as { year: number; name: string; junior?: string; position: string; height?: number; stats?: { label: string; value: string }[] }[])
     .filter((d) => d.year === 2026).slice(0, 3);
@@ -115,7 +116,7 @@ export default async function DraftCentrePage() {
     return (
       <div className="wrap">
         {header}
-        <DraftReview teams={teams} sels={state.sels} pool={roomPool(league)} checks={[...signoff.checks]} requests={signoff.requests}
+        <DraftReview teams={teams} sels={state.sels} pool={roomPool(league, kept)} checks={[...signoff.checks]} requests={signoff.requests}
           me={{ team_id: isCoach ? me.team_id : null, is_commish: me.is_commish }} counts={counts} />
       </div>
     );

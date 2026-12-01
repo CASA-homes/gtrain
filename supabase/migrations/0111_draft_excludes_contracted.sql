@@ -1,0 +1,6 @@
+-- Applied via MCP as draft_excludes_contracted_players and draft_post_keeps_contracted.
+-- Players under contract for the draft year (provisional included) are kept, not draftable. New leagues keep players
+-- through contracts only (G-Train also flags keepers on the squad), so the draft room now checks both:
+--   draft_room_contracted(y, pid); draft_room_pick refuses them; queue auto-picks and bot coaches skip them;
+--   draft_room_current counts contracted players as keepers; draft_room_post keeps contracted players on their lists.
+-- See the MCP migrations for the full bodies.
