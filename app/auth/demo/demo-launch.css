@@ -1,0 +1,15 @@
+.dl { min-height: 100svh; display: grid; place-items: center; padding: 24px; background: radial-gradient(1200px 600px at 20% -10%, #e9efe6, transparent), #f4f2ea; font-family: var(--font); color: var(--ink); }
+.dl-card { width: min(440px, 100%); background: #fff; border: 1px solid #dcd8cc; border-radius: 20px; padding: 28px; box-shadow: 0 24px 60px rgba(20, 24, 20, .12); display: flex; flex-direction: column; gap: 10px; }
+.dl-lock { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.dl h1 { margin: 0; font: 680 24px/1.15 var(--font); letter-spacing: -.02em; }
+.dl-sub { margin: 0; color: var(--muted); }
+.dl-lines { list-style: none; margin: 10px 0 4px; padding: 0; display: grid; gap: 8px; }
+.dl-lines li { display: flex; align-items: center; gap: 10px; color: #b3b0a6; font-size: 14px; transition: color .3s; }
+.dl-lines li::before { content: ''; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #dcd8cc; flex: none; box-sizing: border-box; }
+.dl-lines li.now { color: var(--ink); }
+.dl-lines li.now::before { border-color: var(--khq-sage, #3d6b4f); border-right-color: transparent; animation: dl-spin .8s linear infinite; }
+.dl-lines li.done { color: var(--muted); }
+.dl-lines li.done::before { background: var(--khq-sage, #3d6b4f); border-color: var(--khq-sage, #3d6b4f); }
+@keyframes dl-spin { to { transform: rotate(360deg); } }
+.dl-note { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+.dl-err { color: #a8461f; margin: 8px 0; }

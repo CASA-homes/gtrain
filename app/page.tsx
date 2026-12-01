@@ -122,8 +122,9 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
                 : <div className="kl-soon"><b>{signedAs ? <>You’re signed in as {signedAs}.</> : 'You’re signed in.'}</b> That email isn’t in a league yet. Open your commish’s invite link, start your own league, or sign out and use another email.</div>}
               <Link href="/start" className="kl-btn">Start your own league</Link>
               <form action="/auth/signout" method="post"><button type="submit" className="kl-btn ghost" style={{ width: '100%' }}>Sign out and use another email</button></form>
+              <a href="/auth/demo" className="kl-demo">Just looking? <b>Try the demo league →</b></a>
             </div>
-          ) : <Gate linkError={sp.error === 'link'} start={sp.start === '1'} />}
+          ) : <><Gate linkError={sp.error === 'link'} start={sp.start === '1'} /><a href="/auth/demo" className="kl-demo">Just looking? <b>Try the demo league →</b></a></>}
         </div>
         </div>
       </section>

@@ -6,6 +6,8 @@ import { WelcomeCoach } from '@/components/setup/WelcomeCoach';
 import { getLeague, getMe } from '@/lib/data';
 import { createClient, currentLeagueId } from '@/lib/supabase/server';
 import { isSiteAdmin } from '@/lib/plan';
+import { DemoGuide } from '@/components/demo/DemoGuide';
+import { getDemoGuide, type DemoSettings } from '@/lib/demo';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,10 +18,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const lid = await currentLeagueId();
   // While a new league's coaches pick their squads, every page points them (and the commish) at squad setup.
   const [{ teams }, { data: lq }, lgQ, siteAdmin, todoQ] = await Promise.all([getLeague(), supabase.rpc('my_leagues'),
-    lid !== 1 && !me.is_guest ? supabase.from('leagues').select('setup_mode, squads_locked_at').eq('id', lid).maybeSingle() : Promise.resolve({ data: null }), isSiteAdmin(),
+    lid !== 1 && !me.is_guest ? supabase.from('leagues').select('setup_mode, squads_locked_at, settings').eq('id', lid).maybeSingle() : Promise.resolve({ data: null }), isSiteAdmin(),
     me.is_commish ? supabase.rpc('commish_todo') : Promise.resolve({ data: [] })]);
   const todo = ((todoQ.data ?? []) as { kind: string; n: number; label: string; href: string }[]);
-  const lg = lgQ.data as { setup_mode?: string | null; squads_locked_at?: string | null } | null;
+  const lg = lgQ.data as { setup_mode?: string | null; squads_locked_at?: string | null; settings?: { demo?: DemoSettings } | null } | null;
+  // A demo league: the guide walks the visitor through a clause sale and a buy.
+  const demo = lg?.settings?.demo && me.team_id ? await getDemoGuide(me.team_id, lg.settings.demo) : null;
+  const anon = demo ? !!(await supabase.auth.getClaims()).data?.claims?.is_anonymous : false;
   const picking = lg?.setup_mode === 'picks' && !lg.squads_locked_at;
   // A coach picking their squad: where they're at, for the banner and the first-visit welcome.
   const { data: mySetup } = picking && !me.is_commish && !me.is_guest && me.team_id
@@ -41,6 +46,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         )}
         {children}
       </main>
+      {demo && <DemoGuide g={demo} anon={anon} />}
       {picking && !me.is_commish && !me.is_guest && myStatus === 'picking' && (
         <WelcomeCoach leagueId={lid} leagueName={leagues.find((l) => l.id === lid)?.name ?? 'your league'} club={mine?.name ?? null} listSize={(kcs as { list_size?: number } | null)?.list_size ?? 33} />
       )}
