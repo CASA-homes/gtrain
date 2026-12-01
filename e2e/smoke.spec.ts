@@ -79,9 +79,10 @@ test('demo league: every main page loads and the obvious clicks work', async ({ 
     await noErrorText(page, 'the Live Matchups player card');
   });
 
-  await test.step('Squad Selector → tap a player on the field → profile card', async () => {
+  await test.step('Squad Selector → Auto-pick → tap a player on the field → profile card', async () => {
     await page.goto('/live');
     await settle(page);
+    await page.getByRole('button', { name: 'Auto-pick' }).click();
     await page.locator('.sqc-n').first().click();
     await expect(page.getByRole('dialog').getByText('Open full profile')).toBeVisible();
   });

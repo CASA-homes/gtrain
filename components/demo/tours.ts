@@ -55,7 +55,7 @@ export function tourSteps(key: TourKey, g: DemoGuideData): TourStep[] {
       { title: 'Draft night', body: 'On the night, the live draft room runs here: a pick clock, auto-pick from your queue, pick trades and a live feed. Draftees sign on the rookie scale automatically.' },
     ];
     case 'matchday': return [
-      { title: 'Matchday', body: 'Live scores every round: head-to-head matchups, your captain and emergencies, and a live ladder as games finish.' },
+      { title: 'Matchday', body: 'Pick your side each round here: tap Auto-pick for your best team, then tweak it, choose a captain and save. On game day it turns into live scores, head-to-head matchups and a live ladder.' },
       { title: 'Cup and mini comps', body: 'The Knockout Cup runs alongside the season for KT prizes, plus weekly mini comps and side bets between clubs.' },
     ];
     case 'settings': return [
