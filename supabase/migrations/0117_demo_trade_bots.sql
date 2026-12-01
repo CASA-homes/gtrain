@@ -1,4 +1,4 @@
--- NOT YET APPLIED (the approval prompt timed out). Demo bot clubs answer trade offers: they accept if they get at least
+-- APPLIED via MCP as demo_trade_desk_bots. desk_propose was also reordered (acceptances cleared before the proposal is logged) so a bot's instant acceptance sticks.
 -- 5% more market value than they give (players at market value, picks at draft-scale price, 25 KT = $1k), otherwise
 -- they comment with what's missing and leave the desk open.
 create or replace function public.demo_desk_bot_trg() returns trigger
