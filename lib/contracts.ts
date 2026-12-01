@@ -183,7 +183,8 @@ export const getContracts = cache(async (): Promise<ContractsData> => {
   // free-agent weeks and 48-hour clause matches that ran out settle. Both are harmless when there's nothing to do.
   const tidy = supabase.rpc('kc_deadline_sweep').then(() => supabase.rpc('kc_settle_matches')).then(() => null, () => null);
   const [league, me] = await Promise.all([tidy.then(() => getLeague()), getMe(), loadRanking(), loadStartPrices()]);
-  const players = new Map(league.players.map((p) => [p.id, p]));
+  // Every player by id, unlisted ones too (shares and free agents can involve them); a listed player wins on duplicates.
+  const players = new Map([...league.freeAgents, ...league.players].map((p) => [p.id, p]));
   const [setQ, conQ, ledQ, aucQ, faQ, cntQ, offQ, trQ, rateQ, clQ, adjQ, deadQ, shQ] = await Promise.all([
     supabase.from('kc_settings').select('*').maybeSingle(),
     supabase.from('kc_contracts').select('*').in('status', ['active', 'pending', 'released']),
