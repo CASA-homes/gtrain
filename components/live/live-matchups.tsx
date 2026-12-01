@@ -11,7 +11,7 @@ import { RULES, autoFill, rulesFor } from '@/lib/matchday';
 import type { MatchdayData } from '@/lib/matchday-data';
 import type { MRound } from '@/lib/mens-round';
 import { MensRound } from './mens';
-import { Matchup, shortGame } from './matchday';
+import { Matchup, SquadSheet, shortGame } from './matchday';
 import { Shell } from './kit';
 import { CupLive, sideTotals } from './cup-live';
 import type { GameOpt, Side } from '@/lib/matchday-data';
@@ -21,6 +21,8 @@ export function LiveMatchups({ mens, md, rounds, sel, history, minis = [] }: { m
   const router = useRouter();
   const [gid, setGid] = useState(md.games[0]?.id ?? '');
   const [pair, setPair] = useState(-1); // G-Train: -1 = your game, otherwise another game this round
+  // Tap a player's name on the board for his profile (the men's card, not the old AFLW sheet).
+  const [sheet, setSheet] = useState<{ p: MdPlayer; club: string } | null>(null);
   const game = md.games.find((g) => g.id === gid) ?? md.games[0];
   const look = useMemo(() => { const m = new Map([...Object.values(md.others), ...md.squad, ...md.pool].map((p) => [p.id, p])); return (id: number) => m.get(id); }, [md]);
   const tabsEl = (
@@ -56,8 +58,11 @@ export function LiveMatchups({ mens, md, rounds, sel, history, minis = [] }: { m
           return (
             <div className="lm-gt">
               <FixtureStrip scoring={game.key === 'gtrain' ? md.league.scoring : undefined} game={game} myName={md.myName} myLineup={myLineup} rules={rules} look={look} fixtures={md.fixtures} pair={pair} setPair={setPair} round={game.round} />
-              {p ? <CupLive key={`${game.id}p${pair}`} game={{ ...game, opp: p[1] }} rules={rules} mine={p[0].lineup} myName={p[0].name} look={look} fixtures={md.fixtures} theme={theme} spectator scoring={game.key === 'gtrain' ? md.league.scoring : undefined} />
-                : <CupLive key={`${game.id}mine`} game={game} rules={rules} mine={myLineup} myName={md.myName} look={look} fixtures={md.fixtures} theme={theme} scoring={game.key === 'gtrain' ? md.league.scoring : undefined} />}
+              {p ? <CupLive key={`${game.id}p${pair}`} game={{ ...game, opp: p[1] }} rules={rules} mine={p[0].lineup} myName={p[0].name} look={look} fixtures={md.fixtures} theme={theme} spectator scoring={game.key === 'gtrain' ? md.league.scoring : undefined}
+                  onOpen={(pl) => setSheet({ p: pl, club: Object.values(p[0].lineup.slots ?? {}).flat().includes(pl.id) ? p[0].name : p[1].name })} />
+                : <CupLive key={`${game.id}mine`} game={game} rules={rules} mine={myLineup} myName={md.myName} look={look} fixtures={md.fixtures} theme={theme} scoring={game.key === 'gtrain' ? md.league.scoring : undefined}
+                  onOpen={(pl) => setSheet({ p: pl, club: Object.values(myLineup.slots ?? {}).flat().includes(pl.id) ? md.myName : game.opp!.name })} />}
+              {sheet && <SquadSheet p={sheet.p} slot={null} cap={false} vc={false} onClose={() => setSheet(null)} clubName={sheet.club} gameName={game.key === 'cup' ? 'Cup' : 'This game'} label={sheet.club} />}
             </div>
           );
         })()

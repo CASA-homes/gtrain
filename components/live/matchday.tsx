@@ -46,7 +46,7 @@ const Info = ({ p, onInfo }: { p: MdPlayer; onInfo: (p: MdPlayer) => void }) => 
 );
 
 /* ---------------- profile pop-up (same layout as the Matchups pop-up) ---------------- */
-function SquadSheet({ p, slot, cap, vc, onClose, clubName, gameName }: { p: MdPlayer; slot: string | null; cap: boolean; vc: boolean; onClose: () => void; clubName: string | null; gameName: string }) {
+export function SquadSheet({ p, slot, cap, vc, onClose, clubName, gameName, label }: { p: MdPlayer; slot: string | null; cap: boolean; vc: boolean; onClose: () => void; clubName: string | null; gameName: string; /** replaces the keeper line, e.g. the club he plays for in a matchup */ label?: string }) {
   const afl = p.club ? R1_2027.find((g) => g.home === p.club || g.away === p.club) : undefined;
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => { setNow(Date.now()); }, []);
@@ -64,7 +64,7 @@ function SquadSheet({ p, slot, cap, vc, onClose, clubName, gameName }: { p: MdPl
         <div className="mx-sh-head">
           <Disc p={p} size={56} label />
           <div style={{ minWidth: 0, flex: 1 }}>
-            <span className="rh-k">{p.keeper === 'RK' ? 'Rookie keeper' : p.keeper === 'K' ? 'Keeper' : 'On your list'}{cap ? ' · Captain' : vc ? ' · Vice-captain' : ''}</span>
+            <span className="rh-k">{label ?? (p.keeper === 'RK' ? 'Rookie keeper' : p.keeper === 'K' ? 'Keeper' : 'On your list')}{cap ? ' · Captain' : vc ? ' · Vice-captain' : ''}</span>
             <h3 className="mx-sh-name">{p.name}</h3>
             <span className="rh-dim" style={{ fontSize: 13 }}>{p.club ? CLUBS[p.club]?.name ?? p.club : 'No club'} · {p.pos.join('/')}{p.age != null ? ` · ${p.age} yo` : ''}</span>
           </div>

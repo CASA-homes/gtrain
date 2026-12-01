@@ -98,7 +98,7 @@ function Card({ r, side, onOpen }: { r: Row; side: 'a' | 'b'; onOpen?: (p: MdPla
   const sc = <span className={`cl-sc ${r.score == null ? 'proj' : ''} ${(r.score ?? 0) >= 100 ? 'ton' : ''}`} title={r.score == null ? 'Projected' : r.st === 'live' ? `Live · on track for ${r.proj}` : 'Final'}>{r.score ?? r.proj}</span>;
   const who = (
     <span className="cl-who">
-      <span className="cl-nm" data-pid={r.p.id} role="link" tabIndex={0} onClick={() => onOpen?.(r.p)}>{side === 'b' && capB}{short(r.p.name)}{side === 'a' && capB}</span>
+      <span className="cl-nm" data-pid={onOpen ? undefined : r.p.id} role="link" tabIndex={0} onClick={(e) => { if (onOpen) { e.stopPropagation(); onOpen(r.p); } }} onKeyDown={(e) => { if (onOpen && e.key === 'Enter') onOpen(r.p); }}>{side === 'b' && capB}{short(r.p.name)}{side === 'a' && capB}</span>
       <span className="cl-sub">{side === 'a'
         ? <><span className={r.st === 'live' ? 'cl-live' : ''}>{r.when}</span> · {r.p.club}{r.slot === 'UTIL' ? ' · UTIL' : ''}</>
         : <>{r.p.club}{r.slot === 'UTIL' ? ' · UTIL' : ''} · <span className={r.st === 'live' ? 'cl-live' : ''}>{r.when}</span></>}</span>
