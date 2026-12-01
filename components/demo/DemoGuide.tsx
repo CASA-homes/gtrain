@@ -185,7 +185,7 @@ export function DemoGuide({ g, anon }: { g: DemoGuideData; anon: boolean }) {
       <>
         <h3>🏆 Your Cup side is one short</h3>
         <p>Group game 1 of the Knockout Cup: your 14 starters are picked but the Utility spot is empty.</p>
-        <p className="dg-small">With the Knockout Cup game open in the selector, tap the empty Utility spot and choose a player{g.cup.util ? `. ${g.cup.util} is the obvious pick` : ''}. Save, and you’re set.</p>
+        <p className="dg-small">Tap ⇅ next to a player in your list{g.cup.util ? ` (${g.cup.util} is the obvious pick)` : ''}, then tap the empty Utility spot on the field. Hit Save team and you’re set.</p>
       </>
     ));
   }

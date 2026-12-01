@@ -275,3 +275,9 @@ revoke all on function public.demo_h(text) from public, anon;
 -- every league, which blocked a second league drafting the same player. demo_action gains 'seen:<page>' for page tours;
 -- demo_build gives Your Club the footy logo (/demo/footy.svg) and one share holding (2 shares in a young star, bought at
 -- 68% of today's price).
+
+-- Later (MCP, in place): Your Club is Bodega Boys' list (fixed player ids) plus 2026 draftees Knapp, Caylen Murray and
+-- Van Hattum: 14 signed beyond 2027, four in their final year (Bailey Smith the star to extend), three unsigned free
+-- agents (Luke Parker the in-form one to sign), 12 draftees (Your Club traded its last three 2027 picks). The rest of
+-- the pool is snaked across the nine bot clubs. A Midfield Mafia trade offer sits on the desk, and Your Club's Cup side
+-- for round 5 is saved with the Utility spot empty.
