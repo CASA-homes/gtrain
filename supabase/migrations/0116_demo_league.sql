@@ -281,3 +281,5 @@ revoke all on function public.demo_h(text) from public, anon;
 -- agents (Luke Parker the in-form one to sign), 12 draftees (Your Club traded its last three 2027 picks). The rest of
 -- the pool is snaked across the nine bot clubs. A Midfield Mafia trade offer sits on the desk, and Your Club's Cup side
 -- for round 5 is saved with the Utility spot empty.
+-- Later: Your Club now has 13 on deals (10 beyond 2027; Smith, Hewett, Zorko in their final year), three draftees
+-- (Knapp, Murray, Van Hattum) and 17 unsigned free agents; kept salary ~$874k against a ~$1,100k hard cap.
