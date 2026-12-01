@@ -1020,3 +1020,9 @@
 @keyframes cf-pop { from { transform: scale(.85) rotate(-2deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .cf-win { animation: none; } }
 .cf-card .cf-ini { display: grid; place-items: center; margin: 0; color: #fff; font: 800 22px var(--font); }
+.cf-field { margin-top: 16px; }
+.cf-field-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; font-weight: 600; font-size: 14px; }
+.cf-field-h b { font-variant-numeric: tabular-nums; }
+.cf-field input[type=range] { width: 100%; accent-color: var(--khq-sage); height: 28px; }
+.cf-field .kc-sub { margin: 4px 0 0; font-size: 12.5px; }
+.cf-field .kc-opt small { display: block; }

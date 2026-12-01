@@ -48,6 +48,7 @@ export default async function ClausePage({ params }: { params: Promise<{ cid: st
         rate={rate} price={price ?? 0} bank={mine?.bank ?? 0} capRoom={s.season_cap_k - committed} seasonCap={s.season_cap_k}
         joinSeason={joinSeason} season={s.season} windowOpen={windowOpen} maxYears={s.max_years} used={used} maxBuys={s.max_buys}
         retainPct={s.retain_pct ?? 50} levyPct={s.levy_pct} blockers={blockers}
+        tiers={{ highPrem: s.high_pct, nonePrem: s.none_pct, stdPct: s.clause_std_pct, highPct: s.clause_high_pct, ktPerK: Number(s.kt_per_k) }}
       />
     </div>
   );

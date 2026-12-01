@@ -62,8 +62,8 @@ export async function bid(auctionId: number, amount: number) {
 export async function settleAuction(auctionId: number) {
   return run('kc_settle', { aid: auctionId }, (d) => (d === 'sold' ? 'Sold. He joins the winner at season end.' : d === 'unsold' ? 'No valid bids: he stays put.' : 'Auction closed.'));
 }
-export async function buyClause(contractId: number, years: number) {
-  return run('kc_buy', { cid: contractId, p_years: years }, () => 'Clause paid. His club has 48 hours to keep him. If they don’t, he’s yours: straight away if a window is open, otherwise at season’s end.');
+export async function buyClause(contractId: number, years: number, base?: number, tier: 'standard' | 'high' | 'none' = 'standard') {
+  return run('kc_buy_offer', { cid: contractId, p_years: years, p_base: base ?? null, p_tier: tier }, () => 'Clause paid. His club has 48 hours to keep him. If they don’t, he’s yours: straight away if a window is open, otherwise at season’s end.');
 }
 export async function matchClaim(claimId: number) {
   return run('kc_match', { claim_id: claimId }, () => 'Kept. He stays on the new terms, the retention fee went to the league bank and the buyer got their KT back.');
