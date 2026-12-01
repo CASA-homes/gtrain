@@ -1003,3 +1003,20 @@
 .fn-pchart svg { display: block; width: 100%; height: auto; margin-top: 6px; cursor: crosshair; }
 .fn-pchart-x { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 .fn-pchart .up { color: #22673d; } .fn-pchart .dn { color: #a33a22; }
+
+/* Release clause flow */
+.cf-card { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 14px; background: linear-gradient(100deg, #f7eed6, #fff); border: 1px solid #ecdcae; }
+.cf-card img, .cf-ini { width: 72px; height: 84px; border-radius: 12px; object-fit: cover; flex: none; background: #1d3b6e; }
+.cf-ini { display: grid; place-items: center; color: #fff; font: 800 22px var(--font); }
+.cf-card b { display: block; font: 800 20px var(--font); letter-spacing: -.02em; }
+.cf-card span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.cf-card em { display: block; font-style: normal; font-size: 13px; margin-top: 6px; font-weight: 600; }
+.cf-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.cf-opt { padding: 14px; border-radius: 12px; border: 1px solid var(--line); }
+.cf-opt.keep { background: #fbefd6; border-color: #f0dca8; }
+.cf-opt.go { background: #e8f3ec; border-color: #cfe6d7; }
+.cf-opt ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; line-height: 1.45; }
+.cf-win { width: 100%; text-align: left; animation: cf-pop .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes cf-pop { from { transform: scale(.85) rotate(-2deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cf-win { animation: none; } }
+.cf-card .cf-ini { display: grid; place-items: center; margin: 0; color: #fff; font: 800 22px var(--font); }

@@ -5,9 +5,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Result } from '@/app/(app)/contracts/actions';
 
-export function SignSheet({ title, name, terms, headline, confirm, onClose, verb = 'sign' }: {
+export function SignSheet({ title, name, terms, headline, confirm, onClose, verb = 'sign', winLabel = 'Signed', winCard, fine, knob = '✍', busyLabel = 'Signing…', onDone }: {
   title: string; name: string; terms: [string, string][]; headline: string;
   confirm: () => Promise<Result>; onClose: () => void; verb?: string;
+  /** Success screen: the eyebrow ("Signed"), an optional player card, the fine print above the swipe, the knob icon. */
+  winLabel?: string; winCard?: React.ReactNode; fine?: string; knob?: string; busyLabel?: string; onDone?: () => void;
 }) {
   const router = useRouter();
   const track = useRef<HTMLDivElement>(null);
@@ -49,12 +51,12 @@ export function SignSheet({ title, name, terms, headline, confirm, onClose, verb
         {state === 'done' ? (
           <div className="sgn-win" role="status">
             <div className="sgn-spark" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ ['--a' as string]: `${i * 26}deg`, ['--d' as string]: `${(i % 4) * 60}ms` }} />)}</div>
-            <span className="sgn-tick" aria-hidden="true">✓</span>
-            <span className="sgn-eyebrow">Signed</span>
+            {winCard ?? <span className="sgn-tick" aria-hidden="true">✓</span>}
+            <span className="sgn-eyebrow">{winLabel}</span>
             <b className="sgn-name">{name}</b>
             <span className="sgn-line">{headline}</span>
             <p className="kc-sub" style={{ margin: 0 }}>{msg}</p>
-            <button type="button" className="kc-btn dark" onClick={onClose}>Done</button>
+            <button type="button" className="kc-btn dark" onClick={onDone ?? onClose}>Done</button>
           </div>
         ) : (
           <>
@@ -63,16 +65,16 @@ export function SignSheet({ title, name, terms, headline, confirm, onClose, verb
               <button type="button" className="cd-x" onClick={onClose} aria-label="Close" disabled={state === 'busy'}>×</button>
             </div>
             <dl className="sgn-terms">{terms.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-            <p className="kc-sub" style={{ margin: 0 }}>By signing you agree to these terms. Salary counts to your cap every season of the deal; releasing him later leaves dead money.</p>
+            <p className="kc-sub" style={{ margin: 0 }}>{fine ?? 'By signing you agree to these terms. Salary counts to your cap every season of the deal; releasing him later leaves dead money.'}</p>
             {state === 'err' && <p className="kc-msg err" role="alert">{msg}</p>}
             <div ref={track} className={`sgn-track${state === 'busy' ? ' busy' : ''}`}>
               <span className="sgn-fill" style={{ width: `${x + 56}px`, transition: drag ? 'none' : 'width .25s' }} />
-              <span className="sgn-label" style={{ opacity: 1 - pct * 1.2 }}>{state === 'busy' ? 'Signing…' : `Swipe to ${verb} →`}</span>
+              <span className="sgn-label" style={{ opacity: 1 - pct * 1.2 }}>{state === 'busy' ? busyLabel : `Swipe to ${verb} →`}</span>
               <button type="button" className="sgn-knob" style={{ transform: `translateX(${x}px)`, transition: drag ? 'none' : 'transform .25s' }}
                 onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
                 onKeyDown={(e) => { if (e.key === 'Enter' && state !== 'busy') fire(); }}
                 aria-label={`Swipe or press Enter to ${verb} ${name}`}>
-                {state === 'busy' ? '…' : '✍'}
+                {state === 'busy' ? '…' : knob}
               </button>
             </div>
           </>

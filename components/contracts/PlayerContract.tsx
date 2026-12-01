@@ -46,7 +46,7 @@ export async function PlayerOffer({ playerId, ownerTeamId, name }: { playerId: n
           ? <form action={openUnsigned.bind(null, playerId)}><button type="submit" className="kc-btn small dark">Offer contract</button></form>
           : <span className="kc-btn small dark" aria-disabled="true" title="Only free agents and out-of-contract players can be offered a contract">Offer contract</span>}
       {c && clause != null && !claim && !leaving &&
-        <Link href={`/clubhouse/${c.team_id}?view=contracts`} className="kc-btn small sage">Pay clause · {kt(clause)}</Link>}
+        <Link href={`/contracts/clause/${c.id}`} className="kc-btn small sage">Pay clause · {kt(clause)}</Link>}
     </span>
   );
 }

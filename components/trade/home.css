@@ -92,3 +92,5 @@
 }
 /* When the squad-picking banner sits above the market, don't pull the ticker up under it. */
 .su-prompt + .th, .page:has(> .su-prompt) .th { margin-top: 0; }
+.th-clauses { border-color: #f1cdbf; background: linear-gradient(180deg, #fdf3ef, #fff 60%); }
+.th-clauses tr.mine td { background: #fbe2da; }

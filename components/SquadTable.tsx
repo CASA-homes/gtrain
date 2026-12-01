@@ -13,6 +13,8 @@ export interface SquadPlayer {
   valueStars: number; mv?: number | null; potential: number | null; is_keeper: boolean; status: string | null;
   /** last season of his active contract (null: not contracted); contracted = into the coming season or longer */
   contract_to?: number | null; contracted?: boolean;
+  /** a rival has paid his release clause: shown as a red warning by his name */
+  clauseAlert?: string | null;
   slot: Slot | null;
   pos?: number | null;          // spot within the line (0 = top)
   photo_path: string | null; dfs_id: string | null;
@@ -315,6 +317,7 @@ export function SquadTable({ players, teamId, editable, saved, onToggle, shape =
                         <td style={{ paddingLeft: 2, paddingRight: 2, paddingTop: 4, paddingBottom: 4 }}><Face p={p} label={p.name} size={32} /></td>
                         <td style={{ whiteSpace: 'nowrap' }}>
                           <Link href={`/players/${p.id}`} draggable={false}>{p.name}</Link>
+                          {p.clauseAlert && <span className="sq-clause" title={p.clauseAlert}>Clause paid</span>}
                           {p.status && <span className="pill" style={{ marginLeft: 6, background: '#f3c2b9', color: '#7a1d12' }}>{p.status}</span>}
                         </td>
                         <td style={{ textAlign: 'center' }}><AvgChip value={p.average} /></td>

@@ -146,10 +146,8 @@ function ClauseDialog({ r, buy, settings, onClose }: { r: CtRow; buy: BuyInfo; s
         {blockers.length > 0 && <div className="cd-block">{blockers.map((b) => <p key={b}>{b}</p>)}</div>}
         {msg?.ok ? note : (
           <>
-            <button type="button" className="kc-btn cd-go" disabled={pending || blockers.length > 0}
-              onClick={() => go(() => buyClause(r.id, years), `Pay ${kt(price)} for ${r.name}’s release clause and offer him ${years} year${years > 1 ? 's' : ''} at ${k$(sal)}? ${buy.clubName} get 48 hours to keep him.`)}>
-              {pending ? 'Paying…' : `Pay the clause · ${kt(price)}`}
-            </button>
+            <Link href={`/contracts/clause/${r.id}`} className={`kc-btn cd-go${blockers.length > 0 ? ' disabled' : ''}`} aria-disabled={blockers.length > 0}
+              onClick={(e) => { if (blockers.length > 0) e.preventDefault(); }}>Continue: offer him a contract · {kt(price)}</Link>
             {note}
           </>
         )}

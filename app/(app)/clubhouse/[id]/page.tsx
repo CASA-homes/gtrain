@@ -133,6 +133,7 @@ async function SquadHome({ league, teamId, me, isMine, legacy }: { league: Await
       games: p.games, tons: played(p.last5).filter((s) => s >= 100).length, form: form(p),
       valueStars: r.valueStars, mv: rates.get(p.id) ?? null, potential: r.potential, is_keeper: p.is_keeper || p.is_rookie_keeper, status: p.status,
       contract_to: ctTo.get(p.id) ?? null, contracted: kc0.ready ? (ctTo.get(p.id) ?? 0) >= ctSeason : undefined,
+      clauseAlert: (() => { const cl = kc0.ready ? kc0.claims.find((x) => x.status === 'pending' && x.player_id === p.id) : undefined; if (!cl) return null; const h = Math.max(0, Math.ceil((new Date(cl.expires_at).getTime() - Date.now()) / 3600000)); return `${kc0.teams.find((t) => t.id === cl.buyer_team)?.name ?? 'A club'} paid his release clause. ${h}h left to keep him.`; })(),
       slot: slotOf.get(p.id) ?? null, pos: posOf.get(p.id) ?? null, photo_path: p.photo_path, dfs_id: p.dfs_id,
       ...trendOf(p),
     };

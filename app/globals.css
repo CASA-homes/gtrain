@@ -3276,3 +3276,4 @@ input.im-mini { width: 110px; cursor: text; }
 @media (max-width: 760px) { .nav-lg-menu { position: fixed; left: 10px; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 58px); width: auto; max-height: calc(100dvh - 80px); overflow-y: auto; } }
 /* Clubhouse squad: contracted into next season or longer */
 .sq-ct { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #e3f1e7; color: #1f7a43; vertical-align: middle; }
+.sq-clause { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; background: #fbe2da; color: #9a2f1a; font: 700 10.5px var(--font); vertical-align: 1px; white-space: nowrap; }

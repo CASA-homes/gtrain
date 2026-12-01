@@ -71,6 +71,24 @@ export default async function MarketHome({ searchParams }: { searchParams: Promi
           <MarketNav active="market" />
         </div>
 
+        {d.claims.some((c) => c.status === 'pending') && (
+          <section className="th-card th-clauses" aria-labelledby="pc-h">
+            <div className="th-ch"><h2 id="pc-h">Release clauses paid</h2><span className="th-mut">His club has 48 hours to keep him or let him go</span></div>
+            <table className="th-tbl">
+              <thead><tr><th>Player</th><th>Paid by</th><th className="r">Clause</th><th className="r">Time left</th></tr></thead>
+              <tbody>{d.claims.filter((c) => c.status === 'pending').map((c) => (
+                <tr key={c.id} className={c.seller_team === meId ? 'mine' : undefined}>
+                  <td><Link href={`/players/${c.player_id}`}>{shortName(pname(c.player_id))}</Link> <span className="meta">{teamCode(c.seller_team)}</span></td>
+                  <td>{teamName(c.buyer_team)}</td>
+                  <td className="r tn">{kt(c.price_kt)}</td>
+                  <td className="r"><Countdown endsAt={c.expires_at} /></td>
+                </tr>
+              ))}</tbody>
+            </table>
+            {claimsOnMe.length > 0 && <p className="th-note" style={{ marginTop: 8 }}><Link href={`${clubBase}?view=contracts`}>Decide on {claimsOnMe.length === 1 ? 'your player' : `your ${claimsOnMe.length} players`} →</Link></p>}
+          </section>
+        )}
+
         {m.pendingTrades.length > 0 && (
           <section className="th-card" aria-labelledby="ap-h">
             <div className="th-ch"><h2 id="ap-h">Awaiting approval</h2><span className="th-mut">The commish ticks every trade · 6 votes vetoes a lopsided one</span></div>
@@ -259,12 +277,12 @@ export default async function MarketHome({ searchParams }: { searchParams: Promi
           </section>
           <section className="th-card" aria-labelledby="cl-h">
             <div className="th-ch"><h2 id="cl-h">On release clauses</h2><Link href="/market/clauses">All {m.clauses.length} →</Link></div>
-            <p className="th-note">Cheapest clauses in the league. Pay it in the window and he’s yours.</p>
+            <p className="th-note">Cheapest clauses in the league. Pay one and his club gets 48 hours to keep him; if not, he’s yours.</p>
             {m.clauses.length ? (
               <table className="th-tbl">
                 <thead><tr><th>Player</th><th className="r">Clause</th><th className="r">Value</th></tr></thead>
                 <tbody>{m.clauses.slice(0, 6).map((r) => (
-                  <tr key={r.c.id}><td><Link href={`/players/${r.c.player_id}`}>{shortName(pname(r.c.player_id))}</Link> <span className="meta">{teamCode(r.c.team_id)}</span></td><td className="r tn">{kt(r.clause)}</td><td className="r tn">{moneyK(r.rate)}</td></tr>
+                  <tr key={r.c.id}><td><Link href={`/players/${r.c.player_id}`}>{shortName(pname(r.c.player_id))}</Link> <span className="meta">{teamCode(r.c.team_id)}</span></td><td className="r tn">{r.c.team_id !== meId ? <Link href={`/contracts/clause/${r.c.id}`}>{kt(r.clause)}</Link> : kt(r.clause)}</td><td className="r tn">{moneyK(r.rate)}</td></tr>
                 ))}</tbody>
               </table>
             ) : <p className="th-mut" style={{ fontSize: 13 }}>No clauses on the market yet.</p>}
