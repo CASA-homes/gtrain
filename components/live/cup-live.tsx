@@ -9,7 +9,7 @@ import type { GameOpt } from '@/lib/matchday-data';
 import type { MdLineup, MdPlayer, Rules } from '@/lib/matchday';
 import { DEFAULT_PARS, baseAverage, matchRating, ratingBasis, ratingPos, type RatingBasis } from '@/lib/match-rating';
 import { CLUBS } from '@/lib/clubs';
-import { Disc } from './matchday';
+import { Disc, SquadSheet } from './matchday';
 import { rtCol } from './mens';
 import { teamScore, type Scoring } from '@/lib/league-scoring';
 
@@ -98,7 +98,7 @@ function Card({ r, side, onOpen }: { r: Row; side: 'a' | 'b'; onOpen?: (p: MdPla
   const sc = <span className={`cl-sc ${r.score == null ? 'proj' : ''} ${(r.score ?? 0) >= 100 ? 'ton' : ''}`} title={r.score == null ? 'Projected' : r.st === 'live' ? `Live · on track for ${r.proj}` : 'Final'}>{r.score ?? r.proj}</span>;
   const who = (
     <span className="cl-who">
-      <span className="cl-nm" data-pid={onOpen ? undefined : r.p.id} role="link" tabIndex={0} onClick={(e) => { if (onOpen) { e.stopPropagation(); onOpen(r.p); } }} onKeyDown={(e) => { if (onOpen && e.key === 'Enter') onOpen(r.p); }}>{side === 'b' && capB}{short(r.p.name)}{side === 'a' && capB}</span>
+      <span className="cl-nm" role="link" tabIndex={0} onClick={(e) => { e.stopPropagation(); onOpen?.(r.p); }} onKeyDown={(e) => { if (e.key === 'Enter') onOpen?.(r.p); }}>{side === 'b' && capB}{short(r.p.name)}{side === 'a' && capB}</span>
       <span className="cl-sub">{side === 'a'
         ? <><span className={r.st === 'live' ? 'cl-live' : ''}>{r.when}</span> · {r.p.club}{r.slot === 'UTIL' ? ' · UTIL' : ''}</>
         : <>{r.p.club}{r.slot === 'UTIL' ? ' · UTIL' : ''} · <span className={r.st === 'live' ? 'cl-live' : ''}>{r.when}</span></>}</span>
@@ -108,10 +108,13 @@ function Card({ r, side, onOpen }: { r: Row; side: 'a' | 'b'; onOpen?: (p: MdPla
   return <div className={`cl-pc lv-pc ${side} ${r.slot === 'UTIL' ? 'util' : ''}`} title={r.p.club ? CLUBS[r.p.club]?.name : undefined}>{side === 'a' ? <>{disc}{who}{chip}{sc}</> : <>{sc}{chip}{who}{disc}</>}</div>;
 }
 
-export function CupLive({ game, rules, mine, myName, look, fixtures, onOpen, theme = 'gold', spectator = false, scoring }: { game: GameOpt; rules: Rules; /** G-Train: the league's scoring settings, so totals follow them */ scoring?: Scoring; mine: MdLineup; myName: string; look: (id: number) => MdPlayer | undefined; fixtures: Fx[]; onOpen?: (p: MdPlayer) => void; theme?: 'gold' | 'green'; /** watching someone else's game: names instead of "you" */ spectator?: boolean }) {
+export function CupLive({ game, rules, mine, myName, look, fixtures, onOpen: openProp, theme = 'gold', spectator = false, scoring }: { game: GameOpt; rules: Rules; /** G-Train: the league's scoring settings, so totals follow them */ scoring?: Scoring; mine: MdLineup; myName: string; look: (id: number) => MdPlayer | undefined; fixtures: Fx[]; onOpen?: (p: MdPlayer) => void; theme?: 'gold' | 'green'; /** watching someone else's game: names instead of "you" */ spectator?: boolean }) {
   const lineKeys = rules.slots.filter((x) => !x.bench).map((x) => x.key);
   const benchKeys = rules.slots.filter((x) => x.bench).map((x) => x.key);
   const onFieldN = rules.slots.filter((x) => !x.bench).reduce((t, x) => t + x.n, 0);
+  // Men's players always open the men's profile card. Without a handler from the page, the board shows its own.
+  const [own, setOwn] = useState<MdPlayer | null>(null);
+  const onOpen = openProp ?? setOwn;
   const [view, setView] = useState<'preview' | 'live' | 'home'>('live');
   const [test, setTest] = useState(false);
   // test "now": partway through the round, so some games are done, one is live and the rest are still to come
@@ -265,6 +268,7 @@ export function CupLive({ game, rules, mine, myName, look, fixtures, onOpen, the
           })()}
         </section>
       )}
+      {own && <SquadSheet p={own} slot={null} cap={false} vc={false} onClose={() => setOwn(null)} clubName={null} gameName={game.key === 'cup' ? 'Cup' : 'This game'} label={CLUBS[own.club ?? '']?.name ?? 'Player'} />}
     </div>
   );
 }

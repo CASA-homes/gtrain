@@ -1,0 +1,37 @@
+# Clicks through keeperhq.au in a fresh demo league after every production deploy (and each morning).
+# GitHub emails the repo owner if it fails; the trace and screenshots are attached to the run.
+name: Smoke test
+on:
+  status:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 22 * * *' # 6:17am Perth
+jobs:
+  smoke:
+    if: >-
+      github.event_name != 'status' ||
+      (github.event.context == 'Vercel' && github.event.state == 'success' && contains(github.event.branches.*.name, 'main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Give the deploy a moment to go live
+        if: github.event_name == 'status'
+        run: sleep 30
+      - run: npx playwright test
+        env:
+          BASE_URL: https://www.keeperhq.au
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: smoke-results
+          path: e2e/test-results
+          retention-days: 7

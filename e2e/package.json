@@ -1,0 +1,7 @@
+{
+  "name": "keeperhq-smoke",
+  "private": true,
+  "description": "Clicks through the live site in a fresh demo league after every deploy. Kept apart from the app so it never touches the build.",
+  "scripts": { "test": "playwright test" },
+  "devDependencies": { "@playwright/test": "^1.49.0" }
+}
