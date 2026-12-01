@@ -107,6 +107,18 @@ export function SquadTable({ players, teamId, editable, saved, onToggle, shape =
   const [pending, start] = useTransition();
   const dirty = key(board) !== key(start0);
   const byId = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
+  // When the list changes under us (a player sold on a clause, a refresh after a move), drop anyone who's gone and put
+  // anyone new in the extended squad, keeping the coach's unsaved order for everyone else.
+  const [seen, setSeen] = useState(players);
+  if (seen !== players) {
+    setSeen(players);
+    const here = new Set(players.map((p) => p.id));
+    const cells = Object.fromEntries(SLOTS.map((s) => [s, board.cells[s].map((id) => (id != null && here.has(id) ? id : null))])) as Board['cells'];
+    const ext = board.ext.filter((id) => here.has(id));
+    const placed = new Set([...SLOTS.flatMap((s) => cells[s]), ...ext]);
+    for (const p of players) if (!placed.has(p.id)) ext.push(p.id);
+    if (JSON.stringify({ cells, ext }) !== JSON.stringify(board)) setBoard({ cells, ext });
+  }
 
   function locOf(b: Board, id: number): Loc {
     for (const s of SLOTS) { const i = b.cells[s].indexOf(id); if (i >= 0) return { slot: s, i }; }

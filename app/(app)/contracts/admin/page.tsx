@@ -17,7 +17,10 @@ export default async function ContractsAdmin() {
   const cfClubs = ((await supabase.rpc('kc_commish_finances')).data ?? []) as CfClub[];
   const shRows = ((await supabase.from('kc_shares').select('team_id, player_id, qty, cost_kt, players(name, full_name)')).data ?? []) as unknown as { team_id: number; player_id: number; qty: number; cost_kt: number; players: { name: string; full_name: string | null } | null }[];
   const cfShares: CfShare[] = shRows.map((r) => ({ team_id: r.team_id, player_id: r.player_id, qty: r.qty, cost_kt: r.cost_kt, name: r.players?.full_name ?? r.players?.name ?? `Player ${r.player_id}` }));
-  const draftAt = s ? ((await supabase.from('draft_room').select('starts_at').eq('year', s.season).maybeSingle()).data?.starts_at as string | null) ?? null : null;
+  const room = s ? ((await supabase.from('draft_room').select('starts_at, status').eq('year', s.season).maybeSingle()).data as { starts_at: string | null; status: string } | null) : null;
+  const draftAt = room?.starts_at ?? null;
+  // The contracted limit is a deadline-day rule; once this season's draft is posted, lists fill to full size.
+  const draftPosted = room?.status === 'posted';
   return (
     <div className="kc-page">
       <KcHeader settings={s} tab="admin" myTeamId={d.me.team_id} isCommish crumb="Keeper HQ / Contracts" title="Commish controls"
@@ -41,7 +44,7 @@ export default async function ContractsAdmin() {
               // Clubs with more players contracted into the coming season than the keeper limit. Before deadline day it's
               // the coach's job; after it, the commish releases the player the coach picks.
               const limit = keeperSpots(s);
-              const over = [...d.clubs.values()].filter((c) => c.keptNow > limit);
+              const over = draftPosted ? [] : [...d.clubs.values()].filter((c) => c.keptNow > limit);
               if (!over.length) return null;
               const passed = !!s.setup_until && new Date(s.setup_until) <= new Date();
               return (
