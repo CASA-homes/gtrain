@@ -16,11 +16,13 @@ const TIER: Record<string, string> = { standard: 'Standard clause', high: 'High 
 
 export interface ClausePlayer { id: number; name: string; positions: string[]; club: string | null; age: number | null; average: number | null; games: number | null; img: string | null }
 
-export function ClauseFlow({ contractId, player, owner, contract, rate, price, bank, capRoom, seasonCap, joinSeason, season, windowOpen, maxYears, used, maxBuys, retainPct, levyPct, blockers, tiers }: {
+export function ClauseFlow({ contractId, player, owner, contract, rate, price, bank, capRoom, seasonCap, joinSeason, season, windowOpen, maxYears, used, maxBuys, retainPct, levyPct, blockers, tiers, closed }: {
   contractId: number; player: ClausePlayer; owner: { id: number; name: string }; contract: { salary: number; end: number; tier: string; extended?: boolean };
   rate: number; price: number; bank: number; capRoom: number; seasonCap: number; joinSeason: number; season: number; windowOpen: boolean;
   maxYears: number; used: number; maxBuys: number; retainPct: number; levyPct: number; blockers: string[];
   tiers: { highPrem: number; nonePrem: number; stdPct: number; highPct: number; ktPerK: number };
+  /** clauses can't be paid yet (first season before lock and draft): you can build the offer, not place it */
+  closed?: string | null;
 }) {
   const router = useRouter();
   const leave = () => { if (typeof window !== 'undefined' && window.history.length > 1) router.back(); else router.push('/market'); };
@@ -43,7 +45,7 @@ export function ClauseFlow({ contractId, player, owner, contract, rate, price, b
   const short = bank < price;
   const overCap = sal > capRoom;
   const allBlockers = [...blockers, short && `You need ${kt(price)} and have ${kt(bank)}.`].filter(Boolean) as string[];
-  const canPay = allBlockers.length === 0 && !overCap;
+  const canPay = allBlockers.length === 0 && !overCap && !closed;
   const when = windowOpen ? 'straight away, because a trade window is open' : `at the end of ${season}. Until then he plays out the season for ${owner.name}, marked Departing`;
 
   const card = (
@@ -91,6 +93,7 @@ export function ClauseFlow({ contractId, player, owner, contract, rate, price, b
             <div className="kc-kv"><span>Release clause</span><strong>{kt(price)}</strong></div>
             <div className="kc-kv"><span>Your bank</span><strong className={short ? 'kc-down' : ''}>{kt(bank)}</strong></div>
           </div>
+          {closed && <div className="cf-closed" role="status"><b>Not open yet.</b> {closed} You can still build an offer to see what he’d cost.</div>}
           {allBlockers.length > 0 && <div className="kc-msg err" style={{ marginTop: 12 }}>{allBlockers.map((b) => <p key={b} style={{ margin: 0 }}>{b}</p>)}</div>}
         </div>
         <Side />
@@ -176,7 +179,7 @@ export function ClauseFlow({ contractId, player, owner, contract, rate, price, b
             <div className="kc-kv"><span>To keep him they pay</span><strong>{kt(retain)}, and take on your terms</strong></div>
             <div className="kc-kv"><span>If he’s yours</span><strong>{windowOpen ? 'Joins straight away' : `Joins at the end of ${season}`}</strong></div>
           </div>
-          {(allBlockers.length > 0 || overCap) && <div className="kc-msg err" style={{ marginTop: 12 }}>{[...allBlockers, overCap && `His salary won’t fit under your ${joinSeason} cap.`].filter(Boolean).map((b) => <p key={String(b)} style={{ margin: 0 }}>{b}</p>)}</div>}
+          {(allBlockers.length > 0 || overCap || closed) && <div className="kc-msg err" style={{ marginTop: 12 }}>{[closed && `You can’t place this offer yet. ${closed}`, ...allBlockers, overCap && `His salary won’t fit under your ${joinSeason} cap.`].filter(Boolean).map((b) => <p key={String(b)} style={{ margin: 0 }}>{b}</p>)}</div>}
         </div>
         <Side />
       </div>
@@ -204,7 +207,7 @@ export function ClauseFlow({ contractId, player, owner, contract, rate, price, b
           <span className="kc-sub">Step {step + 1} of {STEPS.length}</span>
           {step < STEPS.length - 1
             ? <button type="button" className="kc-btn dark" disabled={step === 0 && allBlockers.length > 0} onClick={() => setStep(step + 1)}>Next: {STEPS[step + 1].toLowerCase()}</button>
-            : <button type="button" className="kc-btn dark" disabled={!canPay} onClick={() => setSheet(true)}>Pay {kt(price)}</button>}
+            : <button type="button" className="kc-btn dark" disabled={!canPay} title={closed ?? undefined} onClick={() => setSheet(true)}>{closed ? 'Not open yet' : `Pay ${kt(price)}`}</button>}
         </div>
       </div>
       {sheet && (

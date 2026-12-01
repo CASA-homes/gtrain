@@ -1,0 +1,3 @@
+-- Applied via MCP as first_season_clauses_wait_for_lock_and_draft. In a league's first season (seed contracts start
+-- this season) no release clause can be paid until contracts are locked (deadline day) and that season's draft is
+-- posted; provisional contracts can't be bought either. kc_clauses_closed_reason() returns the message (or null).

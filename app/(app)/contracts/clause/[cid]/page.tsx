@@ -3,6 +3,7 @@
 import { notFound } from 'next/navigation';
 import { clauseKt, getContracts, playerAge } from '@/lib/contracts';
 import { photoUrl } from '@/lib/photos';
+import { createClient } from '@/lib/supabase/server';
 import { ClauseFlow } from '@/components/contracts/ClauseFlow';
 import '@/components/contracts/contracts.css';
 
@@ -29,6 +30,9 @@ export default async function ClausePage({ params }: { params: Promise<{ cid: st
   const claim = d.claims.find((x) => x.status === 'pending' && x.contract_id === c.id);
   const moving = d.pending.some((x) => x.player_id === c.player_id && x.team_id !== c.team_id);
   const onAuction = d.auctions.some((a) => a.contract_id === c.id);
+  // First season: clauses wait until contracts are locked and the draft is posted (kc_clauses_closed_reason).
+  const { data: closedWhy } = await (await createClient()).rpc('kc_clauses_closed_reason');
+  const closed = (closedWhy as string | null) ?? (c.provisional ? 'His contract is still provisional. Release clauses open once contracts are locked on deadline day.' : null);
   const blockers = [
     c.team_id === me && 'He’s already yours.',
     price == null && ((c.ext?.tier ?? c.tier) === 'none' ? (c.ext ? 'He’s been extended with no release clause, so he can’t be bought.' : 'He signed with no release clause, so he can’t be bought.') : c.tier === 'none' ? 'He signed with no release clause, so he can’t be bought.' : c.tier === 'protected' ? 'He’s on a protected draft deal: no clause until the mid-season window.' : 'His clause isn’t available right now.'),
@@ -47,7 +51,7 @@ export default async function ClausePage({ params }: { params: Promise<{ cid: st
         contract={{ salary: Math.max(c.salary_k, c.ext?.salary_k ?? 0), end: c.end_season, tier: c.ext?.tier ?? c.tier, extended: !!c.ext }}
         rate={rate} price={price ?? 0} bank={mine?.bank ?? 0} capRoom={s.season_cap_k - committed} seasonCap={s.season_cap_k}
         joinSeason={joinSeason} season={s.season} windowOpen={windowOpen} maxYears={s.max_years} used={used} maxBuys={s.max_buys}
-        retainPct={s.retain_pct ?? 50} levyPct={s.levy_pct} blockers={blockers}
+        retainPct={s.retain_pct ?? 50} levyPct={s.levy_pct} blockers={blockers} closed={closed}
         tiers={{ highPrem: s.high_pct, nonePrem: s.none_pct, stdPct: s.clause_std_pct, highPct: s.clause_high_pct, ktPerK: Number(s.kt_per_k) }}
       />
     </div>

@@ -1032,3 +1032,4 @@
   .fn-sbody > .fn-pchart { margin: 0; }
   .fn-sbody > .fn-stocks { margin-top: 0; overflow-x: auto; }
 }
+.cf-closed { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #fbefd6; color: #6e4a0a; font-size: 13.5px; line-height: 1.45; }
