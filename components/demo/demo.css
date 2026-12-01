@@ -1,4 +1,4 @@
-.dg { position: fixed; right: 18px; bottom: 18px; z-index: 70; width: min(370px, calc(100vw - 24px)); background: #fff; border: 1px solid #dcd8cc; border-radius: 16px; box-shadow: 0 18px 50px rgba(20, 24, 20, .18), 0 2px 6px rgba(20, 24, 20, .08); padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; font: 400 13.5px/1.45 var(--font); color: var(--ink); animation: dg-in .35s cubic-bezier(.2, .8, .2, 1); }
+.dg { position: fixed; right: 18px; bottom: 18px; z-index: 55; width: min(370px, calc(100vw - 24px)); background: #fff; border: 1px solid #dcd8cc; border-radius: 16px; box-shadow: 0 18px 50px rgba(20, 24, 20, .18), 0 2px 6px rgba(20, 24, 20, .08); padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; font: 400 13.5px/1.45 var(--font); color: var(--ink); animation: dg-in .35s cubic-bezier(.2, .8, .2, 1); }
 @keyframes dg-in { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
 .dg h3 { margin: 2px 0 0; font: 650 17px/1.25 var(--font); letter-spacing: -.01em; }
 .dg p { margin: 0; }
@@ -21,7 +21,7 @@
 .dg-links a:hover { background: #f5f3ec; }
 .dg-links b { color: var(--ink); font-weight: 600; margin-right: 6px; }
 .dg-err { color: #a8461f; font-size: 12.5px; }
-.dg-pill { position: fixed; right: 18px; bottom: 18px; z-index: 70; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; border: 1px solid #dcd8cc; background: #fff; box-shadow: 0 8px 24px rgba(20, 24, 20, .14); font: 500 12.5px var(--font); color: var(--muted); cursor: pointer; }
+.dg-pill { position: fixed; right: 18px; bottom: 18px; z-index: 55; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; border: 1px solid #dcd8cc; background: #fff; box-shadow: 0 8px 24px rgba(20, 24, 20, .14); font: 500 12.5px var(--font); color: var(--muted); cursor: pointer; }
 .dg-pill b { color: var(--ink); font-weight: 650; }
 @media (max-width: 640px) {
   .dg { right: 12px; left: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); width: auto; max-height: 70vh; overflow: auto; }

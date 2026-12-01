@@ -1,3 +1,9 @@
+-- Applied via MCP as demo_league_builder and demo_league_start_bots_sweep, then edited in place (pg_get_functiondef):
+--   seasons before ladder; how 'free_agent'; ambiguous columns; where true for safe-update; is_keeper top 17;
+--   one clause move per club (300-1300 KT); bank clamps (350-2800); khq.bulk skips rate-cache refresh; unsigned_swept_at set.
+-- The database holds the live definitions (demo_build, demo_start, demo_action, demo_claims_bot_trg, demo_sweep);
+-- this file is the first draft for reference. Also: kc_over_limit skips this season's draftees and stops once the draft
+-- is posted; create_league and join_request refuse anonymous users; cron demo-sweep hourly, kc-expire-claims every minute.
 -- Demo leagues: every visitor gets a private copy of a league two seasons in (2025 and 2026 played, 2027 draft posted,
 -- preseason window open). Built from the real AFL player pool, priced with the live market values. Expires after 24h.
 -- demo_build(user) is internal (postgres-owned, explicit league ids); demo_start() is what the app calls.
