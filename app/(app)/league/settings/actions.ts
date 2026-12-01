@@ -32,7 +32,7 @@ async function commish(): Promise<boolean> { return !!(await getMe())?.is_commis
 const done = (err: string | null, ok: string): Res => { if (err) return { ok: false, message: err }; revalidatePath('/', 'layout'); return { ok: true, message: ok }; };
 
 /** Milestone dates. Player Release Day is kc_settings.rookie_lock_at (rookie slots and contracts lock then). */
-export async function saveMilestones(v: { release: string | null; preseason_open: string; preseason_close: string; draft_day: string; mid_open: string; mid_close: string; fa_day: string }): Promise<Res> {
+export async function saveMilestones(v: { release: string | null; preseason_open: string; preseason_close: string; draft_day: string; mid_open: string; mid_close: string; fa_day: string; mid_window?: boolean }): Promise<Res> {
   if (!(await commish())) return { ok: false, message: 'Only the commish can set the milestone dates.' };
   const d = { preseason_open: day(v.preseason_open), preseason_close: day(v.preseason_close), draft_day: day(v.draft_day), mid_open: day(v.mid_open), mid_close: day(v.mid_close), fa_day: day(v.fa_day) };
   if (Object.values(d).some((x) => !x)) return { ok: false, message: 'Every date needs a day.' };
@@ -43,7 +43,7 @@ export async function saveMilestones(v: { release: string | null; preseason_open
   if (rel && Number.isNaN(rel.getTime())) return { ok: false, message: 'Player Release Day doesn’t look right.' };
   const e1 = await saveKc({ rookie_lock_at: rel ? rel.toISOString() : null });
   if (e1) return { ok: false, message: e1 };
-  return done(await saveRules({ dates: d as LeagueRules['dates'] }), 'Milestone dates saved.');
+  return done(await saveRules({ dates: d as LeagueRules['dates'], mid_window: !!v.mid_window }), 'Milestone dates saved. Windows open and close on these days automatically.');
 }
 
 export async function saveTeamStructure(v: { list_size: number; lineup: Record<Pos4, number>; emergencies: number; emergency_mode: 'line' | 'any'; utility: boolean; rookie: boolean; keepers: number }): Promise<Res> {

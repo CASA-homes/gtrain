@@ -90,7 +90,7 @@ export default async function LeagueSettingsPage() {
         )}
         {me?.is_commish && <StatsSources season={statsSeason} compare={statsCompare} />}
         <LeagueNameForm name={leagueName} isCommish={!!me?.is_commish} />
-        <MilestonesPanel commish={commish} release={dropDay} dates={rules.dates} />
+        <MilestonesPanel commish={commish} release={dropDay} dates={rules.dates} midWindow={rules.mid_window} window={{ open: !!kc.settings?.window_open && (!kc.settings?.window_closes_at || new Date(kc.settings.window_closes_at).getTime() > Date.now()), kind: kc.settings?.window_kind ?? null, closes: kc.settings?.window_closes_at ?? null }} />
         <TeamStructurePanel commish={commish} listSize={listSize} lineup={lineupShape} keepers={kcKeepers} rules={rules.team} />
         <ScoringPanel commish={commish} rules={rules.scoring} formulaOpen={formulaOpen(rules)} />
         <Group title="Season" rows={[

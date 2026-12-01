@@ -78,7 +78,7 @@ const MS = [
 ] as const;
 type MsKey = (typeof MS)[number][0];
 
-export function MilestonesPanel({ commish, release, dates }: { commish: boolean; release: string | null; dates: LeagueRules['dates'] }) {
+export function MilestonesPanel({ commish, release, dates, midWindow, window: win }: { commish: boolean; release: string | null; dates: LeagueRules['dates']; midWindow: boolean; window: { open: boolean; kind: string | null; closes: string | null } }) {
   const router = useRouter();
   const [tab, setTab] = useState<MsKey>('release');
   const [editing, setEditing] = useState(false);
@@ -87,9 +87,10 @@ export function MilestonesPanel({ commish, release, dates }: { commish: boolean;
   const toLocal = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() + 8 * 3600e3).toISOString().slice(0, 16) : '');
   const [rel, setRel] = useState(toLocal(release));
   const [d, setD] = useState(dates);
+  const [mw, setMw] = useState(midWindow);
   const set = (k: keyof LeagueRules['dates']) => (e: React.ChangeEvent<HTMLInputElement>) => setD({ ...d, [k]: e.target.value });
   const save = () => start(async () => {
-    const r = await saveMilestones({ release: rel ? new Date(`${rel}:00+08:00`).toISOString() : null, ...d });
+    const r = await saveMilestones({ release: rel ? new Date(`${rel}:00+08:00`).toISOString() : null, ...d, mid_window: mw });
     setMsg(r); if (r.ok) { setEditing(false); router.refresh(); }
   });
   const relText = release ? new Date(release).toLocaleString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Perth' }) + ' (Perth)' : 'Not set';
@@ -100,7 +101,7 @@ export function MilestonesPanel({ commish, release, dates }: { commish: boolean;
       edit: <label className="rp-f"><span>Release Day (Perth time)</span><input type="datetime-local" value={rel} onChange={(e) => setRel(e.target.value)} /></label>,
     },
     pre: {
-      what: <>The off-season window for moving players: release clauses, free-agent signings and trades. It runs up to draft day.</>,
+      what: <>The off-season transfer window. While it’s open, release clauses, free-agent signings and auctions move players straight away. Once the close date passes, deals still go through but the player moves at season’s end. Opens and closes automatically on these days (Perth time).</>,
       when: <>{fmtDay(dates.preseason_open)} → {fmtDay(dates.preseason_close)}</>,
       edit: <div className="rp-row2"><label className="rp-f"><span>Opens</span><input type="date" value={d.preseason_open} onChange={set('preseason_open')} /></label><label className="rp-f"><span>Closes</span><input type="date" value={d.preseason_close} onChange={set('preseason_close')} /></label></div>,
     },
@@ -110,9 +111,11 @@ export function MilestonesPanel({ commish, release, dates }: { commish: boolean;
       edit: <label className="rp-f"><span>Draft day</span><input type="date" value={d.draft_day} onChange={set('draft_day')} /></label>,
     },
     mid: {
-      what: <>The mid-season transfer window around the byes: trades and the mid-season draft. Final-year players who haven’t been re-signed become pending free agents when it closes.</>,
-      when: <>{fmtDay(dates.mid_open)} → {fmtDay(dates.mid_close)}</>,
-      edit: <div className="rp-row2"><label className="rp-f"><span>Opens</span><input type="date" value={d.mid_open} onChange={set('mid_open')} /></label><label className="rp-f"><span>Closes</span><input type="date" value={d.mid_close} onChange={set('mid_close')} /></label></div>,
+      what: midWindow
+        ? <>An optional mid-season transfer window around the byes. While it’s open, release clauses move players straight away; outside it they move at season’s end. This is separate from the mid-season draft, which runs on its own whether the window is on or off.</>
+        : <>The mid-season transfer window is off, so release-clause deals made during the season move the player at season’s end. Turn it on to let clauses move players straight away between these dates. The mid-season draft is separate and runs either way.</>,
+      when: midWindow ? <>{fmtDay(dates.mid_open)} → {fmtDay(dates.mid_close)}</> : <>Off · {fmtDay(dates.mid_open)} → {fmtDay(dates.mid_close)}</>,
+      edit: <><Tog label="Mid-season transfer window" value={mw} set={setMw} help="Optional. When on, release clauses move players straight away between these dates." /><div className="rp-row2"><label className="rp-f"><span>Opens</span><input type="date" value={d.mid_open} onChange={set('mid_open')} /></label><label className="rp-f"><span>Closes</span><input type="date" value={d.mid_close} onChange={set('mid_close')} /></label></div></>,
     },
     fa: {
       what: <>After the mid-season window ends, every unsigned player goes into free agency. Any club can then make offers on the Trademarket.</>,
@@ -136,12 +139,19 @@ export function MilestonesPanel({ commish, release, dates }: { commish: boolean;
           {tab === 'release' && <InfoTip label="Player Release Day">Player Release Day is the cut-off for delisting players before the season. After it, releasing a contracted player isn’t allowed until the window opens again, and each club’s rookie slot is locked in.</InfoTip>}
         </div>
         <p className="muted rp-note">{b.what}</p>
+        {(tab === 'pre' || tab === 'mid') && (
+          <p className={`rp-win ${win.open ? 'on' : ''}`}>
+            {win.open
+              ? <>Window open now{win.kind ? ` (${win.kind === 'midseason' ? 'mid-season' : 'preseason'})` : ''}{win.closes ? `, closes ${new Date(win.closes).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', timeZone: 'Australia/Perth' })}` : ''}. Moves happen straight away.</>
+              : <>Window closed. Clause and free-agent moves happen at season’s end.</>}
+          </p>
+        )}
         {editing && (
           <form className="rp-form" onSubmit={(e) => { e.preventDefault(); save(); }}>
             {b.edit}
             <p className="muted rp-note" style={{ fontSize: 12 }}>Change any tab, then save once.</p>
             <div className="rp-acts">
-              <button type="button" className="kc-btn" disabled={pending} onClick={() => { setEditing(false); setMsg(null); setD(dates); setRel(toLocal(release)); }}>Cancel</button>
+              <button type="button" className="kc-btn" disabled={pending} onClick={() => { setEditing(false); setMsg(null); setD(dates); setMw(midWindow); setRel(toLocal(release)); }}>Cancel</button>
               <button type="submit" className="kc-btn dark" disabled={pending}>{pending ? 'Saving…' : 'Save dates'}</button>
             </div>
           </form>
