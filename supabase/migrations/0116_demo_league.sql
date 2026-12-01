@@ -283,3 +283,5 @@ revoke all on function public.demo_h(text) from public, anon;
 -- for round 5 is saved with the Utility spot empty.
 -- Later: Your Club now has 13 on deals (10 beyond 2027; Smith, Hewett, Zorko in their final year), three draftees
 -- (Knapp, Murray, Van Hattum) and 17 unsigned free agents; kept salary ~$874k against a ~$1,100k hard cap.
+-- Later: kc_rate_cache_season skips its full re-price when khq.bulk = '1' (demo builds copy market values), taking a
+-- demo build from ~5.7s to ~0.5s; the slow one tripped the 8s API statement timeout under load.

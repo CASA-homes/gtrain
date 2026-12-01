@@ -36,7 +36,11 @@ test('demo league: every main page loads and the obvious clicks work', async ({ 
 
   await test.step('build a demo league', async () => {
     await page.goto('/auth/demo');
-    await page.waitForURL(/\/clubhouse\/\d+/, { timeout: 120_000 });
+    try {
+      await page.waitForURL(/\/clubhouse\/\d+/, { timeout: 60_000 });
+    } catch {
+      throw new Error(`Demo league didn't open. Page said: ${(await page.locator('body').innerText()).slice(0, 300)}`);
+    }
   });
   const team = page.url().match(/\/clubhouse\/(\d+)/)![1];
 
@@ -75,10 +79,10 @@ test('demo league: every main page loads and the obvious clicks work', async ({ 
     await noErrorText(page, 'the Live Matchups player card');
   });
 
-  await test.step('Squad Selector → player info → profile card', async () => {
+  await test.step('Squad Selector → tap a player on the field → profile card', async () => {
     await page.goto('/live');
     await settle(page);
-    await page.locator('.sq-info').first().click();
+    await page.locator('.sqc-n').first().click();
     await expect(page.getByRole('dialog').getByText('Open full profile')).toBeVisible();
   });
 
