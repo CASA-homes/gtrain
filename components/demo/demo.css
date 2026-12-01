@@ -33,3 +33,7 @@
 .dg-jobs a { display: block; padding: 7px 8px; border-radius: 8px; color: var(--ink); text-decoration: none; font-size: 13px; }
 .dg-jobs a:hover { background: #f5f3ec; }
 .dg-jobs li.done a { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(0,0,0,.25); }
+/* The guide shows on pages that don't load the contracts styles. */
+.dg .kc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid #c9c6ba; background: #fff; color: var(--ink); font: 600 13px var(--font); text-decoration: none; cursor: pointer; white-space: nowrap; }
+.dg .kc-btn.dark { background: var(--ink); color: #fff; border-color: var(--ink); }
+.dg .kc-btn:disabled { opacity: .5; cursor: not-allowed; }

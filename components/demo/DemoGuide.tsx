@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState, useTransition, type ReactNode } from 'react';
 import { demoStep } from '@/app/actions/demo';
 import type { DemoGuideData } from '@/lib/demo';
@@ -21,6 +21,7 @@ function hoursLeft(iso: string) {
 export function DemoGuide({ g, anon }: { g: DemoGuideData; anon: boolean }) {
   const router = useRouter();
   const path = usePathname();
+  const onContracts = useSearchParams().get('view') === 'contracts';
   const [pending, start] = useTransition();
   const [err, setErr] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
@@ -122,16 +123,16 @@ export function DemoGuide({ g, anon }: { g: DemoGuideData; anon: boolean }) {
         <h3>📣 {g.sign.name} is a free agent</h3>
         <p>Your head scout: “His deal’s up and he’s flying{g.sign.form ? `: ${g.sign.form} average over his last five` : ''}. If we don’t sign him for next season, another club will open bidding and poach him.”</p>
         {g.sign.avg != null && <div className="dg-stat"><span>2026 average</span><b>{g.sign.avg}</b></div>}
-        <p className="dg-small">Open Contracts, find him under Free agents, and tap Sign. Pick a length and a release clause: no clause costs more salary but nobody can buy him.</p>
-        <div className="dg-acts"><Link href={contracts} className="kc-btn dark">Go to Contracts →</Link></div>
+        <p className="dg-small">{onContracts ? 'Scroll down to Free agents, open his row and tap Offer contract.' : 'On Contracts, scroll to Free agents, open his row and tap Offer contract.'} Pick a length and a release clause: no clause costs more salary, but nobody can buy him.</p>
+        {!onContracts && <div className="dg-acts"><Link href={contracts} className="kc-btn dark">Go to Contracts →</Link></div>}
       </>
     ));
     else if (key === 'clubhouse' && g.extend && !g.extend.done) jobCard = job('Job 2 of 5 · Extension', (
       <>
         <h3>⭐ Lock in {g.extend.name}</h3>
         <p>Your best player{g.extend.avg ? ` (${g.extend.avg} average)` : ''} is in the final year of his deal. Extend him now, before the mid-season window, or he becomes a free agent and anyone can bid.</p>
-        <p className="dg-small">On Contracts, tap Extend next to his name. Pick the extra years and his new clause. The new deal starts when this one ends, and costs a small KT fee.</p>
-        <div className="dg-acts"><Link href={contracts} className="kc-btn dark">Extend him →</Link></div>
+        <p className="dg-small">{onContracts ? 'Open his row (in yellow, final year) and use Extend.' : 'On Contracts, open his row (in yellow, final year) and use Extend.'} Pick the extra years and his new clause. The new deal starts when this one ends, and costs a small KT fee.</p>
+        {!onContracts && <div className="dg-acts"><Link href={contracts} className="kc-btn dark">Extend him →</Link></div>}
       </>
     ));
     else if (key === 'market' && path.startsWith('/market/desk') && g.trade && !tradeDone) jobCard = job('Job 4 of 5 · Trade offer', (
@@ -139,7 +140,7 @@ export function DemoGuide({ g, anon }: { g: DemoGuideData; anon: boolean }) {
         <h3>🤝 {g.trade.from} want a deal</h3>
         <p>They offer <b>{g.trade.gets.join(' + ')}</b> for <b>{g.trade.gives.join(' + ')}</b>.</p>
         <p className="dg-small">{g.trade.status === 'agreed' ? 'Both clubs have accepted. You’re the commish, so execute it to move the players.' : 'Accept it, tweak the board and counter, or decline. Once both clubs accept, the commish executes it.'}</p>
-        <div className="dg-acts"><Link href={`/market/desk/${g.trade.id}`} className="kc-btn dark">{g.trade.status === 'agreed' ? 'Execute the trade →' : 'Review the offer →'}</Link></div>
+        {path !== `/market/desk/${g.trade.id}` && <div className="dg-acts"><Link href={`/market/desk/${g.trade.id}`} className="kc-btn dark">{g.trade.status === 'agreed' ? 'Execute the trade →' : 'Review the offer →'}</Link></div>}
       </>
     ));
     else if (key === 'market' && !path.startsWith('/market/desk') && !clauseDone) {
