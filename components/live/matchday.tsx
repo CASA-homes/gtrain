@@ -588,6 +588,12 @@ function Lineups({ games, savedIds, locks, current, onPick, minis = [] }: { game
 /* ---------------- page ---------------- */
 export function Matchday({ data, cup, minis = [], liveSrc = null }: { data: MatchdayData; cup: CupData; minis?: MiniLink[]; liveSrc?: LiveSrc | null }) {
   const [gid, setGid] = useState(data.games[0]?.id ?? '');
+  // ?g=cup (or another game key) opens that game first.
+  useEffect(() => {
+    const want = new URLSearchParams(window.location.search).get('g');
+    const hit = want ? data.games.find((x) => x.key === want) : null;
+    if (hit) setGid(hit.id);
+  }, [data.games]);
   const game = data.games.find((g) => g.id === gid) ?? data.games[0];
   const rules = rulesFor(game.key, data.lineupShape, data.league);
   const squad = game.key === 'survivor' ? data.pool : data.squad;

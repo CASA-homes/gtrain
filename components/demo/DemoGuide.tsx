@@ -1,31 +1,38 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useState, useTransition, type ReactNode } from 'react';
 import { demoStep } from '@/app/actions/demo';
 import type { DemoGuideData } from '@/lib/demo';
 import { tourFor, tourSteps } from './tours';
 import './demo.css';
 
 const kt = (n: number) => `${Math.round(n).toLocaleString('en-AU')} KT`;
-const STEPS = ['welcome', 'sale', 'buy', 'explore'] as const;
 
 function hoursLeft(iso: string) {
   const h = Math.max(0, Math.round((new Date(iso).getTime() - Date.now()) / 3600e3));
   return h <= 1 ? 'under an hour' : `${h} hours`;
 }
 
+/**
+ * The demo league's guide. On each main page: a short tour the first time, then that page's job (sign a free agent,
+ * extend a star, the clause deal, the trade offer, the Cup side). Otherwise a pill that opens the checklist.
+ */
 export function DemoGuide({ g, anon }: { g: DemoGuideData; anon: boolean }) {
   const router = useRouter();
   const path = usePathname();
   const [pending, start] = useTransition();
-  // Page tours: the first visit to each main page gets a short walkthrough. Finished ones are remembered.
+  const [err, setErr] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+
+  // Page tours: remembered once finished or skipped.
   const [done, setDone] = useState<string[]>(g.seen);
   useEffect(() => setDone((d) => [...new Set([...d, ...g.seen])]), [g.seen]);
   const key = tourFor(path, g.teamId);
   const steps = key && !done.includes(key) ? tourSteps(key, g) : null;
   const [ti, setTi] = useState(0);
-  useEffect(() => setTi(0), [key]);
+  useEffect(() => { setTi(0); setOpen(false); }, [key]);
   const spot = steps?.[ti]?.spot;
   useEffect(() => {
     if (!spot) return;
@@ -38,15 +45,10 @@ export function DemoGuide({ g, anon }: { g: DemoGuideData; anon: boolean }) {
   const finishTour = () => {
     if (!key) return;
     setDone((d) => [...d, key]);
-    demoStep(`seen:${key}`).catch(() => { /* remembered locally for this visit */ });
+    demoStep(`seen:${key}`).catch(() => { /* remembered for this visit */ });
   };
-  const [err, setErr] = useState<string | null>(null);
-  const [min, setMin] = useState(false);
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => { try { setMin(localStorage.getItem('khq-demo-min') === '1'); } catch { /* storage off */ } }, []);
-  const minimise = (v: boolean) => { setMin(v); try { localStorage.setItem('khq-demo-min', v ? '1' : '0'); } catch { /* storage off */ } };
 
-  // While your clause bid is with a bot club, tick the countdown and check back for its answer.
+  // While a clause bid sits with a bot club, tick the countdown and check back for its answer.
   const waiting = g.step === 'buy' && !!g.target?.pendingUntil;
   useEffect(() => {
     if (!waiting) return;
@@ -62,6 +64,34 @@ export function DemoGuide({ g, anon }: { g: DemoGuideData; anon: boolean }) {
     router.refresh();
   });
 
+  const club = `/clubhouse/${g.teamId}`;
+  const contracts = `${club}?view=contracts`;
+  const clauseDone = g.step === 'explore' || g.step === 'done' || !!g.target?.mine;
+  const tradeDone = !g.trade || g.trade.status === 'done' || g.trade.status === 'closed';
+  const jobs = [
+    { label: g.sign ? `Sign ${g.sign.name}` : 'Sign your free agent', done: !!g.sign?.done, href: contracts },
+    { label: g.extend ? `Extend ${g.extend.name}` : 'Extend your star', done: !!g.extend?.done, href: contracts },
+    { label: 'Sell and buy on a release clause', done: clauseDone, href: '/market' },
+    { label: 'Review the trade offer', done: tradeDone, href: g.trade ? `/market/desk/${g.trade.id}` : '/market/desk' },
+    { label: 'Finish your Cup side', done: !!g.cup?.done, href: '/live?g=cup' },
+  ];
+
+  const card = (eyebrow: string, body: ReactNode, onClose?: () => void) => (
+    <aside className="dg" aria-label="Demo guide">
+      <div className="dg-top">
+        <span className="dg-eyebrow"><span className="dg-dot" /> {eyebrow}</span>
+        <button type="button" className="dg-x" onClick={onClose ?? (() => setOpen(false))} aria-label="Close the guide">×</button>
+      </div>
+      {body}
+      {err && <p className="dg-err" role="alert">{err}</p>}
+    </aside>
+  );
+  // Closing a job card drops to the pill until the next page.
+  const [hidden, setHidden] = useState<string | null>(null);
+  useEffect(() => setHidden(null), [key]);
+  const job = (eyebrow: string, body: ReactNode) => (hidden === key ? null : card(eyebrow, body, () => setHidden(key)));
+
+  // 1. A page tour.
   if (steps) {
     const st = steps[ti];
     const last = ti === steps.length - 1;
@@ -77,58 +107,63 @@ export function DemoGuide({ g, anon }: { g: DemoGuideData; anon: boolean }) {
         <div className="dg-acts">
           {ti > 0 && <button type="button" className="kc-btn" onClick={() => setTi(ti - 1)}>Back</button>}
           {!last && <button type="button" className="kc-btn dark" onClick={() => setTi(ti + 1)}>Next →</button>}
-          {last && <button type="button" className="kc-btn dark" onClick={finishTour}>{key === 'clubhouse' && g.step === 'welcome' ? 'Now, your first deal →' : 'Got it'}</button>}
+          {last && <button type="button" className="kc-btn dark" onClick={finishTour}>{key === 'clubhouse' && g.sign && !g.sign.done ? 'Now, your first job →' : 'Got it'}</button>}
           <span className="dg-count">{ti + 1} / {steps.length}</span>
         </div>
       </aside>
     );
   }
 
-  if (g.step === 'done' || min) {
-    return (
-      <button type="button" className="dg-pill" onClick={() => { minimise(false); if (g.step === 'done') go('explore'); }}>
-        <span className="dg-dot" /> Demo league · {hoursLeft(g.expires)} left <b>Guide</b>
-      </button>
-    );
-  }
-
-  const idx = STEPS.indexOf(g.step as (typeof STEPS)[number]);
-  const secs = g.target?.pendingUntil ? Math.max(0, Math.round((new Date(g.target.pendingUntil).getTime() - now) / 1000)) : 0;
-  const club = `/clubhouse/${g.teamId}`;
-
-  return (
-    <aside className="dg" aria-label="Demo guide">
-      <div className="dg-top">
-        <span className="dg-eyebrow"><span className="dg-dot" /> Demo league</span>
-        <ol className="dg-steps" aria-label={`Step ${idx + 1} of 4`}>{STEPS.map((s, i) => <li key={s} className={i <= idx ? 'on' : ''} />)}</ol>
-        <button type="button" className="dg-x" onClick={() => minimise(true)} aria-label="Minimise the guide">–</button>
-      </div>
-
-      {g.step === 'welcome' && (
+  // 2. The job for this page.
+  let jobCard: ReactNode = null;
+  if (!open) {
+    if (key === 'clubhouse' && g.sign && !g.sign.done) jobCard = job('Job 1 of 5 · Free agent', (
+      <>
+        <h3>📣 {g.sign.name} is a free agent</h3>
+        <p>Your head scout: “His deal’s up and he’s flying{g.sign.form ? `: ${g.sign.form} average over his last five` : ''}. If we don’t sign him for next season, another club will open bidding and poach him.”</p>
+        {g.sign.avg != null && <div className="dg-stat"><span>2026 average</span><b>{g.sign.avg}</b></div>}
+        <p className="dg-small">Open Contracts, find him under Free agents, and tap Sign. Pick a length and a release clause: no clause costs more salary but nobody can buy him.</p>
+        <div className="dg-acts"><Link href={contracts} className="kc-btn dark">Go to Contracts →</Link></div>
+      </>
+    ));
+    else if (key === 'clubhouse' && g.extend && !g.extend.done) jobCard = job('Job 2 of 5 · Extension', (
+      <>
+        <h3>⭐ Lock in {g.extend.name}</h3>
+        <p>Your best player{g.extend.avg ? ` (${g.extend.avg} average)` : ''} is in the final year of his deal. Extend him now, before the mid-season window, or he becomes a free agent and anyone can bid.</p>
+        <p className="dg-small">On Contracts, tap Extend next to his name. Pick the extra years and his new clause. The new deal starts when this one ends, and costs a small KT fee.</p>
+        <div className="dg-acts"><Link href={contracts} className="kc-btn dark">Extend him →</Link></div>
+      </>
+    ));
+    else if (key === 'market' && path.startsWith('/market/desk') && g.trade && !tradeDone) jobCard = job('Job 4 of 5 · Trade offer', (
+      <>
+        <h3>🤝 {g.trade.from} want a deal</h3>
+        <p>They offer <b>{g.trade.gets.join(' + ')}</b> for <b>{g.trade.gives.join(' + ')}</b>.</p>
+        <p className="dg-small">{g.trade.status === 'agreed' ? 'Both clubs have accepted. You’re the commish, so execute it to move the players.' : 'Accept it, tweak the board and counter, or decline. Once both clubs accept, the commish executes it.'}</p>
+        <div className="dg-acts"><Link href={`/market/desk/${g.trade.id}`} className="kc-btn dark">{g.trade.status === 'agreed' ? 'Execute the trade →' : 'Review the offer →'}</Link></div>
+      </>
+    ));
+    else if (key === 'market' && !path.startsWith('/market/desk') && !clauseDone) {
+      if (g.step === 'welcome') jobCard = job('Job 3 of 5 · Release clauses', (
         <>
-          <h3>Your first deal</h3>
-          <p>The 2027 draft has just been posted and the preseason transfer window is open, so clubs are shopping.</p>
+          <h3>Clubs are shopping</h3>
+          <p>The preseason window is open, so release clauses move players straight away.</p>
           <div className="dg-stat"><span>Your bank</span><b>{kt(g.bank)}</b></div>
-          <p className="dg-small">Every player sits on a contract with a salary and a release clause. Pay the clause and he’s yours, unless his club pays to keep him. Let’s see it happen.</p>
-          <div className="dg-acts"><button type="button" className="kc-btn dark" disabled={pending} onClick={() => go('sell')}>{pending ? 'One sec…' : 'Show me how it works →'}</button></div>
+          <p className="dg-small">Pay a player’s clause and he’s yours, unless his club pays a retention fee to keep him. Let’s see it happen to you first.</p>
+          <div className="dg-acts"><button type="button" className="kc-btn dark" disabled={pending} onClick={() => go('sell')}>{pending ? 'One sec…' : 'Show me →'}</button></div>
         </>
-      )}
-
-      {g.step === 'sale' && g.sell && (
+      ));
+      else if (g.step === 'sale' && g.sell) jobCard = job('Job 3 of 5 · Release clauses', (
         <>
           <h3>📣 {g.sell.buyer} want {g.sell.name}</h3>
           <p>They’ve just paid his <b>{kt(g.sell.price)}</b> release clause. In a real league you’d get 48 hours to keep him by paying a retention fee ({kt(g.sell.retain)}).</p>
           <div className="dg-stat"><span>If you let him go</span><b className="up">+{kt(g.sell.net)}</b></div>
           <p className="dg-small">The league takes a 10% levy, so {kt(g.sell.price)} lands as {kt(g.sell.net)}. That gets you to {kt(g.bank + g.sell.net)}, enough to go shopping.</p>
-          <div className="dg-acts">
-            <button type="button" className="kc-btn dark" disabled={pending} onClick={() => go('let_go')}>{pending ? 'Banking it…' : `Let him go (+${kt(g.sell.net)})`}</button>
-            <Link href={`${club}?view=contracts`} className="kc-btn">See his contract</Link>
-          </div>
+          <div className="dg-acts"><button type="button" className="kc-btn dark" disabled={pending} onClick={() => go('let_go')}>{pending ? 'Banking it…' : `Let him go (+${kt(g.sell.net)})`}</button></div>
         </>
-      )}
-
-      {g.step === 'buy' && g.target && (
-        waiting ? (
+      ));
+      else if (g.step === 'buy' && g.target) {
+        const secs = g.target.pendingUntil ? Math.max(0, Math.round((new Date(g.target.pendingUntil).getTime() - now) / 1000)) : 0;
+        jobCard = job('Job 3 of 5 · Release clauses', waiting ? (
           <>
             <h3>Offer in for {g.target.name}</h3>
             <p>{g.target.seller} have 48 hours to match by paying the retention fee. In the demo, rival clubs decide within a minute.</p>
@@ -142,31 +177,37 @@ export function DemoGuide({ g, anon }: { g: DemoGuideData; anon: boolean }) {
             <p className="dg-small">You write his new contract: length, the clause he’ll carry, and a salary sweetener to make his club think twice about matching.</p>
             <div className="dg-acts"><Link href={`/contracts/clause/${g.target.cid}`} className="kc-btn dark">Make the offer →</Link></div>
           </>
-        )
-      )}
+        ));
+      }
+    }
+    else if (key === 'matchday' && g.cup && !g.cup.done) jobCard = job('Job 5 of 5 · Knockout Cup', (
+      <>
+        <h3>🏆 Your Cup side is one short</h3>
+        <p>Group game 1 of the Knockout Cup: your 14 starters are picked but the Utility spot is empty.</p>
+        <p className="dg-small">With the Knockout Cup game open in the selector, tap the empty Utility spot and choose a player{g.cup.util ? `. ${g.cup.util} is the obvious pick` : ''}. Save, and you’re set.</p>
+      </>
+    ));
+  }
+  if (jobCard) return jobCard;
 
-      {g.step === 'explore' && (
-        <>
-          <h3>{g.target?.mine ? `🎉 ${g.target.name} is yours` : 'Have a look around'}</h3>
-          <p>{g.target?.mine ? 'He’s on your list and under your cap. ' : ''}The demo’s yours for {hoursLeft(g.expires)}. Break things, nobody’s watching.</p>
-          <ul className="dg-links">
-            <li><Link href={`${club}?view=finances`}><b>Finances</b> bank, salary cap, share portfolio</Link></li>
-            <li><Link href={`${club}?view=contracts`}><b>Contracts</b> extend, change clauses, release</Link></li>
-            <li><Link href="/market"><b>Trademarket</b> clauses, auctions, free agents</Link></li>
-            <li><Link href="/draft/centre"><b>Draft centre</b> the 2027 draft, pick by pick</Link></li>
-            <li><Link href="/league"><b>League</b> ladder, honour roll, chat</Link></li>
-            <li><Link href="/league/settings"><b>Commish tools</b> you run this league</Link></li>
-          </ul>
-          <div className="dg-acts">
-            {anon
-              ? <form action="/auth/signout?next=start" method="post"><button type="submit" className="kc-btn dark">Start your own league</button></form>
-              : <a href="/start" className="kc-btn dark">Start your own league</a>}
-            <button type="button" className="kc-btn" disabled={pending} onClick={() => go('done')}>Hide guide</button>
-          </div>
-        </>
-      )}
+  // 3. The checklist (opened from the pill).
+  if (open) return card('Demo league', (
+    <>
+      <h3>{jobs.every((j) => j.done) ? 'All five done 🎉' : 'Your jobs'}</h3>
+      <ul className="dg-jobs">{jobs.map((j) => <li key={j.label} className={j.done ? 'done' : ''}><Link href={j.href} onClick={() => setOpen(false)}>{j.done ? '✓' : '○'} {j.label}</Link></li>)}</ul>
+      <p className="dg-small">The demo’s yours for {hoursLeft(g.expires)}. Break things, nobody’s watching.</p>
+      <div className="dg-acts">
+        {anon
+          ? <form action="/auth/signout?next=start" method="post"><button type="submit" className="kc-btn dark">Start your own league</button></form>
+          : <a href="/start" className="kc-btn dark">Start your own league</a>}
+      </div>
+    </>
+  ));
 
-      {err && <p className="dg-err" role="alert">{err}</p>}
-    </aside>
+  const left = jobs.filter((j) => !j.done).length;
+  return (
+    <button type="button" className="dg-pill" onClick={() => setOpen(true)}>
+      <span className="dg-dot" /> Demo league · {left ? `${left} job${left === 1 ? '' : 's'} left` : `${hoursLeft(g.expires)} left`} <b>Guide</b>
+    </button>
   );
 }

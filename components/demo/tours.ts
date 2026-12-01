@@ -28,9 +28,9 @@ export function tourSteps(key: TourKey, g: DemoGuideData): TourStep[] {
   switch (key) {
     case 'clubhouse': return [
       { title: 'Welcome to Your Club', body: `You coach one of ten clubs, two seasons into a keeper league. Up here: your KT bank (${kt(g.bank)}), your salary against the cap, how many players are contracted, and your squad size.`, spot: '.cb-wrap' },
-      { title: 'Club news', body: 'Your inbox. The list manager, head scout and league office flag what needs you: a clause paid on one of your players, cap trouble, deals running out.', spot: '.ch-top2' },
+      { title: 'Club news', body: 'Your inbox. The list manager, head scout and league office flag what needs you: a free agent to re-sign, a clause paid on one of your players, cap trouble, deals running out.', spot: '.ch-top2' },
       { title: 'Your squad', body: 'Your best 22, line by line. Drag a player (or tap ⇅) to move him, and save once. The Contracted column ticks anyone signed beyond this season. Tap a name for his full profile.', spot: '.sq-headrow' },
-      { title: 'Contracts', body: 'Every deal: salary, years left and release clause. Extend a player, change his clause (standard, high or none), or release him. Clauses are what other clubs pay to take him.', spot: '.cb-tabs' },
+      { title: 'Contracts', body: 'Every deal: salary, years left and release clause. You have 14 players signed beyond this season, four in their final year (yellow), and three free agents to sort out. Extend, re-sign, change a clause or release from here.', spot: '.cb-tabs' },
       { title: 'Finances', body: share ? `Your bank, the salary cap and your share portfolio. You already own ${share.qty} shares in ${share.name}${up != null && up > 0 ? `, up ${up}% since July` : ''}. Players are traded like stocks here.` : 'Your bank, the salary cap and your share portfolio. Players are traded like stocks here.', spot: '.cb-tabs' },
     ];
     case 'market': return [
