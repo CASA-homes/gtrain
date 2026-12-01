@@ -25,7 +25,7 @@ function ProfitChart({ points }: { points: HistoryPoint[] }) {
   // Start from zero the day before the first trade, so the line shows the climb (or dip) from nothing.
   const pts = points.length ? [{ day: '', profit: 0, value: 0 }, ...points] : [];
   if (pts.length < 2) return null;
-  const W = 640, H = 150, P = { l: 8, r: 8, t: 14, b: 22 };
+  const W = 420, H = 190, P = { l: 8, r: 8, t: 14, b: 14 };
   const ys = pts.map((p) => p.profit);
   const hi = Math.max(0, ...ys), lo = Math.min(0, ...ys), span = hi - lo || 1;
   const x = (i: number) => P.l + (i * (W - P.l - P.r)) / (pts.length - 1);
@@ -89,6 +89,7 @@ export function StockOwnership({ rows, rules, bank, mine, history = [] }: { rows
         <div><span>Gain</span><b className={value - paid > 0 ? 'up' : value - paid < 0 ? 'dn' : ''}>{sg(value - paid)}</b></div>
         <div><span>If you sold all today, after fees and tax</span><b className={rows.length ? (back - paid >= 0 ? 'up' : 'dn') : ''}>{kt(back)}</b></div>
       </div>
+      <div className={history.length > 0 ? 'fn-sbody' : undefined}>
       {history.length > 0 && <ProfitChart points={history} />}
       {rows.length ? (
         <div className="fn-stocks">
@@ -132,6 +133,7 @@ export function StockOwnership({ rows, rules, bank, mine, history = [] }: { rows
           <Link href="/market" className="kc-btn small">Browse the player market</Link>
         </div>
       )}
+      </div>
       {sheet && <ShareSheet mode="sell" t={sheet} rules={rules} bank={bank} heldCost={paid} onClose={() => setSheet(null)} />}
     </>
   );

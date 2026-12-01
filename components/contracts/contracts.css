@@ -1026,3 +1026,9 @@
 .cf-field input[type=range] { width: 100%; accent-color: var(--khq-sage); height: 28px; }
 .cf-field .kc-sub { margin: 4px 0 0; font-size: 12.5px; }
 .cf-field .kc-opt small { display: block; }
+/* Desktop: profit chart takes a third, the holdings table two thirds */
+@media (min-width: 900px) {
+  .fn-sbody { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 18px; align-items: start; margin-top: 14px; }
+  .fn-sbody > .fn-pchart { margin: 0; }
+  .fn-sbody > .fn-stocks { margin-top: 0; overflow-x: auto; }
+}
