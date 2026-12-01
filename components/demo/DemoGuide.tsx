@@ -1,9 +1,10 @@
 'use client';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 import { demoStep } from '@/app/actions/demo';
 import type { DemoGuideData } from '@/lib/demo';
+import { tourFor, tourSteps } from './tours';
 import './demo.css';
 
 const kt = (n: number) => `${Math.round(n).toLocaleString('en-AU')} KT`;
@@ -16,7 +17,29 @@ function hoursLeft(iso: string) {
 
 export function DemoGuide({ g, anon }: { g: DemoGuideData; anon: boolean }) {
   const router = useRouter();
+  const path = usePathname();
   const [pending, start] = useTransition();
+  // Page tours: the first visit to each main page gets a short walkthrough. Finished ones are remembered.
+  const [done, setDone] = useState<string[]>(g.seen);
+  useEffect(() => setDone((d) => [...new Set([...d, ...g.seen])]), [g.seen]);
+  const key = tourFor(path, g.teamId);
+  const steps = key && !done.includes(key) ? tourSteps(key, g) : null;
+  const [ti, setTi] = useState(0);
+  useEffect(() => setTi(0), [key]);
+  const spot = steps?.[ti]?.spot;
+  useEffect(() => {
+    if (!spot) return;
+    const el = document.querySelector(spot);
+    if (!el) return;
+    el.classList.add('dg-spot');
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return () => el.classList.remove('dg-spot');
+  }, [spot]);
+  const finishTour = () => {
+    if (!key) return;
+    setDone((d) => [...d, key]);
+    demoStep(`seen:${key}`).catch(() => { /* remembered locally for this visit */ });
+  };
   const [err, setErr] = useState<string | null>(null);
   const [min, setMin] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -38,6 +61,28 @@ export function DemoGuide({ g, anon }: { g: DemoGuideData; anon: boolean }) {
     if (!r.ok) setErr(r.error ?? 'Something went wrong.');
     router.refresh();
   });
+
+  if (steps) {
+    const st = steps[ti];
+    const last = ti === steps.length - 1;
+    return (
+      <aside className="dg" aria-label="Demo guide">
+        <div className="dg-top">
+          <span className="dg-eyebrow"><span className="dg-dot" /> {key === 'clubhouse' ? 'Clubhouse tour' : 'Quick tour'}</span>
+          {steps.length > 1 && <ol className="dg-steps" aria-label={`Step ${ti + 1} of ${steps.length}`}>{steps.map((x, i) => <li key={x.title} className={i <= ti ? 'on' : ''} />)}</ol>}
+          <button type="button" className="dg-x" onClick={finishTour} aria-label="Skip this tour">×</button>
+        </div>
+        <h3>{st.title}</h3>
+        <p>{st.body}</p>
+        <div className="dg-acts">
+          {ti > 0 && <button type="button" className="kc-btn" onClick={() => setTi(ti - 1)}>Back</button>}
+          {!last && <button type="button" className="kc-btn dark" onClick={() => setTi(ti + 1)}>Next →</button>}
+          {last && <button type="button" className="kc-btn dark" onClick={finishTour}>{key === 'clubhouse' && g.step === 'welcome' ? 'Now, your first deal →' : 'Got it'}</button>}
+          <span className="dg-count">{ti + 1} / {steps.length}</span>
+        </div>
+      </aside>
+    );
+  }
 
   if (g.step === 'done' || min) {
     return (
@@ -61,8 +106,8 @@ export function DemoGuide({ g, anon }: { g: DemoGuideData; anon: boolean }) {
 
       {g.step === 'welcome' && (
         <>
-          <h3>Welcome to Your Club</h3>
-          <p>You coach one of ten clubs, two seasons into a keeper league. The 2027 draft has just been posted and the preseason transfer window is open.</p>
+          <h3>Your first deal</h3>
+          <p>The 2027 draft has just been posted and the preseason transfer window is open, so clubs are shopping.</p>
           <div className="dg-stat"><span>Your bank</span><b>{kt(g.bank)}</b></div>
           <p className="dg-small">Every player sits on a contract with a salary and a release clause. Pay the clause and he’s yours, unless his club pays to keep him. Let’s see it happen.</p>
           <div className="dg-acts"><button type="button" className="kc-btn dark" disabled={pending} onClick={() => go('sell')}>{pending ? 'One sec…' : 'Show me how it works →'}</button></div>

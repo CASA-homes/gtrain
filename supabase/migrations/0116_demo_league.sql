@@ -270,3 +270,8 @@ begin
 end $fn$;
 revoke all on function public.demo_build(uuid) from public, anon, authenticated;
 revoke all on function public.demo_h(text) from public, anon;
+
+-- Later (MCP): draft_room_picks unique index is now (league_id, year, player_key) — it was (year, player_key) across
+-- every league, which blocked a second league drafting the same player. demo_action gains 'seen:<page>' for page tours;
+-- demo_build gives Your Club the footy logo (/demo/footy.svg) and one share holding (2 shares in a young star, bought at
+-- 68% of today's price).

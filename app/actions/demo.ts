@@ -19,7 +19,7 @@ export async function startDemo(): Promise<Start> {
 }
 
 /** A tutorial step in the demo league: sell (a rival pays your clause), let_go, decide (bots answer your bid), or a step name. */
-export async function demoStep(action: 'sell' | 'let_go' | 'decide' | 'welcome' | 'buy' | 'explore' | 'done'): Promise<{ ok: boolean; error?: string }> {
+export async function demoStep(action: 'sell' | 'let_go' | 'decide' | 'welcome' | 'buy' | 'explore' | 'done' | `seen:${string}`): Promise<{ ok: boolean; error?: string }> {
   const supabase = await createClient();
   const { error } = await supabase.rpc('demo_action', { p_action: action });
   revalidatePath('/', 'layout');
