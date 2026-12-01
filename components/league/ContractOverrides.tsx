@@ -20,7 +20,7 @@ export async function ContractOverrides() {
   const team = (id: number) => d.teams.find((t) => t.id === id)?.short_code ?? '—';
   const name = (pid: number) => d.players.get(pid)?.name ?? `Player ${pid}`;
   const next = s.season + 1;
-  const breaches = [...d.clubs.values()].map((c) => ({ c, over: c.salary - c.keeperCapNow })).filter((x) => x.over > 0).sort((a, b) => b.over - a.over);
+  const breaches = [...d.clubs.values()].map((c) => ({ c, over: c.keptSalary - c.keeperCapNow })).filter((x) => x.over > 0).sort((a, b) => b.over - a.over);
   const ago = (iso: string) => new Date(iso).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
 
   const setup = inSetup(s);

@@ -71,7 +71,7 @@ export default async function Clubhouse({ params, searchParams }: { params: Prom
   const squadValue = rates.size ? a.players.reduce((t, p) => t + (rates.get(p.id) ?? 0), 0) : null;
   const club = kc.ready ? kc.clubs.get(a.team.id) : undefined;
   const contracted = kc.ready && kc.settings && club ? { n: club.keptNow, limit: keeperSpots(kc.settings) } : null;
-  const cap = kc.ready && kc.settings && club ? { salary: club.salary, hard: club.keeperCapNow, soft: kc.settings.season_cap_k } : null;
+  const cap = kc.ready && kc.settings && club ? { salary: club.salary, kept: club.keptSalary, hard: club.keeperCapNow, soft: kc.settings.season_cap_k } : null;
   const deadlinePassed = !!kc.settings?.setup_until && new Date(kc.settings.setup_until) <= new Date();
   const contractsBadge = isMine && kc.ready ? kc.claims.filter((c) => c.status === 'pending' && c.seller_team === a.team.id).length + (contracted && contracted.n > contracted.limit ? 1 : 0) : 0;
 

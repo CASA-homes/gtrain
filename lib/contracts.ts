@@ -101,6 +101,8 @@ export interface ClubCap {
   keeperCapNext: number; keptNext: number; deficitUsed: boolean;
   /** Deadline day checks the coming season: keeper cap (less any deficit carried in) and players signed for it. */
   keeperCapNow: number; keptNow: number;
+  /** Salary of the players kept into this season (not this season's draftees): what the hard cap is measured against. */
+  keptSalary: number;
 }
 
 export interface ShareHolding { team_id: number; player_id: number; qty: number; cost_kt: number }
@@ -246,10 +248,12 @@ export const getContracts = cache(async (): Promise<ContractsData> => {
     clubs.set(team.id, {
       team, salary, nextSalary: salaryIn(season + 1), bank: banks.get(team.id) ?? 0, dead,
       contracts: active.filter((c) => c.team_id === team.id).length,
-      overKeeper: k ? Math.max(0, salary - k.keeper_cap_k) : 0, overTax: k ? Math.max(0, salary - k.tax_line_k) : 0,
+      overKeeper: k ? Math.max(0, salary - contracts.filter((c) => c.team_id === team.id && c.status === 'active' && c.how === 'draft' && c.start_season === season && c.rookie_slot_season !== season).reduce((a, c) => a + c.salary_k, 0) - k.keeper_cap_k) : 0, overTax: k ? Math.max(0, salary - k.tax_line_k) : 0,
       taxKt: k ? Math.round(Math.max(0, salary - k.tax_line_k) * Number(k.tax_kt_per_k)) : 0, list, fit,
       keeperCapNow: (k?.keeper_cap_k ?? 0) - capAdjust.filter((x) => x.team_id === team.id && x.season === season).reduce((t, x) => t + x.amount_k, 0),
-      keptNow: new Set(contracts.filter((c) => c.team_id === team.id && c.status === 'active' && c.start_season <= season && c.end_season >= season).map((c) => c.player_id)).size,
+      // This season's draftees join after deadline day, so they don't count against the contracted limit or the hard cap.
+      keptNow: new Set(contracts.filter((c) => c.team_id === team.id && c.status === 'active' && c.start_season <= season && c.end_season >= season && !(c.how === 'draft' && c.start_season === season)).map((c) => c.player_id)).size,
+      keptSalary: salary - contracts.filter((c) => c.team_id === team.id && c.status === 'active' && c.how === 'draft' && c.start_season === season && c.rookie_slot_season !== season).reduce((a, c) => a + c.salary_k, 0),
       keeperCapNext: (k?.keeper_cap_k ?? 0) - capAdjust.filter((x) => x.team_id === team.id && x.season === season + 1).reduce((t, x) => t + x.amount_k, 0),
       keptNext: new Set(contracts.filter((c) => c.team_id === team.id && (c.status === 'active' || c.status === 'pending') && c.start_season <= season + 1 && c.end_season >= season + 1).map((c) => c.player_id)).size,
       deficitUsed: capAdjust.some((x) => x.team_id === team.id && x.season === season + 1),

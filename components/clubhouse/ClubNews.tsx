@@ -38,7 +38,7 @@ export async function ClubNews({ teamId, mine, scout, listingOffers }: {
       const when = s.setup_until ? (new Date(s.setup_until) > new Date() ? `before deadline day, ${fmtDay(s.setup_until)}` : 'now. Deadline day has passed and the commish has been told') : 'before deadline day';
       msgs.push({ from: 'lm', text: `We have ${club.keptNow} players contracted into ${s.season}, and the limit is ${limit}. Release or trade ${n} ${when}.`, href: `${base}?view=contracts`, unread: true, urgent: true });
     }
-    const over = club.salary - club.keeperCapNow;
+    const over = club.keptSalary - club.keeperCapNow;
     if (over > 0) msgs.push({ from: 'lm', text: `We're ${moneyK(over)} over the ${s.season} hard cap. Clear room by deadline day or the commish releases a player.`, href: `${base}?view=finances`, unread: true, urgent: over > (club.deficitUsed ? 0 : s.deficit_max_k) });
     const finalYear = d.active.filter((c) => c.team_id === teamId && c.end_season <= s.season && !d.pending.some((p) => p.player_id === c.player_id) && !d.pendingFa.has(c.player_id)).length;
     if (finalYear && !d.midseason) msgs.push({ from: 'lm', text: `${finalYear} player${finalYear === 1 ? ' is' : 's are'} in the final year of their contract. Re-sign before the mid-season window closes or they become free agents.`, href: `${base}?view=contracts`, unread: true });

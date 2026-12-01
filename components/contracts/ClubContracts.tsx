@@ -105,7 +105,10 @@ export async function ClubContracts({ teamId }: { teamId: number }) {
     })).sort((a, b) => b.rate - a.rate);
   const faRows: CtRow[] = [...rows.filter((r) => r.tone === 'fa'), ...(setup ? [] : unsignedRows)];
   const provCount = contracts.filter((c) => c.provisional).length;
-  const room = club.keeperCapNow - club.salary;
+  // Before the draft the keepers sit under the hard (keeper) cap; once draftees are in, the whole list sits under the soft cap.
+  const drafted = club.keptSalary < club.salary;
+  const capNow = drafted ? s.season_cap_k : club.keeperCapNow;
+  const room = drafted ? capNow - club.salary : club.keeperCapNow - club.keptSalary;
 
   return (
     <div className="kc-stack">
@@ -132,7 +135,7 @@ export async function ClubContracts({ teamId }: { teamId: number }) {
           <div className="cs-k"><span>Expiring {s.season}</span><b>{contracts.filter((c) => c.end_season <= s.season).length}</b><em>final year</em></div>
           <div className="cs-k"><span>{s.season + 1} and beyond</span><b>{contracts.filter((c) => c.end_season > s.season).length}</b><em>through {s.season + 1}+</em></div>
           <div className="cs-k"><span>Rookies</span><b>{contracts.filter((c) => c.rookie || c.rookie_slot_season === s.season).length}</b><em>on contract</em></div>
-          <div className="cs-k"><span>{s.season} salary</span><b>{moneyK(club.salary)}<small> / {moneyK(club.keeperCapNow)}</small></b><em className={room < 0 ? 'kc-down' : 'kc-up'}>{room < 0 ? `${moneyK(-room)} over` : `${moneyK(room)} room`}</em></div>
+          <div className="cs-k"><span>{s.season} salary</span><b>{moneyK(club.salary)}<small> / {moneyK(capNow)}</small></b><em className={room < 0 ? 'kc-down' : 'kc-up'}>{room < 0 ? `${moneyK(-room)} over` : `${moneyK(room)} room`}</em></div>
         </div>
       </section>
       {canManage && incomingClaims.map((c) => {

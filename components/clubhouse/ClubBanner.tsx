@@ -7,7 +7,8 @@ import { ClubSettings } from '@/components/ClubSettings';
 import type { Team } from '@/lib/data';
 import './banner.css';
 
-export type CapState = { salary: number; hard: number; soft: number } | null;
+/** salary: the whole list this season (soft cap). kept: the players kept into it, without this season's draftees (hard cap). */
+export type CapState = { salary: number; kept?: number; hard: number; soft: number } | null;
 
 const fmtK = (k: number) => `$${Math.round(k).toLocaleString('en-AU')}k`;
 const shortKt = (n: number) => (n >= 10000 ? `${(n / 1000).toFixed(n % 1000 ? 1 : 0)}k` : n.toLocaleString('en-AU'));
@@ -21,9 +22,13 @@ function isLight(hex?: string | null) {
 }
 
 export function capStatus(c: NonNullable<CapState>) {
-  if (c.salary > c.hard) return { tone: 'r' as const, label: c.salary > c.soft ? 'Over soft cap' : 'Over hard cap', note: `${fmtK(c.salary - c.hard)} over hard` };
-  if (c.salary >= c.hard * 0.95) return { tone: 'y' as const, label: 'Near cap', note: `${fmtK(c.hard - c.salary)} to hard` };
-  return { tone: 'g' as const, label: 'Within cap', note: `${fmtK(c.hard - c.salary)} to hard` };
+  const kept = c.kept ?? c.salary;
+  if (c.salary > c.soft) return { tone: 'r' as const, label: 'Over soft cap', note: `${fmtK(c.salary - c.soft)} over soft` };
+  if (kept > c.hard) return { tone: 'r' as const, label: 'Over hard cap', note: `${fmtK(kept - c.hard)} over hard` };
+  if (kept >= c.hard * 0.95) return { tone: 'y' as const, label: 'Near cap', note: `${fmtK(c.hard - kept)} to hard` };
+  // Once the draft is in, what's left under the soft cap is what matters.
+  if (kept < c.salary) return { tone: 'g' as const, label: 'Within cap', note: `${fmtK(c.soft - c.salary)} to soft` };
+  return { tone: 'g' as const, label: 'Within cap', note: `${fmtK(c.hard - kept)} to hard` };
 }
 
 export function ClubBanner({ team, premierships, rank, squadValue, contracted, squad, bank, cap, season, canEdit }: {
