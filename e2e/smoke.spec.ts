@@ -57,8 +57,10 @@ test('demo league: every main page loads and the obvious clicks work', async ({ 
   await test.step('player list → a player profile', async () => {
     await page.goto('/players');
     await settle(page);
-    const link = page.locator('a[href^="/players/"]').first();
-    await link.click();
+    // The first link to an actual player (the page also links to sub-pages like /players/rather).
+    const href = await page.locator('a[href^="/players/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? '').find((h) => /^\/players\/\d+$/.test(h)) ?? null);
+    expect(href, 'a player link on /players').not.toBeNull();
+    await page.locator(`a[href="${href}"]`).first().click();
     await page.waitForURL(/\/players\/\d+/);
     await settle(page);
     await expect(page.locator('h1').first()).toBeVisible();
