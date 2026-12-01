@@ -31,7 +31,7 @@ export default async function ClausePage({ params }: { params: Promise<{ cid: st
   const onAuction = d.auctions.some((a) => a.contract_id === c.id);
   const blockers = [
     c.team_id === me && 'He’s already yours.',
-    price == null && (c.tier === 'none' ? 'He signed with no release clause, so he can’t be bought.' : c.tier === 'protected' ? 'He’s on a protected draft deal: no clause until the mid-season window.' : 'His clause isn’t available right now.'),
+    price == null && ((c.ext?.tier ?? c.tier) === 'none' ? (c.ext ? 'He’s been extended with no release clause, so he can’t be bought.' : 'He signed with no release clause, so he can’t be bought.') : c.tier === 'none' ? 'He signed with no release clause, so he can’t be bought.' : c.tier === 'protected' ? 'He’s on a protected draft deal: no clause until the mid-season window.' : 'His clause isn’t available right now.'),
     claim && `${d.teams.find((t) => t.id === claim.buyer_team)?.name ?? 'Another club'} has already paid his clause. His club is deciding.`,
     moving && 'He’s already signed with another club for next season.',
     onAuction && 'He’s up for auction. Bid there instead.',
@@ -44,7 +44,7 @@ export default async function ClausePage({ params }: { params: Promise<{ cid: st
         player={{ id: c.player_id, name: p?.full_name ?? p?.name ?? `Player ${c.player_id}`, positions: p?.positions ?? [], club: p?.afl_club ?? null, age: playerAge(p),
           average: p?.average ?? null, games: p?.games ?? null, img: p ? photoUrl(p) : null }}
         owner={{ id: c.team_id ?? 0, name: owner?.name ?? 'His club' }}
-        contract={{ salary: c.salary_k, end: c.end_season, tier: c.tier }}
+        contract={{ salary: Math.max(c.salary_k, c.ext?.salary_k ?? 0), end: c.end_season, tier: c.ext?.tier ?? c.tier, extended: !!c.ext }}
         rate={rate} price={price ?? 0} bank={mine?.bank ?? 0} capRoom={s.season_cap_k - committed} seasonCap={s.season_cap_k}
         joinSeason={joinSeason} season={s.season} windowOpen={windowOpen} maxYears={s.max_years} used={used} maxBuys={s.max_buys}
         retainPct={s.retain_pct ?? 50} levyPct={s.levy_pct} blockers={blockers}

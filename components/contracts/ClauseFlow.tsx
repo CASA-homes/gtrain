@@ -17,7 +17,7 @@ const TIER: Record<string, string> = { standard: 'Standard clause', high: 'High 
 export interface ClausePlayer { id: number; name: string; positions: string[]; club: string | null; age: number | null; average: number | null; games: number | null; img: string | null }
 
 export function ClauseFlow({ contractId, player, owner, contract, rate, price, bank, capRoom, seasonCap, joinSeason, season, windowOpen, maxYears, used, maxBuys, retainPct, levyPct, blockers, tiers }: {
-  contractId: number; player: ClausePlayer; owner: { id: number; name: string }; contract: { salary: number; end: number; tier: string };
+  contractId: number; player: ClausePlayer; owner: { id: number; name: string }; contract: { salary: number; end: number; tier: string; extended?: boolean };
   rate: number; price: number; bank: number; capRoom: number; seasonCap: number; joinSeason: number; season: number; windowOpen: boolean;
   maxYears: number; used: number; maxBuys: number; retainPct: number; levyPct: number; blockers: string[];
   tiers: { highPrem: number; nonePrem: number; stdPct: number; highPct: number; ktPerK: number };
@@ -87,7 +87,7 @@ export function ClauseFlow({ contractId, player, owner, contract, rate, price, b
           <div className="kc-card" style={{ padding: '6px 16px' }}>
             <div className="kc-kv"><span>His club</span><strong>{owner.name}</strong></div>
             <div className="kc-kv"><span>Contract now</span><strong>{money(contract.salary)} a year to {contract.end}</strong></div>
-            <div className="kc-kv"><span>Clause type</span><strong>{TIER[contract.tier] ?? contract.tier}</strong></div>
+            <div className="kc-kv"><span>Clause type</span><strong>{TIER[contract.tier] ?? contract.tier}{contract.extended ? ' (from his extension)' : ''}</strong></div>
             <div className="kc-kv"><span>Release clause</span><strong>{kt(price)}</strong></div>
             <div className="kc-kv"><span>Your bank</span><strong className={short ? 'kc-down' : ''}>{kt(bank)}</strong></div>
           </div>
@@ -100,7 +100,7 @@ export function ClauseFlow({ contractId, player, owner, contract, rate, price, b
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24 }}>
         <div style={{ flex: '1 1 420px', minWidth: 0 }}>
           <h3 style={{ font: '600 20px var(--font)', margin: '0 0 6px' }}>Offer him a new contract</h3>
-          <p className="kc-sub" style={{ marginBottom: 14 }}>The minimum salary is the higher of what he earns now ({money(contract.salary)}) or his market value for the length you pick. Longer deals are cheaper each year; you carry the risk if he drops off.</p>
+          <p className="kc-sub" style={{ marginBottom: 14 }}>The minimum salary is the higher of what he earns now{contract.extended ? ' or on his extension' : ''} ({money(contract.salary)}) or his market value for the length you pick. Longer deals are cheaper each year; you carry the risk if he drops off.</p>
           <div className="kc-opts" style={{ gridTemplateColumns: `repeat(${maxYears}, minmax(0, 1fr))` }}>
             {Array.from({ length: maxYears }, (_, i) => i + 1).map((y) => (
               <button key={y} type="button" className="kc-opt" aria-pressed={years === y} onClick={() => setYears(y)}>

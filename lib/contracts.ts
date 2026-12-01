@@ -33,6 +33,8 @@ export interface Contract {
   tier: Tier; rookie: boolean; home_grown: boolean; how: string; status: 'active' | 'pending' | 'released' | 'expired' | 'voided';
   dead_k: number; dead_season: number | null;
   rookie_slot_season: number | null; clause_kt: number | null; locked_until: string | null; draft_review?: boolean; provisional?: boolean;
+  /** a pending extension with his club: its clause applies now, and a rival must offer at least its salary */
+  ext?: { tier: Tier; clause_kt: number | null; salary_k: number } | null;
 }
 export interface Auction { id: number; contract_id: number; player_id: number; seller_team: number; reserve_kt: number; ends_at: string; status: string; bids: { team_id: number; amount_kt: number; created_at: string }[] }
 export interface FreeAgent { id: number; player_id: number; ex_team: number | null; closes_at: string | null; status: string; kind: 'open' | 'pending' | 'offseason'; offers: number; match_offer?: number | null; match_by?: string | null }
@@ -60,7 +62,9 @@ export function clauseFor(s: KcSettings, tier: Tier, rate: number): number | nul
 }
 /** A contract's clause: fixed at signing (clause_kt). None in his last 6 months (final year, once the mid-season window
  *  has closed), for no-clause deals or pending free agents. */
-export function clauseKt(s: KcSettings, c: Pick<Contract, 'tier' | 'end_season'> & { clause_kt?: number | null }, rate: number, pending = false): number | null {
+export function clauseKt(s: KcSettings, c: Pick<Contract, 'tier' | 'end_season'> & { clause_kt?: number | null; ext?: Contract['ext'] }, rate: number, pending = false): number | null {
+  // Extended: the extension's clause applies now (mirrors kc_clause).
+  if (c.ext) return c.ext.tier === 'none' ? null : c.ext.clause_kt ?? clauseFor(s, c.ext.tier, rate);
   if (c.tier === 'none' || c.tier === 'protected' || (c.end_season <= s.season && !!s.midseason_at) || pending) return null;
   return c.clause_kt ?? clauseFor(s, c.tier, rate);
 }
@@ -204,8 +208,12 @@ export const getContracts = cache(async (): Promise<ContractsData> => {
   const settings = (setQ.data as KcSettings | null) ?? null;
   const error = setQ.error?.message ?? conQ.error?.message ?? null;
   const contracts = ((conQ.data ?? []) as Contract[]).map((c) => ({ ...c, id: Number(c.id) }));
-  const active = contracts.filter((c) => c.status === 'active');
   const pending = contracts.filter((c) => c.status === 'pending');
+  const extOf = new Map(pending.filter((c) => c.how === 'extension').map((c) => [`${c.player_id}:${c.team_id}`, c]));
+  const active = contracts.filter((c) => c.status === 'active').map((c) => {
+    const e = extOf.get(`${c.player_id}:${c.team_id}`);
+    return e ? { ...c, ext: { tier: e.tier, clause_kt: e.clause_kt, salary_k: e.salary_k } } : c;
+  });
   const priced = new Set(((rateQ.data ?? []) as { player_id: number }[]).map((r) => r.player_id));
   const rates = withFaRates(new Map(((rateQ.data ?? []) as { player_id: number; rate_k: number }[]).map((r) => [r.player_id, r.rate_k])));
   const shares = (shQ.data ?? []) as ShareHolding[];

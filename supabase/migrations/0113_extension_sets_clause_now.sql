@@ -1,0 +1,3 @@
+-- Applied via MCP as extension_sets_clause_now. While a player has a pending extension with his club, its release
+-- clause applies now (kc_clause; none = can't be bought), a rival paying it must offer at least the higher of his
+-- current and extension salary (kc_buy_offer), and keeping him during a window voids the old extension (kc_match).
