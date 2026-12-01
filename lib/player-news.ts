@@ -5,6 +5,22 @@ export interface PlayerStory { player: string; tag: 'Trade' | 'Off-field' | 'Inj
 
 export const PLAYER_NEWS: PlayerStory[] = [
   {
+    player: 'Z. Butters', tag: 'Injury', date: '2026-12-01', title: 'Butters back under the knife',
+    body: 'The Bulldogs’ mega-recruit had more surgery on his ankle last week after ongoing complications from the syndesmosis injury that ended his 2026 at Port in round 18. The club will build up his running after Christmas before he gets into a block of football training. Ram Dawgs’ 104-average keeper is losing a big chunk of his first summer at Whitten Oval, so round 1 isn’t a lock yet.',
+  },
+  {
+    player: 'H. Reid', tag: 'Injury', date: '2026-12-01', title: 'Reid working through shoulder contact',
+    body: 'West Coast say Reid is working through contact progressions on his shoulder and will be back at full training after Christmas. Nothing too alarming for Ram Dawgs, who kept him after a 78 average across all 23 games in 2026.',
+  },
+  {
+    player: 'L. Baker', tag: 'Injury', date: '2026-12-01', title: 'Baker slowed by low-grade hamstring',
+    body: 'The Eagles co-captain has a low-grade hamstring strain and will be on a modified program until Christmas, with the club playing it safe and targeting full training in the new year. Released by A Brayshaw Thing after a 59 average, he’s only a late draft punt.',
+  },
+  {
+    player: 'S. Marshall', tag: 'Trade', date: '2026-12-01', title: 'Marshall chasing more footy at St Kilda',
+    body: 'The ex-Lion says he left Brisbane for St Kilda to get more opportunity after just two games in 2026, and he finished fifth in the Saints’ time trial. He reckons he can play wing, half-back or half-forward. Fo’ Sheezel my Neezel kept him as a stash, and a regular spot would finally make him playable.',
+  },
+  {
     player: 'K. Coleman', tag: 'Role', date: '2026-11-29', title: 'Coleman takes Long’s No.13 at Essendon',
     body: 'The ex-Lion has Michael Long’s No.13 at the Bombers after being traded in on a four-year deal, and has been training since the early group returned this month. Essendon are keeping a close eye on a body that’s had an ACL, scopes, a hamstring and a concussion over three years. Bodega Boys kept him on a 66 average, so they need a clean run at half-back.',
   },
@@ -59,21 +75,5 @@ export const PLAYER_NEWS: PlayerStory[] = [
   {
     player: 'S. Pendlebury', tag: 'Role', date: '2026-11-18', title: 'Pendlebury expects midfield minutes at Gold Coast',
     body: 'Pendlebury says Collingwood wanted him to stay in 2027 and move into coaching, but he picked the Suns’ deal of two playing years then two coaching under Damien Hardwick. Roles haven’t been locked in yet, though he expects to spend most of his time in the middle. Not kept by his G-Train side, so he’s a cheap draft punt if that midfield time is real.',
-  },
-  {
-    player: 'N. Martin', tag: 'Role', date: '2026-11-18', title: 'Nic Martin takes the Bombers’ No.5',
-    body: 'Essendon have handed Martin the No.5 for 2027, the number worn by Terry Daniher and James Hird. He switches from No.37 after further knee surgery wiped out his whole 2026. No fresh word on the knee, but if he gets a clean summer he’s a high-upside draft target since he wasn’t kept.',
-  },
-  {
-    player: 'E. Tsatas', tag: 'Injury', date: '2026-11-17', title: 'Tsatas close to training at North',
-    body: 'The former Bomber, delisted by Essendon and now at North Melbourne, is reportedly on the verge of training again after an ACL rupture wiped out his 2026. He’s played 83 games. Released by Ram Dawgs, so he’s a cheap late flier if he gets midfield time at Arden Street.',
-  },
-  {
-    player: 'I. Heeney', tag: 'Off-field', date: '2026-11-16', title: 'Heeney back training with the Swans',
-    body: 'Three days after police ruled out charges over the Pullman Hotel incident, Heeney trained with Swans teammates at Centennial Park on Monday. His club suspension only covered the rest of 2026 and no 2027 sanction has been announced. The reigning Swans best and fairest looks on track for a full summer, great news for Muzza’s Murabito’s.',
-  },
-  {
-    player: 'C. Warner', tag: 'Off-field', date: '2026-11-16', title: 'Warner rejoins Swans teammates',
-    body: 'Warner was also at Monday’s session after police confirmed he won’t be charged, and says he’s just planning to get back into footy. His club ban was for the rest of 2026 only, so nothing is stopping a normal pre-season. Such Is Fyfe can pencil in a mid who averaged 92 last year for round 1.',
   },
 ];
