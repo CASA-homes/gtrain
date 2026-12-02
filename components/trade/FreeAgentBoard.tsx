@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { ClubDot } from '@/components/bits';
 
-export type FaStatus = 'open' | 'pending' | 'final';
+export type FaStatus = 'open' | 'pending' | 'redraft' | 'final';
 export interface FaRow {
   pid: number; faId: number | null; n: string; pos: string[]; club: string | null; age: number | null;
   st: FaStatus; from: string | null; l5: (number | null)[]; avg: number | null; g: number;
@@ -19,6 +19,7 @@ type Key = 'n' | 'age' | 'avg' | 'sal' | 'ends' | 'd3' | 'v' | 'offers';
 const ST: Record<FaStatus, [string, string]> = {
   open: ['Open', 'Any club can offer now; best offer wins when it closes'],
   pending: ['Pending', 'In the last six months of his deal; his club can match the best offer'],
+  redraft: ['Redraft', 'Left his redraft contract unsigned. Offer at least his market value to the end of the season or longer; his club picks an offer or matches one'],
   final: ['Final year', 'Contract ends this season; offers open at the mid-season window if he isn’t re-signed'],
 };
 const POS = ['DEF', 'MID', 'RUC', 'FWD'] as const;
@@ -36,7 +37,7 @@ export function FreeAgentBoard({ rows, meId }: { rows: FaRow[]; meId: number | n
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<{ k: Key; asc: boolean }>({ k: 'v', asc: false });
 
-  const counts = useMemo(() => ({ all: rows.length, open: rows.filter((r) => r.st === 'open').length, pending: rows.filter((r) => r.st === 'pending').length, final: rows.filter((r) => r.st === 'final').length }), [rows]);
+  const counts = useMemo(() => ({ all: rows.length, open: rows.filter((r) => r.st === 'open').length, pending: rows.filter((r) => r.st === 'pending').length, redraft: rows.filter((r) => r.st === 'redraft').length, final: rows.filter((r) => r.st === 'final').length }), [rows]);
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
     const xs = rows.filter((r) => (show === 'all' || r.st === show) && (pos === 'all' || r.pos.includes(pos)) && (!s || r.n.toLowerCase().includes(s) || (r.from ?? '').toLowerCase().includes(s)));
@@ -73,7 +74,7 @@ export function FreeAgentBoard({ rows, meId }: { rows: FaRow[]; meId: number | n
       </div>
       <div className="mb-filters">
         <div className="mb-seg" role="group" aria-label="Status">
-          {(['all', 'open', 'pending', 'final'] as const).map((k) => (
+          {(['all', 'open', 'pending', 'redraft', 'final'] as const).map((k) => (
             <button key={k} type="button" className={show === k ? 'on' : ''} title={k === 'all' ? 'Everyone' : ST[k][1]} onClick={() => setShow(k)}>{k === 'all' ? 'All' : ST[k][0]}<em>{counts[k]}</em></button>
           ))}
         </div>
@@ -122,7 +123,7 @@ export function FreeAgentBoard({ rows, meId }: { rows: FaRow[]; meId: number | n
                 <td className="r c-d3 tn"><b>{k$(r.d3)}</b></td>
                 <td className="r c-d5 tn">{k$(r.d5)}</td>
                 <td className="r c-off tn">{r.st === 'final' ? '—' : r.offers}</td>
-                <td className="c-cl">{r.st === 'open' ? (closes(r.closes) ?? 'Set by commish') : r.st === 'pending' ? 'Club can match' : 'Mid-season'}</td>
+                <td className="c-cl">{r.st === 'open' ? (closes(r.closes) ?? 'Set by commish') : r.st === 'pending' ? 'Club can match' : r.st === 'redraft' ? (closes(r.closes) ? `Club answers · ${closes(r.closes)}` : 'Club picks or matches') : 'Mid-season'}</td>
                 <td className="c-fa-go">
                   {r.mine ? <span className="mb-mut">Yours</span>
                     : r.st !== 'final' && r.faId && meId && closes(r.closes) !== 'Closed' ? <Link href={`/contracts/offer/${r.faId}`} className="mb-sh">{r.myOffer ? 'Raise offer' : 'Make offer'}</Link>

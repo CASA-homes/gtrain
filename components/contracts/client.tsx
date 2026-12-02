@@ -5,7 +5,7 @@ import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import {
-  acceptOffer, bid, signOwn, cancelAuction, chargeTax, closeFreeAgent, completeClaim, extendPlayer, faDeadline, grantTokens, listAuction,
+  acceptOffer, bid, signOwn, signRedraft, matchRedraft, setDraftKind, cancelAuction, chargeTax, closeFreeAgent, completeClaim, extendPlayer, faDeadline, grantTokens, listAuction,
   lockIn, matchClaim, releasePlayer, rollover, saveSettings, seedContracts, setDeadline, setTier, setWindow, settleAuction, signDraftees, startMidseason, draftReview, undoContract, lockContracts, matchOffer, type Result,
 } from '@/app/(app)/contracts/actions';
 import type { KcSettings, Tier } from '@/lib/contracts';
@@ -123,12 +123,15 @@ export function DraftRequest({ contractId, name, rookie, base, rate, years, sett
 }
 
 /** Extend a final-year player: pick a length and a clause, see the price, confirm. */
-export function ExtendControl({ contractId, name, rate, homeGrown, settings, signPlayerId, startYear, maxYears }: {
+export function ExtendControl({ contractId, name, rate, homeGrown, settings, signPlayerId, startYear, maxYears, redraftId }: {
   contractId: number; name: string; rate: number; homeGrown: boolean; settings: KcSettings; signPlayerId?: number;
+  /** A redraft contract to sign off: priced like a signing (no premium, no fee) with the home-grown discount, from this season. */
+  redraftId?: number;
   /** Extensions: first added season (current end + 1) and how many years can be added. */
   startYear?: number; maxYears?: number;
 }) {
-  const sign = signPlayerId != null;
+  const redraft = redraftId != null;
+  const sign = signPlayerId != null || redraft;
   const most = Math.max(1, maxYears ?? settings.max_years);
   const [years, setYears] = useState(Math.min(3, most));
   const [tier, setTierV] = useState<Exclude<Tier, 'protected'>>('standard');
@@ -161,13 +164,13 @@ export function ExtendControl({ contractId, name, rate, homeGrown, settings, sig
           </button>
         ))}
       </div>
-      <p className="kc-sub" style={{ margin: 0 }}>{sign ? `Priced at his market value, ${lenNote(years)}.` : `Priced at his ${money(rate)} market value${homeGrown ? `, less ${settings.home_grown_pct}% home-grown` : ''}, ${lenNote(years)}, plus a ${extPct}% extension premium${fee ? ` and a ${kt(fee)} fee. He’s then locked for 12 months.` : '. No fee until deadline day.'}`} The clause is fixed for the deal.</p>
+      <p className="kc-sub" style={{ margin: 0 }}>{redraft ? `His ${money(rate)} market value less ${settings.home_grown_pct}% home-grown, ${lenNote(years)}. Starts now (${settings.season}) and replaces his redraft contract, so he can’t become a free agent at the mid-season window.` : sign ? `Priced at his market value, ${lenNote(years)}.` : `Priced at his ${money(rate)} market value${homeGrown ? `, less ${settings.home_grown_pct}% home-grown` : ''}, ${lenNote(years)}, plus a ${extPct}% extension premium${fee ? ` and a ${kt(fee)} fee. He’s then locked for 12 months.` : '. No fee until deadline day.'}`} The clause is fixed for the deal.</p>
       <button type="button" className="kc-btn dark" onClick={() => setOpen(true)}>
-        {sign ? 'Offer contract' : 'Extend'} · +{years} yr{years > 1 ? 's' : ''} · {money(sal)}/yr
+        {redraft ? 'Sign full contract' : sign ? 'Offer contract' : 'Extend'} · {redraft ? '' : '+'}{years} yr{years > 1 ? 's' : ''} · {money(sal)}/yr
       </button>
       {open && (
         <SignSheet
-          title={sign ? `Sign ${name}` : `Extend ${name}`} name={name} verb={sign ? 'sign' : 'extend'}
+          title={redraft ? `Sign ${name} to a full contract` : sign ? `Sign ${name}` : `Extend ${name}`} name={name} verb={sign ? 'sign' : 'extend'}
           headline={`${years} yr${years > 1 ? 's' : ''} · ${money(sal)} a year · ${from}–${to}`}
           terms={[
             ['Player', name],
@@ -178,7 +181,7 @@ export function ExtendControl({ contractId, name, rate, homeGrown, settings, sig
             ['Market value', money(rate)],
             ...(sign ? [] : [['Extension fee', `${kt(fee)} + ${extPct}% premium`], ['Locked', '12 months, no further extension']] as [string, string][]),
           ]}
-          confirm={() => (sign ? signOwn(signPlayerId!, years, tier) : extendPlayer(contractId, years, tier))}
+          confirm={() => (redraft ? signRedraft(redraftId!, years, tier) : sign ? signOwn(signPlayerId!, years, tier) : extendPlayer(contractId, years, tier))}
           onClose={() => { setOpen(false); }}
         />
       )}
@@ -375,5 +378,27 @@ export function SettingsForm({ settings }: { settings: KcSettings }) {
       <div className="kc-inline"><button type="button" className="kc-btn dark" disabled={pending} onClick={() => go(() => saveSettings(vals))}>Save settings</button></div>
       {note}
     </div>
+  );
+}
+
+/** Keep a redraft free agent on a rival's terms (no discount when matching). */
+export function MatchRedraftButton({ faId, offerId, label, confirmText, disabled }: { faId: number; offerId: number; label: string; confirmText: string; disabled?: boolean }) {
+  const { pending, go, note } = useRun();
+  return (
+    <span style={{ display: 'inline-flex', flexDirection: 'column', gap: 6, alignItems: 'flex-end' }}>
+      <button type="button" className="kc-btn small sage" disabled={pending || disabled} onClick={() => go(() => matchRedraft(faId, offerId), confirmText)}>{pending ? 'Working…' : label}</button>
+      {note}
+    </span>
+  );
+}
+
+/** Commish: switch a draft day contract between rookie and redraft. */
+export function DraftKindButton({ contractId, rookie, name }: { contractId: number; rookie: boolean; name: string }) {
+  const { pending, go, note } = useRun();
+  return (
+    <span style={{ display: 'inline-flex', flexDirection: 'column', gap: 6 }}>
+      <button type="button" className="kc-btn small" disabled={pending} onClick={() => go(() => setDraftKind(contractId, !rookie), `Switch ${name} to a ${rookie ? 'redraft' : 'rookie'} contract? His salary is re-priced from his pick.`)}>{pending ? 'Working…' : `Make ${rookie ? 'redraft' : 'rookie'}`}</button>
+      {note}
+    </span>
   );
 }

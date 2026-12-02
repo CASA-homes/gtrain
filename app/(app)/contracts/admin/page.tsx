@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { KcHeader } from '@/components/contracts/KcHeader';
-import { DeadlineControl, FaDeadlineControl, ReleaseButton, RunButton, SettingsForm, WindowControl } from '@/components/contracts/client';
+import { DeadlineControl, DraftKindButton, FaDeadlineControl, ReleaseButton, RunButton, SettingsForm, WindowControl } from '@/components/contracts/client';
 import { CommishFinances, type CfClub, type CfShare } from '@/components/contracts/CommishFinances';
 import { createClient } from '@/lib/supabase/server';
 import { getContracts, kt, moneyK, releaseCost } from '@/lib/contracts';
@@ -86,8 +86,26 @@ export default async function ContractsAdmin() {
             </section>
             <section className="kc-card" aria-labelledby="dr-h">
               <h2 id="dr-h">Draft day</h2>
-              <p className="kc-sub">After the draft, put every uncontracted squad player on a one-season deal: R1 $32k, R2 $24k, R3 $18k, R4+ $12k, rookies (10 or fewer games) half. Round comes from the draft room; anyone not found is priced as R4+.</p>
-              <div style={{ marginTop: 12 }}><RunButton run="draftees" label="Sign draftees" kind="dark" confirmText="Put every uncontracted squad player on a one-season draft deal?" /></div>
+              <p className="kc-sub">After the draft, every uncontracted squad player signs a one-season draft day contract: round 1 ${s.draft_r1_k ?? 30}k, round 2 ${s.draft_r2_k ?? 20}k, round 3 on ${s.draft_r3_k ?? 10}k (from the draft room; anyone not found is priced as round 3). Players new to an AFL list get a <b>rookie contract</b> at half price, safe all season. Everyone else gets a <b>redraft contract</b>: no clause until the mid-season window, then a free agent unless his club signs him. <Link href="/league/rules#draft-contracts">Rules</Link></p>
+              <div style={{ marginTop: 12 }}><RunButton run="draftees" label="Sign draftees" kind="dark" confirmText="Put every uncontracted squad player on a one-season draft day contract (rookie or redraft)?" /></div>
+              {(() => {
+                const dc = d.active.filter((c) => c.how === 'draft' && c.start_season === s.season && (c.rookie || c.redraft));
+                if (!dc.length) return null;
+                return (
+                  <details style={{ marginTop: 12 }}>
+                    <summary style={{ cursor: 'pointer', fontWeight: 600 }}>{dc.length} draft day contracts · fix rookie / redraft</summary>
+                    <p className="kc-sub">Rookie means new to an AFL list this year (national draft, SSP and similar). Switch anyone the site got wrong; his salary is re-priced from his pick.</p>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
+                      {dc.sort((a, b) => a.team_id - b.team_id || b.salary_k - a.salary_k).map((c) => (
+                        <div key={c.id} className="row-between" style={{ gap: 8, fontSize: 13, borderTop: '1px solid var(--line)', paddingTop: 6 }}>
+                          <span><b>{d.players.get(c.player_id)?.name ?? c.player_id}</b> · {d.teams.find((t) => t.id === c.team_id)?.short_code ?? ''} · {c.rookie ? 'Rookie' : 'Redraft'} ${c.salary_k}k</span>
+                          <DraftKindButton contractId={c.id} rookie={c.rookie} name={d.players.get(c.player_id)?.name ?? 'him'} />
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+                );
+              })()}
             </section>
             <section className="kc-card" aria-labelledby="ms-h">
               <h2 id="ms-h">End of mid-season window</h2>

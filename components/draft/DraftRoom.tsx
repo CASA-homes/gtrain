@@ -54,7 +54,12 @@ const sparks = (cols: string[]) => Array.from({ length: 26 }, (_, i) => {
   return <i key={i} className="dr-spark" style={{ ['--x' as string]: `${Math.cos(a) * r}px`, ['--y' as string]: `${Math.sin(a) * r}px`, background: cols[i % cols.length] }} />;
 });
 
-export function DraftRoom({ teams, pool, initial, ready, me }: { teams: RoomTeam[]; pool: DraftPlayer[]; initial: RoomState; ready: boolean; me: Me }) {
+/** Draft day cap check: kept salary per club, the season cap and the draft day prices (round 1, 2, 3+; rookies at rookiePct). */
+export type DraftCap = { cap: number; season: number; r: [number, number, number]; rookiePct: number; kept: Record<number, number> };
+const pickCost = (c: DraftCap, round: number | null, rookie: boolean) =>
+  Math.max(5, Math.ceil(c.r[Math.min(3, Math.max(1, round ?? 3)) - 1] * (rookie ? c.rookiePct / 100 : 1)));
+
+export function DraftRoom({ teams, pool, initial, ready, me, cap = null }: { teams: RoomTeam[]; pool: DraftPlayer[]; initial: RoomState; ready: boolean; me: Me; cap?: DraftCap | null }) {
   const supabase = useMemo(() => createClient(), []);
   const [st, setSt] = useState<RoomState>(initial);
   const [offset, setOffset] = useState(() => new Date(initial.now).getTime() - Date.now());
@@ -225,6 +230,14 @@ export function DraftRoom({ teams, pool, initial, ready, me }: { teams: RoomTeam
   const drafted = focus ? st.sels.filter((s) => s.team_id === focus.id && s.player).map((s) => ({ ...s.player!, at: s.overall })) : [];
   const fHeld = focus ? ordered.filter((p) => p.owner === focus.id) : [];
   const fNa = fHeld.filter((p) => na.has(p.id)).length;
+  // Cap check for the club in the panel: keepers + draft day contracts so far, and what his next pick costs.
+  const capView = cap && focus ? (() => {
+    const kept = cap.kept[focus.id] ?? 0;
+    const draftedK = st.sels.filter((s) => s.team_id === focus.id && s.player).reduce((t, s) => t + pickCost(cap, s.round, !!s.player!.rookie), 0);
+    const next = fHeld.find((p) => !selByPick.has(p.id) && !na.has(p.id)) ?? null;
+    const total = kept + draftedK;
+    return { kept, draftedK, total, room: cap.cap - total, next, vet: next ? pickCost(cap, next.round, false) : 0, rk: next ? pickCost(cap, next.round, true) : 0 };
+  })() : null;
   const lastNew = anim && anim.kind === 'pick' ? anim.sel.player_key : null;
 
   const recent = [...st.sels].filter((s) => s.player).reverse();
@@ -404,6 +417,10 @@ export function DraftRoom({ teams, pool, initial, ready, me }: { teams: RoomTeam
                   <div>
                     <span className="dr-k g">{focus.id === curTeam && live ? 'On the clock · ' : ''}Squad</span>
                     <b>{focus.name}</b>
+                    {capView && cap && <span className={`dr-cap${capView.room < 0 ? ' over' : capView.room < capView.vet ? ' tight' : ''}`} title={`Keepers $${capView.kept}k + draft day contracts $${capView.draftedK}k`}>
+                      {cap.season} salary <b>${capView.total}k</b> of ${cap.cap}k · <b>{capView.room < 0 ? `$${-capView.room}k over` : `$${capView.room}k room`}</b>
+                      {capView.next && <> · next pick (round {capView.next.round}): ${capView.vet}k, rookie ${capView.rk}k</>}
+                    </span>}
                     <span className="meta">{focus.coach} · {focus.keepers.length} keepers + {drafted.length} drafted · <strong style={{ color: 'var(--nt)' }}>{focus.keepers.length + drafted.length}/{room.list_max}</strong> list spots · can draft {room.list_max - focus.keepers.length}, holds {fHeld.length} picks{fNa ? <> · <strong style={{ color: '#ff8b7d' }}>{fNa} N/A</strong></> : null}</span>
                   </div>
                 </div>

@@ -33,15 +33,17 @@ export interface Contract {
   tier: Tier; rookie: boolean; home_grown: boolean; how: string; status: 'active' | 'pending' | 'released' | 'expired' | 'voided';
   dead_k: number; dead_season: number | null;
   rookie_slot_season: number | null; clause_kt: number | null; locked_until: string | null; draft_review?: boolean; provisional?: boolean;
+  /** 0118: a draft day redraft contract not yet signed to a full contract (free agent from the mid-season window). */
+  redraft?: boolean;
   /** a pending extension with his club: its clause applies now, and a rival must offer at least its salary */
   ext?: { tier: Tier; clause_kt: number | null; salary_k: number } | null;
 }
 export interface Auction { id: number; contract_id: number; player_id: number; seller_team: number; reserve_kt: number; ends_at: string; status: string; bids: { team_id: number; amount_kt: number; created_at: string }[] }
-export interface FreeAgent { id: number; player_id: number; ex_team: number | null; closes_at: string | null; status: string; kind: 'open' | 'pending' | 'offseason'; offers: number; match_offer?: number | null; match_by?: string | null }
+export interface FreeAgent { id: number; player_id: number; ex_team: number | null; closes_at: string | null; status: string; kind: 'open' | 'pending' | 'offseason' | 'redraft'; offers: number; match_offer?: number | null; match_by?: string | null }
 export interface MyOffer { id: number; fa_id: number; team_id: number; years: number; salary_k: number; tier: Tier; sweet_kt: number; pick_ids: number[]; score: number; status: string }
 export interface Transfer { id: number; player_id: number | null; from_team: number | null; to_team: number | null; kind: string; fee_kt: number; levy_kt: number; note: string | null; created_at: string }
 
-export const TIER_LABEL: Record<Tier, string> = { standard: 'Standard', high: 'High', none: 'No clause', protected: 'Protected to mid-season' };
+export const TIER_LABEL: Record<Tier, string> = { standard: 'Standard', high: 'High', none: 'No clause', protected: 'No clause (draft day)' };
 export const LENGTH_FACTOR: Record<number, number> = { 1: 1.1, 2: 1.05, 3: 1.0, 4: 0.925, 5: 0.85 };
 export const lengthFactor = (years: number) => LENGTH_FACTOR[years] ?? 0.85;
 export const NOT_FIT = new Set(['LONG', 'SEASON', 'OUT', 'SUSP', 'DEL']);
@@ -262,7 +264,7 @@ export const getContracts = cache(async (): Promise<ContractsData> => {
   const totalKt = [...banks.values()].reduce((a, b) => a + Math.max(0, b), 0);
   const freeAgents = ((faQ.data ?? []) as FreeAgent[]).map((f) => ({ ...f, id: Number(f.id), kind: f.kind ?? 'open', offers: counts.get(Number(f.id)) ?? 0 }));
   const allOffers = ((offQ.data ?? []) as MyOffer[]).map((o) => ({ ...o, id: Number(o.id), fa_id: Number(o.fa_id) }));
-  const myFaIds = new Set(freeAgents.filter((f) => (f.kind === 'pending' || f.kind === 'offseason') && f.ex_team === me?.team_id).map((f) => f.id));
+  const myFaIds = new Set(freeAgents.filter((f) => (f.kind === 'pending' || f.kind === 'offseason' || f.kind === 'redraft') && f.ex_team === me?.team_id).map((f) => f.id));
   return {
     deadLater,
     me, settings, seasonLabel: settings?.shadow ? `${season} shadow season` : `${season} season`,

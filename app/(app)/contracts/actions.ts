@@ -141,7 +141,7 @@ export async function startMidseason() {
   return run('kc_start_midseason', {}, (n) => `Done. ${n} final-year players are now free agents.`);
 }
 export async function signDraftees() {
-  return run('kc_sign_draftees', {}, (n) => `${n} draftees signed: rookies on 2 years, established on 1, protected until the mid-season window.`);
+  return run('kc_sign_draftees', {}, (n) => `${n} draftees signed: rookies on rookie contracts (no clause all season), everyone else on redraft contracts (free agents at the mid-season window unless signed).`);
 }
 export async function draftReview(contractId: number, tier: string) {
   return run('kc_draft_review', { cid: contractId, new_tier: tier }, (sal) => `Done. He's on $${sal}k with ${tier === 'none' ? 'no clause' : `a ${tier} clause`}.`);
@@ -221,4 +221,17 @@ export async function respondLoan(loanId: number, accept: boolean) {
 /** Match the top offer on your pending free agent: he re-signs with you on the same years, salary and clause. */
 export async function matchOffer(faId: number) {
   return run('kc_match_offer', { p_fa: faId }, () => 'Matched. He stays with you on the same terms from next season.');
+}
+
+/** Sign a redraft player to a full contract: market value less the home-grown discount, from this season. */
+export async function signRedraft(contractId: number, years: number, tier: string) {
+  return run('kc_redraft_sign', { cid: contractId, p_years: years, new_tier: tier }, (s) => `Signed: ${years} year${years > 1 ? 's' : ''} at $${Number(s)}k a year from this season. He’s off his redraft contract and safe from free agency.`);
+}
+/** Keep a redraft free agent by matching an offer at its terms. */
+export async function matchRedraft(faId: number, offerId: number) {
+  return run('kc_match_redraft', { p_fa: faId, p_offer: offerId }, (s) => `Matched. He stays at $${Number(s)}k a year and the other offers were refunded.`);
+}
+/** Commish: switch a draft day contract between rookie and redraft. */
+export async function setDraftKind(contractId: number, rookie: boolean) {
+  return run('kc_set_draft_kind', { cid: contractId, p_rookie: rookie }, (s) => `Done: ${rookie ? 'rookie' : 'redraft'} contract at $${Number(s)}k.`);
 }

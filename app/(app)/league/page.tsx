@@ -32,8 +32,12 @@ export default async function LeaguePage() {
   const [league, me, leagueName, rules] = await Promise.all([getLeague(), getMe(), getLeagueName(), getLeagueRules()]);
   const cup = await buildCup(league, me?.team_id ?? 0);
   const supabase = await createClient();
-  const { data: ks } = await supabase.from('kc_settings').select('rookie_lock_at').maybeSingle();
-  const milestones: Milestones = { release: (ks as { rookie_lock_at: string | null } | null)?.rookie_lock_at ?? null, ...rules.dates };
+  const { data: ks } = await supabase.from('kc_settings').select('rookie_lock_at, setup_until, draft_r1_k, draft_r2_k, draft_r3_k, rookie_pct, home_grown_pct, season_cap_k').maybeSingle();
+  const kss = ks as { rookie_lock_at: string | null; setup_until: string | null; draft_r1_k: number | null; draft_r2_k: number | null; draft_r3_k: number | null; rookie_pct: number | null; home_grown_pct: number | null; season_cap_k: number | null } | null;
+  const milestones: Milestones = {
+    release: kss?.rookie_lock_at ?? null, deadline: kss?.setup_until ?? null, ...rules.dates,
+    prices: { r1: kss?.draft_r1_k ?? 30, r2: kss?.draft_r2_k ?? 20, r3: kss?.draft_r3_k ?? 10, rookiePct: kss?.rookie_pct ?? 50, homeGrown: kss?.home_grown_pct ?? 20, cap: kss?.season_cap_k ?? undefined },
+  };
   const [{ data: news }, { data: chat }, { data: rsvps }] = await Promise.all([
     supabase.from('news').select('*').order('happens_at', { ascending: true, nullsFirst: false }).limit(8),
     supabase.from('chat_messages').select('id, team_id, body, pinned, created_at').order('created_at', { ascending: false }).limit(60),
@@ -71,6 +75,7 @@ export default async function LeaguePage() {
             <Link href="/league/settings">Settings <span aria-hidden>→</span></Link>
             <Link href="#history">History <span aria-hidden>→</span></Link>
             <Link href="/league/bets">Bets &amp; fines <span aria-hidden>→</span></Link>
+            <Link href="/league/rules">Rules &amp; guide <span aria-hidden>→</span></Link>
           </nav>
         </div>
       </header>

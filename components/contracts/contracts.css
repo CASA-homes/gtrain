@@ -1033,3 +1033,11 @@
   .fn-sbody > .fn-stocks { margin-top: 0; overflow-x: auto; }
 }
 .cf-closed { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #fbefd6; color: #6e4a0a; font-size: 13.5px; line-height: 1.45; }
+
+/* Draft day contracts card (redraft players to sign before the mid-season window) */
+.rd-list { display: flex; flex-direction: column; border: 1px solid var(--khq-line, #dbe3d6); border-radius: 12px; overflow: hidden; background: #fff; }
+.rd-row { display: grid; grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1.6fr); gap: 4px 12px; align-items: baseline; padding: 8px 12px; font-size: 13px; border-top: 1px solid var(--khq-line, #dbe3d6); }
+.rd-row:first-child { border-top: 0; }
+.rd-row span { color: var(--muted, #5b6b60); }
+.rd-row span:last-child { text-align: right; }
+@media (max-width: 560px) { .rd-row { grid-template-columns: 1fr auto; } .rd-row span:last-child { grid-column: 1 / -1; text-align: left; } }

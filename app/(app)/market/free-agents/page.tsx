@@ -34,8 +34,8 @@ export default async function FreeAgentsPage() {
     });
   };
   for (const f of d.freeAgents) {
-    const st: FaStatus = f.kind === 'open' ? 'open' : 'pending';
-    add(f.player_id, st, { faId: f.id, from: f.ex_team ? teamName(f.ex_team) : null, offers: f.offers, closes: f.closes_at, mine: f.ex_team === meId, myOffer: d.myOffers.some((o) => o.fa_id === f.id) });
+    const st: FaStatus = f.kind === 'open' ? 'open' : f.kind === 'redraft' ? 'redraft' : 'pending';
+    add(f.player_id, st, { faId: f.id, from: f.ex_team ? teamName(f.ex_team) : null, offers: f.offers, closes: f.kind === 'redraft' ? f.match_by ?? null : f.closes_at, mine: f.ex_team === meId, myOffer: d.myOffers.some((o) => o.fa_id === f.id) });
   }
   for (const { c } of m.comingFa) add(c.player_id, 'final', { from: teamName(c.team_id), mine: c.team_id === meId });
   rows.sort((a, b) => b.v - a.v);
@@ -48,7 +48,7 @@ export default async function FreeAgentsPage() {
         <div>
           <span className="th-eb">Trademarket</span>
           <h1>Free agents</h1>
-          <p>Open free agents take blind offers: best score wins, ties go to the lower ladder club. Pending free agents are in the last six months of their deal; his club can match. Final-year players open up at the mid-season window if they aren’t re-signed.</p>
+          <p>Open free agents take blind offers: best score wins, ties go to the lower ladder club. Pending free agents are in the last six months of their deal; his club can match. Redraft free agents are draft day pickups their club didn’t sign before the mid-season window: offer at least market value, his club picks an offer or matches one. Final-year players open up at the mid-season window if they aren’t re-signed. <Link href="/league/rules#movement">How movement works</Link></p>
         </div>
         <MarketNav active="free-agents" />
       </div>

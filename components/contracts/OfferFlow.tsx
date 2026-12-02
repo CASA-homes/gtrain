@@ -13,7 +13,7 @@ const STEPS = ['Player', 'Contract', 'Release clause', 'Sweeteners', 'Review'];
 type ClauseTier = 'standard' | 'high' | 'none';
 
 export function OfferFlow({ fa, player, rate, settings: s, bank, salary, picks, existing }: {
-  fa: { id: number; offers: number; closesAt: string | null; exTeam: string | null; exRank: number | null; pending: boolean; offseason?: boolean };
+  fa: { id: number; offers: number; closesAt: string | null; exTeam: string | null; exRank: number | null; pending: boolean; offseason?: boolean; /** redraft free agent; moveNow = the mid-season window is live */ redraft?: boolean; moveNow?: boolean };
   player: { name: string; positions: string[]; club: string | null; age: number | null; average: number | null; games: number | null };
   rate: number; settings: KcSettings; bank: number; salary: number;
   picks: { id: number; label: string; overall: number }[]; existing: MyOffer | null;
@@ -78,7 +78,10 @@ export function OfferFlow({ fa, player, rate, settings: s, bank, salary, picks, 
           <p className="kc-sub" style={{ fontSize: 15 }}>{player.name} now has {fa.offers + (existing ? 0 : 1)} offer{fa.offers + (existing ? 0 : 1) > 1 ? 's' : ''}. Nobody can see the amounts, including yours. It waits in your <Link href="/market">Trademarket</Link> under “Your free-agent offers” while they decide.</p>
           <ol style={{ margin: '18px 0 0', paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 10, fontSize: 14 }}>
             <li><strong>Tabled</strong>: score {score}{sweet ? `, ${kt(sweet)} held until offers close` : ''}.</li>
-            {fa.offseason ? <>
+            {fa.redraft ? <>
+              <li><strong>{fa.exTeam} chooses</strong>: they can accept any offer, or match one at its terms to keep him. {fa.moveNow ? 'Every new offer gives them 48 hours; if they do nothing, the best offer signs him.' : 'They have until deadline day.'} You can raise yours, or cancel it from your Trademarket.</li>
+              <li><strong>If yours is accepted</strong>, your KT fee goes to them and he {fa.moveNow ? 'joins you straight away' : 'joins you at season’s end'}. If they match or take another offer, your tokens come back.</li>
+            </> : fa.offseason ? <>
               <li><strong>{fa.exTeam} reviews</strong> every offer and picks one. You can raise yours, or cancel it from your Trademarket.</li>
               <li><strong>If they accept</strong>, your KT fee goes to them and he’s yours from the start of {s.season}. If not, your tokens come back.</li>
             </> : fa.pending ? <>
@@ -97,7 +100,9 @@ export function OfferFlow({ fa, player, rate, settings: s, bank, salary, picks, 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24 }}>
         <div style={{ flex: '1 1 420px', minWidth: 0 }}>
           <h3 style={{ font: '600 20px var(--font)' }}>Is he worth chasing?</h3>
-          <p className="kc-sub" style={{ marginBottom: 16 }}>{fa.offseason
+          <p className="kc-sub" style={{ marginBottom: 16 }}>{fa.redraft
+            ? `Left on his redraft contract at ${fa.exTeam}, so he’s a free agent. Offer at least his market value (no home-grown discount for you), to the end of ${s.season} or longer, and sweeten it with KT or picks. ${fa.exTeam} picks the offer they like or matches one to keep him. ${fa.moveNow ? 'The mid-season window is open: if your offer wins he joins you straight away.' : `The window has closed: if your offer wins he finishes ${s.season} at ${fa.exTeam} and joins you at season’s end.`}`
+            : fa.offseason
             ? `Out of contract at ${fa.exTeam}. Place your best offer: salary, length, clause, and a KT fee if you want to sweeten it. ${fa.exTeam} reviews the offers and picks one. If they accept, he’s yours from the start of ${s.season}.`
             : fa.pending
             ? `In his last six months at ${fa.exTeam}. The top offer gives ${fa.exTeam} 48 hours to match it. If they don’t, the token fee goes to them, he finishes ${s.season} there and joins you on Free Agent Day (1 Jan), so your deal starts in ${s.season + 1}.`

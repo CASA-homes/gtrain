@@ -2728,7 +2728,6 @@ button.md-slot:hover { border-color: #cdd2cb; }
 .ss-keys li span { display: flex; flex-direction: column; } .ss-keys b { font: 600 13.5px var(--font); } .ss-keys small { font-size: 11px; color: var(--muted); }
 .ss-keys em { font-style: normal; font: 700 12.5px var(--mono); }
 .ss-keys li.past { opacity: .45; }
-.ss-keys li.next b::after { content: 'Next'; margin-left: 6px; font: 700 9.5px var(--font); text-transform: uppercase; background: var(--ink); color: #fff; padding: 1px 6px; border-radius: 5px; vertical-align: 1px; }
 .ss-now { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font: 600 12px var(--font); color: #2e6b47; }
 .ss-now i { width: 7px; height: 7px; border-radius: 50%; background: #2e8a55; box-shadow: 0 0 0 3px rgb(46 138 85 / .18); }
 .ct2-sign { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid #cfe0d4; background: #f4faf6; border-radius: 12px; }
@@ -3277,3 +3276,20 @@ input.im-mini { width: 110px; cursor: text; }
 /* Clubhouse squad: contracted into next season or longer */
 .sq-ct { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #e3f1e7; color: #1f7a43; vertical-align: middle; }
 .sq-clause { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; background: #fbe2da; color: #9a2f1a; font: 700 10.5px var(--font); vertical-align: 1px; white-space: nowrap; }
+
+/* Season schedule: every date expands to what happens that day */
+.ss-keys > li { display: block; padding: 0; }
+.ss-keys > li > .ss-row, .ss-keys > li > details > summary { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 0; }
+.ss-keys > li > details > summary { cursor: pointer; list-style: none; }
+.ss-keys > li > details > summary::-webkit-details-marker { display: none; }
+.ss-keys > li.has > details > summary > em::after { content: '▾'; margin-left: 6px; font-size: 10px; color: var(--muted); display: inline-block; transition: transform .15s; }
+.ss-keys > li.has > details[open] > summary > em::after { transform: rotate(180deg); }
+.ss-keys > li.past.has details[open] { opacity: 1; }
+.ss-keys > li > .ss-row > i, .ss-keys > li > details > summary > i { width: 10px; height: 10px; border-radius: 3px; }
+.ss-what { margin: 0 0 10px 20px; padding: 10px 12px; border-radius: 10px; background: #f4f6f1; border: 1px solid var(--line); font-size: 13px; line-height: 1.45; }
+.ss-what ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+.ss-when { font: 600 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.ss-live { margin-left: 6px; font: 700 9.5px var(--font) !important; text-transform: uppercase; background: #c9962a; color: #fff; padding: 1px 6px; border-radius: 5px; vertical-align: 1px; }
+.ss-midlab { position: absolute; top: 52px; transform: translateX(-10%); font: 700 9.5px var(--font); color: #8a6a1f; white-space: nowrap; pointer-events: none; }
+.ss-foot { margin: 0; font-size: 12px; color: var(--muted); }
+.ss-keys li.next > details > summary > span > b::after, .ss-keys li.next > .ss-row > span > b::after { content: 'Next'; margin-left: 6px; font: 700 9.5px var(--font); text-transform: uppercase; background: var(--ink); color: #fff; padding: 1px 6px; border-radius: 5px; vertical-align: 1px; }

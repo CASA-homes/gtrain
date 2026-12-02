@@ -12,12 +12,12 @@ import { offerKtForPlayer } from '@/app/(app)/market/desk/actions';
 import { openUnsigned } from '@/app/(app)/contracts/actions';
 import type { KcSettings, Tier } from '@/lib/contracts';
 
-export type CtStatus = 'final' | 'pending' | 'moving' | 'extended' | 'draft' | 'rookie' | 'contract' | 'claim' | 'none';
+export type CtStatus = 'final' | 'pending' | 'moving' | 'extended' | 'draft' | 'redraft' | 'rookie' | 'contract' | 'claim' | 'none';
 export interface CtRow {
   id: number; playerId: number; name: string; positions: string[]; club: string | null; age: number | null; avg: number | null; games: number;
   salary: number | null; base: number; rate: number; start: number | null; end: number | null; yearsLeft: number; tier: Tier; clause: number | null;
   status: CtStatus; statusLabel: string; provisional?: boolean; homeGrown: boolean; extEnd: number | null; extSalary: number | null;
-  onAuction: boolean; lockedUntil?: string | null; dead: number; deadLater?: number; deadYears?: number; releaseFee?: number; trend: number[]; tone?: 'red' | 'amber' | 'unsigned' | 'fa' | 'moving' | null; movingTo?: string | null;
+  onAuction: boolean; lockedUntil?: string | null; dead: number; deadLater?: number; deadYears?: number; releaseFee?: number; trend: number[]; /** set on an unsigned redraft contract with no offers on the table: sign him off it */ redraftId?: number | null; tone?: 'red' | 'amber' | 'unsigned' | 'fa' | 'moving' | null; movingTo?: string | null;
 }
 
 /** What the viewing coach needs to pay a clause on another club's player. Null when it's your own club.
@@ -31,7 +31,7 @@ export const clauseSalary = (rate: number, current: number, years: number) => Ma
 const k$ = (k: number) => `$${Math.round(k)}k`;
 const ktShort = (n: number) => (n >= 10000 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${n}`);
 const kt = (n: number) => `${Math.round(n).toLocaleString('en-AU')} KT`;
-const TAG: Record<CtStatus, string> = { final: 'exp', pending: 'exp', moving: 'exp', claim: 'exp', extended: 'high', draft: 'rook', rookie: 'rook', contract: 'std', none: 'exp' };
+const TAG: Record<CtStatus, string> = { final: 'exp', pending: 'exp', moving: 'exp', claim: 'exp', extended: 'high', draft: 'rook', redraft: 'exp', rookie: 'rook', contract: 'std', none: 'exp' };
 
 function Trend({ v }: { v: number[] }) {
   if (v.length < 2) return <span className="ct-trend muted">—</span>;
@@ -168,7 +168,7 @@ function Row({ r, years, settings, canManage, mine, windowOpen, onBid, deadline 
   const setup = !!settings.setup_until && new Date(settings.setup_until) > new Date();
   const prov = setup && !!r.provisional;
   const locked = r.status === 'pending' || r.status === 'moving' || r.status === 'claim' || r.status === 'none';
-  const finalYr = r.status === 'final' || r.status === 'draft' || r.status === 'pending';
+  const finalYr = r.status === 'final' || r.status === 'draft' || r.status === 'redraft' || r.status === 'pending';
   const until = r.extEnd ?? r.end;
   const yrs = until != null ? Math.max(1, until - years[0] + 1) : null;
   return (
@@ -211,7 +211,7 @@ function Row({ r, years, settings, canManage, mine, windowOpen, onBid, deadline 
             <div><dt>Salary</dt><dd>{r.salary != null ? `${k$(r.salary)} a year` : 'Not contracted'}</dd></div>
             <div><dt>Contract</dt><dd>{r.start != null && r.end != null ? `${r.start}–${r.end}` : '—'}{yrs != null && <span className="kc-pips" style={{ marginLeft: 8 }}>{years.map((y) => <i key={y} className={r.end != null && r.start != null && r.end >= y && r.start <= y ? 'on' : r.extEnd && r.extEnd >= y && r.end != null && y > r.end ? 'next' : ''} />)}</span>}</dd></div>
             {r.extSalary != null && <div><dt>Extension</dt><dd>{k$(r.extSalary)} a year to {r.extEnd}</dd></div>}
-            <div><dt>Release clause</dt><dd>{r.clause != null ? `${kt(r.clause)} (${r.tier})` : r.salary == null ? '—' : finalYr ? 'None in his last 6 months' : r.tier === 'none' ? 'No clause' : '—'}</dd></div>
+            <div><dt>Release clause</dt><dd>{r.clause != null ? `${kt(r.clause)} (${r.tier})` : r.salary == null ? '—' : r.tier === 'protected' ? (r.status === 'rookie' ? 'None: rookie contract, safe all season' : 'None until the mid-season window') : finalYr ? 'None in his last 6 months' : r.tier === 'none' ? 'No clause' : '—'}</dd></div>
             <div><dt>Market value</dt><dd>{k$(r.rate)}{surplus != null ? ` · ${surplus >= 0 ? `${k$(surplus)} under` : `${k$(-surplus)} over`} his salary` : ''}</dd></div>
             <div><dt>2026</dt><dd>{r.avg?.toFixed(1) ?? '–'} avg · {r.games} games</dd></div>
             {r.dead > 0 && !locked && <div><dt>Delist cost</dt><dd>{k$(r.dead)} dead now{r.deadLater ? `, ${k$(r.deadLater)} × ${r.deadYears} later` : ''}{r.releaseFee ? ` + ${kt(r.releaseFee)}` : ''}</dd></div>}
@@ -221,6 +221,13 @@ function Row({ r, years, settings, canManage, mine, windowOpen, onBid, deadline 
               <b>Offer {r.name} a contract</b>
               <span className="kc-sub">{setup ? `Unsigned. Re-sign him from ${settings.season}: ${k$(r.rate)} market value, less ${settings.home_grown_pct}% home-grown. Provisional until deadline day, so you can undo it.` : `Out of contract. Sign him from ${settings.season} at his priced salary: ${k$(r.rate)} market value.`}</span>
               <ExtendControl contractId={0} signPlayerId={r.playerId} name={r.name} rate={r.rate} homeGrown={setup} settings={settings} />
+            </div>
+          )}
+          {canManage && r.redraftId != null && (
+            <div className="ct2-sign">
+              <b>Sign {r.name} to a full contract</b>
+              <span className="kc-sub">He’s on a redraft contract. Sign him now at his {k$(r.rate)} market value less {settings.home_grown_pct}% home-grown, any length, your choice of clause. Until you do, he becomes a free agent when the mid-season window opens and rival clubs can poach him. <Link href="/league/rules#draft-contracts">How it works</Link></span>
+              <ExtendControl contractId={r.redraftId} redraftId={r.redraftId} name={r.name} rate={r.rate} homeGrown settings={settings} />
             </div>
           )}
           {canManage && r.lockedUntil && new Date(r.lockedUntil) > new Date() && <p className="kc-sub" style={{ margin: 0 }}>Extended recently: locked until {new Date(r.lockedUntil).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Australia/Perth' })}.</p>}

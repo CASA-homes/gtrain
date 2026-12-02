@@ -1,0 +1,34 @@
+/* League › Rules & guide */
+.rl { display: flex; flex-direction: column; gap: 14px; }
+.rl-toc { position: sticky; top: 56px; z-index: 5; display: flex; gap: 6px; overflow-x: auto; padding: 8px; background: rgba(244, 246, 241, .94); backdrop-filter: blur(6px); border: 1px solid var(--line); border-radius: 14px; scrollbar-width: none; }
+.rl-toc a { flex: none; padding: 6px 10px; border-radius: 9px; font: 600 12.5px var(--font); color: var(--ink); text-decoration: none; background: #fff; border: 1px solid var(--line); }
+.rl-toc a:hover { border-color: #2f5d46; color: #2f5d46; }
+.rl-card { scroll-margin-top: 120px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.rl-card.rl-key { border-color: #c09a4b; box-shadow: inset 4px 0 0 #c09a4b; }
+.rl-card h2 { margin: 0; font: 600 21px var(--font); letter-spacing: -.02em; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.rl-card h3 { margin: 0 0 4px; font: 600 15px var(--font); }
+.rl-eb { font: 600 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.rl-lead { margin: 0; font-size: 14px; color: var(--muted); }
+.rl-note { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+.rl-dl { display: grid; grid-template-columns: minmax(110px, 26%) 1fr; gap: 9px 16px; margin: 0; font-size: 14px; line-height: 1.45; }
+.rl-dl dt { color: var(--muted); font-weight: 600; }
+.rl-dl dd { margin: 0; }
+@media (max-width: 600px) { .rl-dl { grid-template-columns: 1fr; gap: 2px; } .rl-dl dd { margin-bottom: 8px; } }
+.rl-dates { display: flex; flex-direction: column; }
+.rl-date { display: grid; grid-template-columns: 10px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.rl-date:first-child { border-top: 0; }
+.rl-date > i { width: 10px; height: 10px; border-radius: 3px; margin-top: 5px; }
+.rl-date ul, .rl-two ul, .rl-list { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; line-height: 1.45; }
+.rl-when { font: 700 12.5px var(--mono); color: var(--ink); margin-left: 4px; }
+.rl-table { border-collapse: collapse; width: 100%; max-width: 460px; font-size: 14px; }
+.rl-table th, .rl-table td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+.rl-table th { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.rl-table td + td { font-family: var(--mono); font-weight: 600; }
+.rl-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.rl-two > div { background: #f4f6f1; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.45; }
+.rl-two p { margin: 0; }
+@media (max-width: 760px) { .rl-two { grid-template-columns: 1fr; } }
+.rl-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.45; }
+.rl-ex { background: #f4f6f1; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.45; }
+.rl-ex p { margin: 0; }
+.rl-foot { margin: 0 0 20px; font-size: 13px; color: var(--muted); }
