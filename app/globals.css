@@ -3293,3 +3293,5 @@ input.im-mini { width: 110px; cursor: text; }
 .ss-midlab { position: absolute; top: 52px; transform: translateX(-10%); font: 700 9.5px var(--font); color: #8a6a1f; white-space: nowrap; pointer-events: none; }
 .ss-foot { margin: 0; font-size: 12px; color: var(--muted); }
 .ss-keys li.next > details > summary > span > b::after, .ss-keys li.next > .ss-row > span > b::after { content: 'Next'; margin-left: 6px; font: 700 9.5px var(--font); text-transform: uppercase; background: var(--ink); color: #fff; padding: 1px 6px; border-radius: 5px; vertical-align: 1px; }
+.ss-keys .ss-what li { display: list-item; padding: 0; border: 0; grid-template-columns: none; }
+.ss-keys .ss-what b { font: 600 13px var(--font); }
