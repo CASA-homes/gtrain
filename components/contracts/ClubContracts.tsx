@@ -92,8 +92,10 @@ export async function ClubContracts({ teamId }: { teamId: number }) {
   const years = Array.from({ length: 5 }, (_, i) => s.season + i);
   // Rookie slot: this season only, locked from player drop day.
   const rookie = contracts.find((c) => c.rookie_slot_season === s.season) ?? null;
-  const rookieLocked = !!s.rookie_lock_at && new Date(s.rookie_lock_at) <= new Date() && !d.me?.is_commish;
-  const dropDay = s.rookie_lock_at ? new Date(s.rookie_lock_at).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Australia/Perth' }) : null;
+  // The rookie slot locks with the contract deadline.
+  const rookieLockAt = s.setup_until ?? s.rookie_lock_at;
+  const rookieLocked = !!rookieLockAt && new Date(rookieLockAt) <= new Date() && !d.me?.is_commish;
+  const dropDay = rookieLockAt ? new Date(rookieLockAt).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Australia/Perth' }) : null;
   const rookieOptions = contracts.filter((c) => (d.players.get(c.player_id)?.career_games ?? 99) <= 10 && c.start_season <= s.season && c.end_season >= s.season)
     .sort((a, b) => b.salary_k - a.salary_k)
     .map((c) => { const p = d.players.get(c.player_id); return { id: c.player_id, label: `${p?.name ?? `Player ${c.player_id}`} · ${p?.career_games ?? 0} games · ${money(c.salary_k)} off cap` }; });
@@ -335,7 +337,7 @@ export async function ClubContracts({ teamId }: { teamId: number }) {
         </div>
         <p className="kc-sub" style={{ margin: '4px 0 10px' }}>
           {rookie ? <><b style={{ color: 'var(--ink)' }}>{name(rookie.player_id)}</b> · {money(rookie.salary_k)} off your cap this season.</> : 'Empty. Pick one player with 10 or fewer games; his salary doesn’t count to your cap this season.'}
-          {' '}Set before player drop day{dropDay ? ` (${dropDay})` : ''}.
+          {' '}Set it by the contract deadline{dropDay ? ` (${dropDay})` : ''}.
         </p>
         {canManage && <RookiePicker season={s.season} current={rookie?.player_id ?? null} options={rookieOptions} locked={rookieLocked} />}
       </section>

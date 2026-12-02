@@ -74,7 +74,7 @@ const Sel = <T extends string>({ label, value, set, options }: { label: string; 
 
 // ---- Milestone dates ---------------------------------------------------------------------------------------------
 const MS = [
-  ['release', 'Player Release Day'], ['pre', 'Preseason window'], ['draft', 'Draft day'], ['mid', 'Mid-season window'], ['fa', 'Free Agent Day'],
+  ['release', 'Contract deadline'], ['pre', 'Preseason window'], ['draft', 'Draft day'], ['mid', 'Mid-season window'], ['fa', 'Free Agent Day'],
 ] as const;
 type MsKey = (typeof MS)[number][0];
 
@@ -96,9 +96,9 @@ export function MilestonesPanel({ commish, release, dates, midWindow, window: wi
   const relText = release ? new Date(release).toLocaleString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Perth' }) + ' (Perth)' : 'Not set';
   const body: Record<MsKey, { what: ReactNode; when: ReactNode; edit: ReactNode }> = {
     release: {
-      what: <>The last day clubs can release (delist) players before the new season. Rookie contracts and the cap-free rookie slot lock too, so each club picks its rookie (10 or fewer games) before then.</>,
+      what: <>Deadline day: the last day to sign keepers, delist players and set the cap-free rookie slot (one player with 10 or fewer games). Until then rivals can offer for unsigned players. At the deadline, players signed by other clubs move and anyone unsigned goes to the draft pool. Must be before draft day; defaults to one month before.</>,
       when: relText,
-      edit: <label className="rp-f"><span>Release Day (Perth time)</span><input type="datetime-local" value={rel} onChange={(e) => setRel(e.target.value)} /></label>,
+      edit: <label className="rp-f"><span>Contract deadline (Perth time)</span><input type="datetime-local" value={rel} onChange={(e) => setRel(e.target.value)} /></label>,
     },
     pre: {
       what: <>The off-season transfer window. While it’s open, release clauses, free-agent signings and auctions move players straight away. Once the close date passes, deals still go through but the player moves at season’s end. Opens and closes automatically on these days (Perth time).</>,
@@ -136,7 +136,7 @@ export function MilestonesPanel({ commish, release, dates, midWindow, window: wi
       <div className="rp-ms-body" role="tabpanel">
         <div className="rp-ms-when">
           <b>{b.when}</b>
-          {tab === 'release' && <InfoTip label="Player Release Day">Player Release Day is the cut-off for delisting players before the season. After it, releasing a contracted player isn’t allowed until the window opens again, and each club’s rookie slot is locked in.</InfoTip>}
+          {tab === 'release' && <InfoTip label="Contract deadline">The cut-off for signing and delisting before the season. Each club’s rookie slot locks in at the same time.</InfoTip>}
         </div>
         <p className="muted rp-note">{b.what}</p>
         {(tab === 'pre' || tab === 'mid') && (

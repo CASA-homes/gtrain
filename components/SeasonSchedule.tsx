@@ -32,11 +32,12 @@ export const scheduleKeys = (m: Milestones = {}): ScheduleKey[] => {
   const keys: ScheduleKey[] = [
     { key: 'pre', label: 'Pre-season window opens', date: m.preseason_open ?? '2026-11-01', tone: '#6b7a6e', note: 'Trades, signings and extensions',
       detail: ['Trades, contract offers, extensions and release clauses all open.', 'With the window open, a paid release clause moves the player straight away (his club still gets 48 hours to keep him).'] },
-    ...(m.deadline ? [{ key: 'deadline', label: 'Contract deadline', date: perthDay(m.deadline), tone: '#c2462a', note: 'Last day to sign or delist',
-      detail: ['Last day to sign your keepers or delist anyone. Until today, rival clubs can offer for your unsigned players; you accept, match, or sign them first.', 'Anyone on your list without a contract goes into the draft pool.', 'Players who agreed to join another club after the mid-season window, or were poached as off-season free agents, move today.', 'From here to draft day, players only move by trade.',
-        'Next year this is also the last day to accept or match offers on redraft free agents.'] }] : []),
-    { key: 'release', label: 'Player release day', date: m.release ? perthDay(m.release) : '2027-02-17', tone: '#a2492f', note: 'Rookie slot locks',
-      detail: ['Your rookie slot (one player with 10 or fewer games whose salary doesn’t count this season) locks in.'] },
+    { key: 'deadline', label: 'Contract deadline', date: m.deadline ? perthDay(m.deadline) : addDays(m.draft_day ?? '2027-03-03', -30), tone: '#c2462a', note: 'Last day to sign, delist or set your rookie slot',
+      detail: ['Last day to sign your keepers or delist anyone. Until today, rival clubs can offer for your unsigned players; you accept, match, or sign them first.',
+        'Your rookie slot (one player with 10 or fewer games whose salary doesn’t count this season) has to be set by today. It locks with the deadline.',
+        'Anyone on your list without a contract goes into the draft pool.',
+        'Players who agreed to join another club after the mid-season window, or were poached as off-season free agents, move today.', 'From here to draft day, players only move by trade.',
+        'Next year this is also the last day to accept or match offers on redraft free agents.'] },
     { key: 'draft', label: 'Draft day', date: draft, tone: '#1f3a5c', note: 'Every pick signs a draft day contract',
       detail: [
         <><b>Rookie contract</b> (new to an AFL list this year): round 1 {rk(p.r1)}, round 2 {rk(p.r2)}, round 3 on {rk(p.r3)}. One season, no release clause, safe all year.</>,
@@ -83,7 +84,7 @@ export function SeasonSchedule({ m }: { m?: Milestones } = {}) {
   const next = KEY.find((k) => D(k.date) > now);
   const days = (s: string) => Math.ceil((D(s) - now) / 86400000);
   const kd = (k: string) => KEY.find((x) => x.key === k)?.date ?? '2027-02-17';
-  const firstDl = m?.deadline ? perthDay(m.deadline) : kd('release');
+  const firstDl = kd('deadline');
   const phase = now < D(firstDl) ? 'Off-season · signings and trades open'
     : now < D(kd('draft')) ? 'Deadline passed · draft day next'
     : now < D(SEASON.start) ? 'Pre-season · draft done'

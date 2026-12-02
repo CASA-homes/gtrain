@@ -31,7 +31,8 @@ async function saveKc(patch: Record<string, unknown>): Promise<string | null> {
 async function commish(): Promise<boolean> { return !!(await getMe())?.is_commish; }
 const done = (err: string | null, ok: string): Res => { if (err) return { ok: false, message: err }; revalidatePath('/', 'layout'); return { ok: true, message: ok }; };
 
-/** Milestone dates. Player Release Day is kc_settings.rookie_lock_at (rookie slots and contracts lock then). */
+/** Milestone dates. The contract deadline is kc_settings.setup_until (set through kc_set_deadline): last day to sign,
+ *  delist and set the rookie slot. */
 export async function saveMilestones(v: { release: string | null; preseason_open: string; preseason_close: string; draft_day: string; mid_open: string; mid_close: string; fa_day: string; mid_window?: boolean }): Promise<Res> {
   if (!(await commish())) return { ok: false, message: 'Only the commish can set the milestone dates.' };
   const d = { preseason_open: day(v.preseason_open), preseason_close: day(v.preseason_close), draft_day: day(v.draft_day), mid_open: day(v.mid_open), mid_close: day(v.mid_close), fa_day: day(v.fa_day) };
@@ -40,9 +41,16 @@ export async function saveMilestones(v: { release: string | null; preseason_open
   if (d.mid_close! < d.mid_open!) return { ok: false, message: 'The mid-season window has to close after it opens.' };
   if (d.fa_day! < d.mid_close!) return { ok: false, message: 'Free Agent Day comes after the mid-season window closes.' };
   const rel = v.release ? new Date(v.release) : null;
-  if (rel && Number.isNaN(rel.getTime())) return { ok: false, message: 'Player Release Day doesn’t look right.' };
-  const e1 = await saveKc({ rookie_lock_at: rel ? rel.toISOString() : null });
-  if (e1) return { ok: false, message: e1 };
+  if (rel && Number.isNaN(rel.getTime())) return { ok: false, message: 'The contract deadline doesn’t look right.' };
+  if (rel) {
+    const sb = await createClient();
+    const { data: cur } = await sb.from('kc_settings').select('setup_until').maybeSingle();
+    const was = (cur as { setup_until: string | null } | null)?.setup_until;
+    if (!was || Math.abs(new Date(was).getTime() - rel.getTime()) > 60000) {
+      const { error } = await sb.rpc('kc_set_deadline', { p_at: rel.toISOString() });
+      if (error) return { ok: false, message: error.message.replace(/^.*?ERROR:\s*/, '') };
+    }
+  }
   return done(await saveRules({ dates: d as LeagueRules['dates'], mid_window: !!v.mid_window }), 'Milestone dates saved. Windows open and close on these days automatically.');
 }
 

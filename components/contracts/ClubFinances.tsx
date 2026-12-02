@@ -5,7 +5,7 @@
 //  2. Your bank: available KT, shares, savings, offers, loans and net worth, beside the cap card.
 //  3. Finances overview: Stock ownership (default: your player shares, with Sell), Transactions, Investments and Loans tabs.
 //  4. Assistant coach, cap simulator, money by line, lock-in, draft budget and the token ledger.
-//  The rookie slot itself is set on the Contracts tab (this season only, before drop day).
+//  The rookie slot itself is set on the Contracts tab (this season only, before the contract deadline).
 import Link from 'next/link';
 import { RunButton } from '@/components/contracts/client';
 import { InfoPopover } from '@/components/InfoPopover';
@@ -79,7 +79,8 @@ export async function ClubFinances({ teamId }: { teamId: number }) {
   const buysLeft = Math.max(0, s.max_buys - d.claims.filter((c) => c.buyer_team === teamId && c.status !== 'cancelled' && (!s.window_opened_at || c.created_at >= s.window_opened_at)).length);
 
   // Rookie slot candidates: 10 or fewer games, contract covering this season.
-  const rookieLocked = !!s.rookie_lock_at && new Date(s.rookie_lock_at) <= new Date();
+  const rookieLockAt = s.setup_until ?? s.rookie_lock_at;
+  const rookieLocked = !!rookieLockAt && new Date(rookieLockAt) <= new Date();
   const candidates = covers(season).filter((c) => (d.players.get(c.player_id)?.career_games ?? 99) <= 10).sort((a, b) => b.salary_k - a.salary_k);
 
   // Money by line, runway
@@ -153,7 +154,7 @@ export async function ClubFinances({ teamId }: { teamId: number }) {
   // Assistant coach (rules for now)
   const tips: { t: string; d: string; v: string }[] = [];
   const bestRookie = candidates[0];
-  if (!rookieNow && !rookieLocked && bestRookie) tips.push({ t: `Make ${name(bestRookie.player_id)} your ${season} rookie`, d: `${d.players.get(bestRookie.player_id)?.career_games ?? 0} games, so he qualifies. His ${moneyK(bestRookie.salary_k)} comes off your cap this season. Set it on the Contracts tab before drop day.`, v: `+${moneyK(bestRookie.salary_k)}` });
+  if (!rookieNow && !rookieLocked && bestRookie) tips.push({ t: `Make ${name(bestRookie.player_id)} your ${season} rookie`, d: `${d.players.get(bestRookie.player_id)?.career_games ?? 0} games, so he qualifies. His ${moneyK(bestRookie.salary_k)} comes off your cap this season. Set it on the Contracts tab before the contract deadline.`, v: `+${moneyK(bestRookie.salary_k)}` });
   if (nextOver > 0) {
     const cut = covers(season + 1).filter((c) => c.rookie_slot_season !== season + 1).sort((a, b) => ((d.rates.get(a.player_id) ?? 0) - a.salary_k) - ((d.rates.get(b.player_id) ?? 0) - b.salary_k))[0];
     if (cut) tips.push({ t: `Move on ${name(cut.player_id)}`, d: `Your most overpaid keeper: ${moneyK(cut.salary_k)} against a ${moneyK(d.rates.get(cut.player_id) ?? 0)} market value. Trade or release to clear ${s.season + 1} room.`, v: `+${moneyK(cut.salary_k)}` });

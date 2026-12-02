@@ -34,7 +34,8 @@ export default async function LeagueSettingsPage() {
   const kcKeepers = kc.settings?.keepers ?? 18;
   const lineupShape = (kc.settings?.lineup ?? { DEF: 5, MID: 7, RUC: 1, FWD: 5 }) as Record<'DEF' | 'MID' | 'RUC' | 'FWD', number>;
   const planDay = (iso: string) => new Date(iso).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Australia/Perth' });
-  const dropDay = kc.settings?.rookie_lock_at ?? null;
+  // Contract deadline: last day to sign, delist and set the rookie slot (kc_settings.setup_until).
+  const dropDay = kc.settings?.setup_until ?? null;
   const statsSeason = (kc.settings?.season ?? 2027) - 1;
   const statsCompare = me?.is_commish ? ((await (await createClient()).rpc('stats_compare', { p_season: statsSeason })).data ?? null) : null;
   const joinAdmin = me?.is_commish ? ((await (await createClient()).rpc('join_admin')).data ?? null) : null;

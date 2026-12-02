@@ -68,7 +68,7 @@ export default async function RulesPage() {
           <dt>List size</dt><dd>{s?.list_size ?? 33} players.</dd>
           <dt>Keepers</dt><dd>{keeperLabel(s)}: {keeperSpots(s) - 1} keepers plus one rookie slot, all on contracts.</dd>
           <dt>Team each round</dt><dd>{lineup.DEF} defenders, {lineup.MID} midfielders, {lineup.RUC} ruck, {lineup.FWD} forwards, plus emergencies.</dd>
-          <dt>Rookie slot</dt><dd>One player with 10 or fewer games whose salary doesn’t count to your cap this season. Set it before player release day{s?.rookie_lock_at ? ` (${new Date(s.rookie_lock_at).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', timeZone: 'Australia/Perth' })})` : ''}.</dd>
+          <dt>Rookie slot</dt><dd>One player with 10 or fewer games whose salary doesn’t count to your cap this season. Set it by the contract deadline{deadline ? ` (${deadline})` : ''}; it locks with the deadline.</dd>
         </dl>
       </section>
 
