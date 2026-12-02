@@ -34,7 +34,7 @@ export const scheduleKeys = (m: Milestones = {}): ScheduleKey[] => {
       detail: ['Trades, contract offers, extensions and release clauses all open.', 'With the window open, a paid release clause moves the player straight away (his club still gets 48 hours to keep him).'] },
     ...(m.deadline ? [{ key: 'deadline', label: 'Contract deadline', date: perthDay(m.deadline), tone: '#c2462a', note: 'Last day to sign or delist',
       detail: ['Last day to sign your keepers or delist anyone.', 'Anyone on your list without a contract goes into the draft pool.', 'From here to draft day, players only move by trade.',
-        'Next year this is also the last day to accept or match offers on redraft free agents, and to re-sign your rookies (market value less the home-grown discount).'] }] : []),
+        'Next year this is also the last day to accept or match offers on redraft free agents.'] }] : []),
     { key: 'release', label: 'Player release day', date: m.release ? perthDay(m.release) : '2027-02-17', tone: '#a2492f', note: 'Rookie slot locks',
       detail: ['Your rookie slot (one player with 10 or fewer games whose salary doesn’t count this season) locks in.'] },
     { key: 'draft', label: 'Draft day', date: draft, tone: '#1f3a5c', note: 'Every pick signs a draft day contract',
@@ -64,7 +64,7 @@ export const scheduleKeys = (m: Milestones = {}): ScheduleKey[] => {
     { key: 'fa', label: 'Free Agent Day', date: m.fa_day ?? '2027-06-15', tone: '#2a55a8', note: 'Final-year players open to offers',
       detail: ['Final-year players not re-signed take offers for next season. Their club can match the best one.'] },
     { key: 'end', label: 'End of season', date: SEASON.end, tone: '#151a17', note: 'Round 24 · draft day contracts end',
-      detail: ['Rookie and redraft contracts end. Players signed for next season move to their new clubs.', 'Re-sign your rookies before next year’s contract deadline.'] },
+      detail: ['Rookie and redraft contracts end. Players signed for next season move to their new clubs.', 'Extend your rookies before their contract ends (home-grown discount, plus the extension premium and fee).'] },
     { key: 'gf', label: 'Grand final', date: '2027-10-03', tone: '#c9a227' },
   ];
   return keys.sort((a, b) => a.date.localeCompare(b.date));

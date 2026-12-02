@@ -112,7 +112,7 @@ export default async function RulesPage() {
               <li>Half the round price, one season.</li>
               <li>No release clause all season: nobody can buy him.</li>
               <li>Never a free agent mid-season. Nothing to do until the off-season.</li>
-              <li>Before next year’s contract deadline, offer him a contract at his market value less {p.homeGrown}% home-grown.</li>
+              <li>Keep him by extending: his market value less {p.homeGrown}% home-grown, plus the {s?.ext_premium_pct ?? 10}% extension premium and {kt(s?.ext_fee_kt ?? 50)} fee, like any extension.</li>
             </ul>
           </div>
           <div>
@@ -173,7 +173,7 @@ export default async function RulesPage() {
         </div>
         <div className="rl-ex">
           <h3>The number 1 rookie</h3>
-          <p>The first pick in the draft is a {season - 1} AFL draftee. He signs a rookie contract at {k$(rk(p.r1))} for the whole season: no clause, no free agency. Before next year’s deadline you offer him a contract at market value less {p.homeGrown}%.</p>
+          <p>The first pick in the draft is a {season - 1} AFL draftee. He signs a rookie contract at {k$(rk(p.r1))} for the whole season: no clause, no free agency. To keep him you extend him like anyone else: market value less {p.homeGrown}%, plus the extension premium and fee.</p>
         </div>
         <div className="rl-ex">
           <h3>Fitting it under the cap</h3>
