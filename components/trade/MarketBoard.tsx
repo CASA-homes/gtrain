@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { ClubDot } from '@/components/bits';
+import { nameMatch } from '@/lib/name-search';
 import type { BoardRow, BoardStatus } from '@/lib/market-board';
 import type { ShareRules } from '@/lib/shares';
 import { ShareSheet, type ShareTarget } from '@/components/trade/ShareSheet';
@@ -55,7 +56,7 @@ export function MarketBoard({ rows, cur, meCode, shares }: { rows: BoardRow[]; c
       (pos === 'all' || r.pos.includes(pos)) &&
       (show === 'all' || (show === 'buy' ? buyable(r) : show === 'prot' ? prot(r) : r.mine > 0)) &&
       (age === 'all' || (r.age != null && (age === 'u22' ? r.age < 22 : age === '22' ? r.age >= 22 && r.age <= 25 : age === '26' ? r.age >= 26 && r.age <= 29 : r.age >= 30))) &&
-      (!s || r.n.toLowerCase().includes(s) || (r.own ?? '').toLowerCase() === s));
+      (!s || nameMatch(s, r.n, r.fn) || (r.own ?? '').toLowerCase() === s));
     const { k, asc } = sort;
     const val = (r: BoardRow) => (k === 'n' ? r.n : k === 'own' ? r.own ?? (r.st === 'f' ? '~FA' : '~~' + r.st) : r[k]);
     // % moves on $5k players are noise: when sorting by a move, players under $10k go to the bottom.

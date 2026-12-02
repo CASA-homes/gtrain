@@ -5,6 +5,8 @@ import { C } from '@/lib/ratings';
 import { createClient } from '@/lib/supabase/server';
 import { openDesk, startTrade } from './actions';
 import { MarketNav } from '@/components/trade/MarketNav';
+import { TradePlanner } from '@/components/TradePlanner';
+import { plannerData } from '@/lib/planner-data';
 import '@/components/trade/home.css';
 import '@/components/trade/board.css';
 
@@ -16,8 +18,10 @@ const STATUS: Record<string, [string, string, string]> = {
   closed: ['Closed', C.empty, C.muted],
 };
 
-export default async function DeskList({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function DeskList({ searchParams }: { searchParams: Promise<{ error?: string; view?: string; team?: string; get?: string }> }) {
+  const sp = await searchParams;
+  const { error } = sp;
+  const planner = sp.view === 'planner';
   const [league, me] = await Promise.all([getLeague(), getMe()]);
   const supabase = await createClient();
   const { data: desks } = await supabase.from('desks').select('*, desk_teams(team_id, accepted), desk_items(id)').order('created_at', { ascending: false }).limit(40);
@@ -63,10 +67,18 @@ export default async function DeskList({ searchParams }: { searchParams: Promise
         <div>
           <span className="th-eb">Trademarket</span>
           <h1 style={{ font: '600 34px var(--font)', letterSpacing: '-.03em', margin: 0 }}>Trade desk</h1>
-          <p className="muted" style={{ margin: '4px 0 0', maxWidth: '68ch' }}>Make a trade with another club, or list one of your players for offers.</p>
+          <p className="muted" style={{ margin: '4px 0 0', maxWidth: '68ch' }}>{planner ? 'Test a trade before you send it. Only you can see this: nothing is saved or shown to anyone else. Each side is judged on what it does to their 2027 best 18 and their young core, weighted by where that team is at.' : 'Make a trade with another club, list one of your players for offers, or test an idea in the planner.'}</p>
         </div>
         <MarketNav active="desk" />
       </div>
+      <nav className="mt-tabs" aria-label="Trade desk">
+        <Link href="/market/desk" className={!planner ? 'on' : undefined} aria-current={!planner ? 'page' : undefined}>Trades</Link>
+        {me && !me.is_guest && <Link href="/market/desk?view=planner" className={planner ? 'on' : undefined} aria-current={planner ? 'page' : undefined}>Planner</Link>}
+      </nav>
+      {planner && me && !me.is_guest ? (() => {
+        const pd = plannerData(league, sp, me.team_id);
+        return <TradePlanner myTeamId={me.team_id} teams={pd.teams} assets={pd.assets} initialPartner={pd.initialPartner} initialGet={pd.initialGet} />;
+      })() : <>
 
       {error && <div role="alert" className="card" style={{ padding: '10px 14px', background: C.redBg, color: C.redFg, border: 0 }}>{error}</div>}
 
@@ -129,6 +141,7 @@ export default async function DeskList({ searchParams }: { searchParams: Promise
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 12 }}>{past.map(card)}</div>
         </section>
       )}
+      </>}
     </div>
   );
 }

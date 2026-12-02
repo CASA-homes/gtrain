@@ -46,7 +46,7 @@ test('demo league: every main page loads and the obvious clicks work', async ({ 
 
   const pages = [
     `/clubhouse/${team}`, `/clubhouse/${team}?view=contracts`, `/clubhouse/${team}?view=finances`, `/clubhouse/${team}?view=picks`,
-    '/market', '/market/desk', '/players', '/rankings', '/league', '/league/settings', '/draft/centre',
+    '/market', '/market?tab=clauses', '/market?tab=free-agents', '/market/desk', '/market/desk?view=planner', '/league/rules', '/players', '/rankings', '/league', '/league/settings', '/draft/centre',
     '/live', '/live/matchups', '/live/cup', '/contracts',
   ];
   for (const p of pages) {

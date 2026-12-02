@@ -94,3 +94,14 @@
 .su-prompt + .th, .page:has(> .su-prompt) .th { margin-top: 0; }
 .th-clauses { border-color: #f1cdbf; background: linear-gradient(180deg, #fdf3ef, #fff 60%); }
 .th-clauses tr.mine td { background: #fbe2da; }
+
+/* Player market tabs: stock market, release clauses, free agents */
+.mt-wrap { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.mt-tabs { display: flex; gap: 4px; padding: 4px; background: #e7ede3; border-radius: 12px; overflow-x: auto; scrollbar-width: none; align-self: flex-start; max-width: 100%; }
+.mt-tabs button { flex: none; border: 0; background: transparent; padding: 8px 14px; border-radius: 9px; font: 600 13.5px var(--font); color: #4d5a50; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.mt-tabs button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+.mt-tabs em { font: 600 11px var(--mono); font-style: normal; color: #6b7a6e; background: rgba(0, 0, 0, .06); padding: 1px 6px; border-radius: 6px; }
+.mt-tabs button.on em { background: #e7ede3; }
+.th-rail .th-desk-go { display: flex; justify-content: center; width: 100%; box-sizing: border-box; padding: 12px; font-size: 15px; }
+.mt-tabs a { flex: none; padding: 8px 14px; border-radius: 9px; font: 600 13.5px var(--font); color: #4d5a50; text-decoration: none; }
+.mt-tabs a.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }

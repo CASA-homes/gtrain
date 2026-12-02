@@ -7,7 +7,7 @@ import { shareRules } from '@/lib/shares';
 /** st: c contracted · u owned but unsigned · f free agent (contracts market) · p undrafted pool · d 2026 draftee */
 export type BoardStatus = 'c' | 'u' | 'f' | 'p' | 'd';
 export interface BoardRow {
-  id: number; n: string; pos: string[]; club: string | null; age: number | null;
+  id: number; n: string; /** full name, for search */ fn: string; pos: string[]; club: string | null; age: number | null;
   own: string | null; ownId: number | null; st: BoardStatus;
   l5: (number | null)[]; a0: number | null; g0: number; a1: number | null;
   sal: number | null; to: number | null; v: number; w: number | null; m: number | null; s: number | null;
@@ -59,7 +59,7 @@ export function buildBoard(m: Awaited<ReturnType<typeof getMarket>>) {
     const sp = t.filter((_, i) => i % step === 0 || i === t.length - 1).map((x) => Math.round(x));
     const ownId = c?.team_id ?? (owned ? p.team_id : null);
     rows.push({
-      id: p.id, n: p.name, pos: p.positions, club: p.afl_club,
+      id: p.id, n: p.name, fn: p.full_name ?? p.name, pos: p.positions, club: p.afl_club,
       age: p.birth_date ? Math.floor((asOf - new Date(p.birth_date).getTime()) / (365.25 * 86400000)) : null,
       own: ownId ? teamCode(ownId) : null, ownId, st,
       l5, a0: h0 ? r1(h0[2]) : null, g0: h0?.[1] ?? 0, a1: h1 ? r1(h1[2]) : null,

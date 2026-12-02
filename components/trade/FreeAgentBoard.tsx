@@ -5,10 +5,11 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { ClubDot } from '@/components/bits';
+import { nameMatch } from '@/lib/name-search';
 
 export type FaStatus = 'open' | 'pending' | 'redraft' | 'final';
 export interface FaRow {
-  pid: number; faId: number | null; n: string; pos: string[]; club: string | null; age: number | null;
+  pid: number; faId: number | null; n: string; /** full name, for search */ fn?: string; pos: string[]; club: string | null; age: number | null;
   st: FaStatus; from: string | null; l5: (number | null)[]; avg: number | null; g: number;
   sal: number | null; ends: number | null; tier: string | null;
   v: number; d1: number; d3: number; d5: number;
@@ -40,7 +41,7 @@ export function FreeAgentBoard({ rows, meId }: { rows: FaRow[]; meId: number | n
   const counts = useMemo(() => ({ all: rows.length, open: rows.filter((r) => r.st === 'open').length, pending: rows.filter((r) => r.st === 'pending').length, redraft: rows.filter((r) => r.st === 'redraft').length, final: rows.filter((r) => r.st === 'final').length }), [rows]);
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
-    const xs = rows.filter((r) => (show === 'all' || r.st === show) && (pos === 'all' || r.pos.includes(pos)) && (!s || r.n.toLowerCase().includes(s) || (r.from ?? '').toLowerCase().includes(s)));
+    const xs = rows.filter((r) => (show === 'all' || r.st === show) && (pos === 'all' || r.pos.includes(pos)) && (!s || nameMatch(s, r.n, r.fn) || (r.from ?? '').toLowerCase().includes(s)));
     const { k, asc } = sort;
     return xs.sort((a, b) => {
       const x = a[k], y = b[k];

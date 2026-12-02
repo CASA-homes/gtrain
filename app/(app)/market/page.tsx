@@ -4,6 +4,12 @@
 import Link from 'next/link';
 import { Countdown } from '@/components/Countdown';
 import { MarketBoard } from '@/components/trade/MarketBoard';
+import { MarketTabs } from '@/components/trade/MarketTabs';
+import { ClauseBoard } from '@/components/trade/ClauseBoard';
+import { FreeAgentBoard } from '@/components/trade/FreeAgentBoard';
+import { RunButton } from '@/components/contracts/client';
+import { buildClauseRows, buildFaRows } from '@/lib/market-tabs';
+import '@/components/contracts/contracts.css';
 import { MarketTicker } from '@/components/trade/MarketTicker';
 import { MarketNav } from '@/components/trade/MarketNav';
 import { WithdrawOffer } from '@/components/trade/WithdrawOffer';
@@ -18,10 +24,13 @@ export const dynamic = 'force-dynamic';
 
 const pct = (x: number) => `${x >= 0 ? '▲' : '▼'} ${Math.abs(Math.round(x * 100))}%`;
 
-export default async function MarketHome({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function MarketHome({ searchParams }: { searchParams: Promise<{ error?: string; tab?: string }> }) {
   const sp = await searchParams;
   const m = await getMarket();
   const board = buildBoard(m);
+  const faRows = buildFaRows(m);
+  const clauseRows = buildClauseRows(m);
+  const initialTab = sp.tab === 'clauses' || sp.tab === 'free-agents' ? sp.tab : 'stock';
   const { d, s, meId, teamName, teamCode, allPlayers, pname } = m;
   const me = d.me;
   const seasonPct = (pid: number) => {
@@ -55,6 +64,7 @@ export default async function MarketHome({ searchParams }: { searchParams: Promi
   const clubBase = meId ? `/clubhouse/${meId}` : '/clubhouse';
 
   const openFa = d.freeAgents.filter((f) => f.kind === 'open');
+  const closable = openFa.filter((f) => me?.is_commish || (f.closes_at && new Date(f.closes_at) <= new Date()));
 
   return (
     <div className="th">
@@ -112,8 +122,26 @@ export default async function MarketHome({ searchParams }: { searchParams: Promi
         )}
 
         <div className="th-split">
-          <MarketBoard rows={board.rows} cur={board.cur} meCode={board.meCode} shares={board.shares} />
+          <MarketTabs initial={initialTab} counts={{ clauses: clauseRows.length, fa: faRows.filter((r) => r.st !== 'final').length }}
+            stock={<MarketBoard rows={board.rows} cur={board.cur} meCode={board.meCode} shares={board.shares} />}
+            clauses={<ClauseBoard rows={clauseRows} intro={s ? `Other clubs’ players you can buy on their release clause. Pay it, offer him 1 to ${s.max_years} years at market rate, and his club gets 48 hours to keep him on your terms. If they don’t, he’s yours: straight away in a window, otherwise at season’s end. Max ${s.max_buys} buys a window.` : 'Other clubs’ players you can buy on their release clause.'} />}
+            fa={<>
+              <FreeAgentBoard rows={faRows} meId={meId} />
+              {closable.length > 0 && (
+                <section className="th-card" aria-labelledby="fa-close-h" style={{ marginTop: 10 }}>
+                  <div className="th-ch"><h2 id="fa-close-h">Close offer periods</h2><span className="th-mut">{me?.is_commish ? 'Commish' : 'Offer periods that have run out'}</span></div>
+                  {closable.map((f) => (
+                    <div key={f.id} className="th-feed">
+                      <span className="th-ico">FA</span>
+                      <span><b><Link href={`/players/${f.player_id}`}>{allPlayers.get(f.player_id)?.name ?? pname(f.player_id)}</Link></b><span className="s">{f.offers} offer{f.offers === 1 ? '' : 's'}</span></span>
+                      <span className="acts"><RunButton run="close-fa" id={f.id} small kind="plain" label="Close offers" confirmText="Close offers now? The best offer signs him." /></span>
+                    </div>
+                  ))}
+                </section>
+              )}
+            </>} />
           <aside className="th-rail" aria-label="Your desk and recent transactions">
+            {meId && <Link href="/market/desk" className="th-btn dk th-desk-go">Enter trade desk →</Link>}
             {/* Your desk */}
             <section className="th-card" aria-labelledby="desk-h">
               <div className="th-ch"><h2 id="desk-h">Your desk</h2><span className="th-mut">{meId ? teamName(meId) : ''}</span></div>
@@ -158,7 +186,7 @@ export default async function MarketHome({ searchParams }: { searchParams: Promi
                   <Link href={`${clubBase}?view=finances`} className="th-btn sm">Finances</Link></div>
               )}
               {meId && !d.myOffers.length && !myDesks.length && !myTrades.length && !claimsOnMe.length && !offersOnMine && (
-                <p className="th-note" style={{ marginTop: 6 }}>No offers or trades on the go. <Link href="/market/free-agents">Find a free agent</Link> or <Link href="/market/desk">start a trade</Link>.</p>
+                <p className="th-note" style={{ marginTop: 6 }}>No offers or trades on the go. <Link href="/market?tab=free-agents">Find a free agent</Link> or <Link href="/market/desk">start a trade</Link>.</p>
               )}
             </section>
             <section className="th-card" aria-labelledby="tx-h">
@@ -275,35 +303,6 @@ export default async function MarketHome({ searchParams }: { searchParams: Promi
             {!block.length && <p className="th-mut" style={{ fontSize: 13 }}>Nobody listed. <Link href="/market/new">List a player</Link>.</p>}
             <p className="th-note" style={{ marginTop: 10 }}><Link href="/market/listings#wishes">Wish board</Link> · <Link href="/market/listings#picks">Pick price guide</Link></p>
           </section>
-          <section className="th-card" aria-labelledby="cl-h">
-            <div className="th-ch"><h2 id="cl-h">On release clauses</h2><Link href="/market/clauses">All {m.clauses.length} →</Link></div>
-            <p className="th-note">Cheapest clauses in the league. Pay one and his club gets 48 hours to keep him; if not, he’s yours.</p>
-            {m.clauses.length ? (
-              <table className="th-tbl">
-                <thead><tr><th>Player</th><th className="r">Clause</th><th className="r">Value</th></tr></thead>
-                <tbody>{m.clauses.slice(0, 6).map((r) => (
-                  <tr key={r.c.id}><td><Link href={`/players/${r.c.player_id}`}>{shortName(pname(r.c.player_id))}</Link> <span className="meta">{teamCode(r.c.team_id)}</span></td><td className="r tn">{r.c.team_id !== meId ? <Link href={`/contracts/clause/${r.c.id}`}>{kt(r.clause)}</Link> : kt(r.clause)}</td><td className="r tn">{moneyK(r.rate)}</td></tr>
-                ))}</tbody>
-              </table>
-            ) : <p className="th-mut" style={{ fontSize: 13 }}>No clauses on the market yet.</p>}
-          </section>
-
-          <section className="th-card" aria-labelledby="fa-h">
-            <div className="th-ch"><h2 id="fa-h">Coming into free agency</h2><Link href="/market/free-agents">All →</Link></div>
-            <p className="th-note">Final-year deals. Not re-signed in time? They hit the market.</p>
-            <table className="th-tbl">
-              <thead><tr><th>Player</th><th className="r">Salary</th><th className="r">Value</th></tr></thead>
-              <tbody>
-                {m.comingFa.slice(0, 6).map((r) => (
-                  <tr key={r.c.id}><td><Link href={`/players/${r.c.player_id}`}>{shortName(pname(r.c.player_id))}</Link> <span className="meta">{teamCode(r.c.team_id)}</span></td>
-                    <td className="r tn">{moneyK(r.c.salary_k)}</td><td className={`r tn${r.rate > r.c.salary_k ? ' th-up' : ''}`}>{moneyK(r.rate)}</td></tr>
-                ))}
-                {!m.comingFa.length && <tr><td colSpan={3} className="meta">Nobody in a final year.</td></tr>}
-                <tr><td colSpan={3}><span className="meta">Open free agents now: <b>{openFa.length}</b> · <Link href="/market/free-agents" style={{ color: '#1f6b3a' }}>Make an offer</Link></span></td></tr>
-              </tbody>
-            </table>
-          </section>
-
         </div>
         <p className="th-note">Prices are market values, set by where a player's last-30-game average ranks: the best player is always the most expensive. Kids with fewer than 30 games start from their draft price. The same number sets salaries and clauses.</p>
       </main>
