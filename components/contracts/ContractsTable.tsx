@@ -138,7 +138,7 @@ function ClauseDialog({ r, buy, settings, onClose }: { r: CtRow; buy: BuyInfo; s
         </div>
         <ul className="cd-rules">
           <li><b>Pay the clause.</b> {kt(price)} up front, held for 48 hours.</li>
-          <li><b>His club gets 48 hours to decide.</b> To keep him they take on your terms{(settings.retain_pct ?? 50) > 0 ? <> and pay a {kt(Math.floor(price * (settings.retain_pct ?? 50) / 100))} retention fee</> : null}. If they do, your {kt(price)} comes back in full. If not, he’s yours {buy.windowOpen ? 'straight away' : 'at season’s end'}.</li>
+          <li><b>His club gets 48 hours to decide.</b> To keep him they take on your terms{(settings.retain_pct ?? 50) > 0 ? <> and pay a {kt(Math.floor(price * (settings.retain_pct ?? 50) / 100))} retention fee</> : null}. If they do, your {kt(price)} comes back in full. If not, he’s yours {buy.windowOpen ? 'straight away' : 'on deadline day'}.</li>
           <li><b>No match and he’s yours</b>, on your terms. He moves {when}.</li>
           <li><b>Any time of year.</b> {buy.maxBuys} clause offers per period ({buy.used} used). Balance your list by delisting when the window opens.</li>
           <li><b>Cap.</b> {k$(sal)} has to fit under your {k$(buy.seasonCap)} cap for {buy.joinSeason} ({k$(Math.max(0, buy.capRoom))} room).</li>
@@ -225,8 +225,8 @@ function Row({ r, years, settings, canManage, mine, windowOpen, onBid, deadline 
           )}
           {canManage && r.redraftId != null && (
             <div className="ct2-sign">
-              <b>Sign {r.name} to a full contract</b>
-              <span className="kc-sub">He’s on a redraft contract. Sign him now at his {k$(r.rate)} market value less {settings.home_grown_pct}% home-grown, any length, your choice of clause. Until you do, he becomes a free agent when the mid-season window opens and rival clubs can poach him. <Link href="/league/rules#draft-contracts">How it works</Link></span>
+              <b>Sign {r.name} to the end of {settings.season}</b>
+              <span className="kc-sub">He’s on a redraft contract. Sign him now on a fresh contract to the end of the season: his {k$(r.rate)} market value less {settings.home_grown_pct}% home-grown (+10% for one season), your choice of clause. Until you do, he becomes a free agent when the mid-season window opens and rival clubs can poach him. To keep him beyond {settings.season}, extend him later like anyone else. <Link href="/league/rules#draft-contracts">How it works</Link></span>
               <ExtendControl contractId={r.redraftId} redraftId={r.redraftId} name={r.name} rate={r.rate} homeGrown settings={settings} />
             </div>
           )}

@@ -121,7 +121,8 @@ export default async function RulesPage() {
             <ul>
               <li>The full round price, one season.</li>
               <li>No release clause until the mid-season window.</li>
-              <li><b>Sign him to a full contract before the window opens ({longDay(midOpen)})</b>: market value less {p.homeGrown}% home-grown, any length up to {maxYears} years, your choice of clause. It replaces the redraft contract straight away.</li>
+              <li><b>Sign him before the window opens ({longDay(midOpen)})</b> on a fresh contract to the end of the season: market value less {p.homeGrown}% home-grown (+10% for a one-season deal), your choice of clause. It replaces the redraft contract straight away and has no 12-month lock.</li>
+              <li>To keep him for {season + 1} and beyond, extend him like any player (premium and fee).</li>
               <li>Not signed when the window opens? He becomes a free agent and rival clubs can poach him (see <a href="#window">Mid-season window</a>).</li>
             </ul>
           </div>
@@ -133,10 +134,11 @@ export default async function RulesPage() {
         <h2>How players move</h2>
         <dl className="rl-dl">
           <dt>Trades</dt><dd>Any time on the Trade Desk. Both clubs agree; both have to stay under the cap.</dd>
-          <dt>Release clauses</dt><dd>Pay a player’s clause and his club has 48 hours to keep him. If they don’t, he’s yours: straight away while a window is open, otherwise at season’s end.</dd>
+          <dt>Release clauses</dt><dd>Pay a player’s clause and his club has 48 hours to keep him. If they don’t, he’s yours: straight away while a window is open, otherwise on deadline day.</dd>
           <dt>Redraft free agents</dt><dd>Draft day players whose club didn’t sign them before the mid-season window. See below.</dd>
-          <dt>Final-year players</dt><dd>Not re-signed by the time the mid-season window closes, they take offers for next season. His club can match the best one; otherwise he moves at season’s end.</dd>
-          <dt>Out of contract</dt><dd>Unsigned at the contract deadline{deadline ? ` (${deadline})` : ''}, a player goes into the draft pool.</dd>
+          <dt>Final-year players</dt><dd>Not re-signed by the time the mid-season window closes, they take offers for next season. His club can match the best one; otherwise he moves on deadline day.</dd>
+          <dt>Off-season free agents</dt><dd>A player on your list without a contract for the new season is still poachable until the contract deadline{deadline ? ` (${deadline})` : ''}. Rivals offer; you accept one, match one, or (while no offers are on the table) sign him yourself with the home-grown discount for as long as you like to make him a keeper. Anyone who agrees to join another club moves on deadline day.</dd>
+          <dt>Out of contract</dt><dd>Still unsigned on deadline day, a player goes into the draft pool.</dd>
         </dl>
       </section>
 
@@ -148,9 +150,9 @@ export default async function RulesPage() {
           <li><b>Rival offers.</b> Any club can offer him a contract: at least his market value (no home-grown discount for them), to the end of the season or longer, with KT and picks as sweeteners. They need room under the {k$(cap)} cap for this season.</li>
           <li><b>You choose.</b> Accept the offer you like best: he moves straight away and the KT comes to you. Or match any offer at its terms (no discount when matching) and keep him. With two or more offers, the choice is yours, not the highest score.</li>
           <li><b>48 hours.</b> Every new offer gives you 48 hours to answer. Do nothing and the best offer signs him.</li>
-          <li><b>No offers yet?</b> You can still sign him yourself with the home-grown discount.</li>
+          <li><b>No offers yet?</b> You can still sign him yourself to the end of the season with the home-grown discount.</li>
           <li><b>It closes ({longDay(midClose)}, end of day).</b> Players stop moving mid-season.</li>
-          <li><b>After the window.</b> Free agents nobody took stay with you for the rest of the season. Clubs can still lodge offers, but an accepted offer only moves him at season’s end. You can sign him (while no offers are on the table), accept or match any time up to next year’s contract deadline. On the deadline, any offer still open is settled: the best one signs him.</li>
+          <li><b>After the window.</b> Free agents nobody took stay with you. Clubs can still lodge offers (at least market value, to the end of the season or longer), but nobody moves until deadline day. You can sign him yourself while no offers are on the table, accept an offer, or match one, any time up to next year’s contract deadline. A contract you give him then runs to deadline day: extend him onto a new contract for next season or he becomes a free agent again on deadline day. On deadline day any offer still open is settled (the best one signs him) and players who agreed to join another club move.</li>
         </ol>
       </section>
 
@@ -169,7 +171,7 @@ export default async function RulesPage() {
         <h2>Examples</h2>
         <div className="rl-ex">
           <h3>A redraft star</h3>
-          <p>You take an established midfielder with pick 6 (round 1). He’s on a redraft contract at {k$(p.r1)} until the window. In May you offer him 4 years with no clause, priced at his market value less {p.homeGrown}%. That becomes his contract from this season, and the window doesn’t touch him.</p>
+          <p>You take an established midfielder with pick 6 (round 1). He’s on a redraft contract at {k$(p.r1)} until the window. In May you sign him to the end of the season with no clause, at his market value less {p.homeGrown}%. The window doesn’t touch him. Later you extend him for 4 more years (premium and fee) to lock him in as a keeper.</p>
         </div>
         <div className="rl-ex">
           <h3>The number 1 rookie</h3>
@@ -178,6 +180,10 @@ export default async function RulesPage() {
         <div className="rl-ex">
           <h3>Fitting it under the cap</h3>
           <p>Keepers on {k$(890)}. Three round 2 redraft picks ({k$(p.r2 * 3)}), six rookies from round 3 ({k$(rk(p.r3) * 6)}) and six more redraft picks from round 3 ({k$(p.r3 * 6)}) take the list to {k$(890 + p.r2 * 3 + rk(p.r3) * 6 + p.r3 * 6)}. Signing the three round 2 players to full deals before the window adds the gap between their draft salary and their discounted market value; the draft room and your Contracts page show the room you have.</p>
+        </div>
+        <div className="rl-ex">
+          <h3>Off-season news</h3>
+          <p>Your defender had a quiet year and is on your list without a contract for next season, so he’ll be released on deadline day. Then the AFL trade period sends him to a club where he’ll play every week. Rivals can offer for him until deadline day, so you get in first: sign him for a full season or longer (home-grown discount) and he’s one of your keepers. If a rival offers first, you accept or match.</p>
         </div>
         <div className="rl-ex">
           <h3>Poached in the window</h3>

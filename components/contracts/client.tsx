@@ -132,7 +132,7 @@ export function ExtendControl({ contractId, name, rate, homeGrown, settings, sig
 }) {
   const redraft = redraftId != null;
   const sign = signPlayerId != null || redraft;
-  const most = Math.max(1, maxYears ?? settings.max_years);
+  const most = redraftId != null ? 1 : Math.max(1, maxYears ?? settings.max_years);
   const [years, setYears] = useState(Math.min(3, most));
   const [tier, setTierV] = useState<Exclude<Tier, 'protected'>>('standard');
   const [open, setOpen] = useState(false);
@@ -150,11 +150,11 @@ export function ExtendControl({ contractId, name, rate, homeGrown, settings, sig
   const clause = clauseOf(tier);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <label className="kc-field">Length
+      {redraft ? <p className="kc-sub" style={{ margin: 0 }}><b style={{ color: 'var(--ink)' }}>Length: to the end of {settings.season}.</b> A fresh contract that replaces his redraft contract now. No 12-month lock: extend him for {settings.season + 1} and beyond whenever you like (normal extension, premium and fee).</p> : <label className="kc-field">Length
         <select value={years} onChange={(e) => setYears(Number(e.target.value))} aria-label={`Contract length for ${name}`}>
           {Array.from({ length: most }, (_, i) => i + 1).map((y) => <option key={y} value={y}>{y} yr{y > 1 ? 's' : ''} · {from}–{from + y - 1}</option>)}
         </select>
-      </label>
+      </label>}
       <div className="sgn-tiers" role="radiogroup" aria-label={`Release clause for ${name}`}>
         {(['standard', 'high', 'none'] as const).map((t) => (
           <button key={t} type="button" role="radio" aria-checked={tier === t} className={tier === t ? 'on' : undefined} onClick={() => setTierV(t)}>
@@ -164,13 +164,13 @@ export function ExtendControl({ contractId, name, rate, homeGrown, settings, sig
           </button>
         ))}
       </div>
-      <p className="kc-sub" style={{ margin: 0 }}>{redraft ? `His ${money(rate)} market value less ${settings.home_grown_pct}% home-grown, ${lenNote(years)}. Starts now (${settings.season}) and replaces his redraft contract, so he can’t become a free agent at the mid-season window.` : sign ? `Priced at his market value, ${lenNote(years)}.` : `Priced at his ${money(rate)} market value${homeGrown ? `, less ${settings.home_grown_pct}% home-grown` : ''}, ${lenNote(years)}, plus a ${extPct}% extension premium${fee ? ` and a ${kt(fee)} fee. He’s then locked for 12 months.` : '. No fee until deadline day.'}`} The clause is fixed for the deal.</p>
+      <p className="kc-sub" style={{ margin: 0 }}>{redraft ? `His ${money(rate)} market value less ${settings.home_grown_pct}% home-grown, +10% for a one-season deal. Starts now and runs to the end of ${settings.season}, so he can’t become a free agent at the mid-season window.` : sign ? `Priced at his market value, ${lenNote(years)}.` : `Priced at his ${money(rate)} market value${homeGrown ? `, less ${settings.home_grown_pct}% home-grown` : ''}, ${lenNote(years)}, plus a ${extPct}% extension premium${fee ? ` and a ${kt(fee)} fee. He’s then locked for 12 months.` : '. No fee until deadline day.'}`} The clause is fixed for the deal.</p>
       <button type="button" className="kc-btn dark" onClick={() => setOpen(true)}>
-        {redraft ? 'Sign full contract' : sign ? 'Offer contract' : 'Extend'} · {redraft ? '' : '+'}{years} yr{years > 1 ? 's' : ''} · {money(sal)}/yr
+        {redraft ? `Sign to end of ${settings.season}` : `${sign ? 'Offer contract' : 'Extend'} · +${years} yr${years > 1 ? 's' : ''}`} · {money(sal)}/yr
       </button>
       {open && (
         <SignSheet
-          title={redraft ? `Sign ${name} to a full contract` : sign ? `Sign ${name}` : `Extend ${name}`} name={name} verb={sign ? 'sign' : 'extend'}
+          title={redraft ? `Sign ${name} to the end of ${settings.season}` : sign ? `Sign ${name}` : `Extend ${name}`} name={name} verb={sign ? 'sign' : 'extend'}
           headline={`${years} yr${years > 1 ? 's' : ''} · ${money(sal)} a year · ${from}–${to}`}
           terms={[
             ['Player', name],

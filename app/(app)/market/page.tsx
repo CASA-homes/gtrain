@@ -124,7 +124,7 @@ export default async function MarketHome({ searchParams }: { searchParams: Promi
         <div className="th-split">
           <MarketTabs initial={initialTab} counts={{ clauses: clauseRows.length, fa: faRows.filter((r) => r.st !== 'final').length }}
             stock={<MarketBoard rows={board.rows} cur={board.cur} meCode={board.meCode} shares={board.shares} />}
-            clauses={<ClauseBoard rows={clauseRows} intro={s ? `Other clubs’ players you can buy on their release clause. Pay it, offer him 1 to ${s.max_years} years at market rate, and his club gets 48 hours to keep him on your terms. If they don’t, he’s yours: straight away in a window, otherwise at season’s end. Max ${s.max_buys} buys a window.` : 'Other clubs’ players you can buy on their release clause.'} />}
+            clauses={<ClauseBoard rows={clauseRows} intro={s ? `Other clubs’ players you can buy on their release clause. Pay it, offer him 1 to ${s.max_years} years at market rate, and his club gets 48 hours to keep him on your terms. If they don’t, he’s yours: straight away in a window, otherwise on deadline day. Max ${s.max_buys} buys a window.` : 'Other clubs’ players you can buy on their release clause.'} />}
             fa={<>
               <FreeAgentBoard rows={faRows} meId={meId} />
               {closable.length > 0 && (

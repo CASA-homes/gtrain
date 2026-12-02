@@ -51,7 +51,7 @@ export async function ClubContracts({ teamId }: { teamId: number }) {
     const lv = leaving.get(c.player_id);
     if (lv) return ['moving', `Departing end of ${s.season} → ${team(lv.team_id)}`];
     const fa = faOf.get(c.player_id);
-    if (fa && fa.kind === 'redraft') return ['pending', `Free agent (redraft) · ${fa.offers} offer${fa.offers === 1 ? '' : 's'}${fa.match_by ? ' · answer within 48 hours of an offer' : midLive ? '' : ' · moves at season’s end if you accept an offer'}`];
+    if (fa && fa.kind === 'redraft') return ['pending', `Free agent (redraft) · ${fa.offers} offer${fa.offers === 1 ? '' : 's'}${fa.match_by ? ' · answer within 48 hours of an offer' : midLive ? '' : ' · moves on deadline day if you accept an offer'}`];
     if (fa) return ['pending', `Free agent · ${fa.offers} offer${fa.offers === 1 ? '' : 's'}${fa.closes_at ? ` · week ends ${new Date(fa.closes_at).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Australia/Perth' })}` : ''}`];
     const ext = ownNext.get(c.player_id);
     if (isFinalYear(s, c) && ext) return ['extended', `Extended to ${ext.end_season}`];
@@ -83,7 +83,7 @@ export async function ClubContracts({ teamId }: { teamId: number }) {
   const incomingClaims = d.claims.filter((c) => c.status === 'pending' && c.seller_team === teamId);
   const outgoingClaims = d.claims.filter((c) => c.status === 'pending' && c.buyer_team === teamId);
   const myPendingFas = d.freeAgents.filter((f) => f.kind === 'pending' && f.ex_team === teamId);
-  const myRedraftFas = d.freeAgents.filter((f) => f.kind === 'redraft' && f.ex_team === teamId);
+  const myRedraftFas = d.freeAgents.filter((f) => (f.kind === 'redraft' || (f.kind === 'offseason' && f.offers > 0)) && f.ex_team === teamId);
   const redraftLeft = contracts.filter((c) => c.redraft && !faOf.has(c.player_id));
   const draftRookies = contracts.filter((c) => c.how === 'draft' && c.rookie && c.start_season === s.season);
   const arriving = d.pending.filter((p) => p.team_id === teamId && !contracts.some((c) => c.player_id === p.player_id));
@@ -110,7 +110,7 @@ export async function ClubContracts({ teamId }: { teamId: number }) {
   const deadline = s.setup_until ? new Date(s.setup_until).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Australia/Perth' }) : '';
   const uncontracted = [...club.list].filter((pid) => !d.byPlayer.has(pid)).map((pid) => d.players.get(pid)).filter((p): p is NonNullable<typeof p> => !!p);
   // One-year deals (final year, yellow) sit with the rest of the signed list, keeping their yellow fill. Players
-  // signed with another club for next season stay here in purple: he still plays for you until season's end.
+  // signed with another club for next season stay here in purple: he still plays for you until deadline day.
   const underContract = [...rows.filter((r) => r.tone === 'red'), ...rows.filter((r) => !r.tone), ...rows.filter((r) => r.tone === 'amber'), ...rows.filter((r) => r.tone === 'moving')];
   const unsignedRows: CtRow[] = uncontracted.map((p) => ({
       id: -p.id, playerId: p.id, name: p.full_name ?? p.name, positions: p.positions ?? [], club: p.afl_club ?? null, age: playerAge(p), avg: p.average ?? null,
@@ -192,9 +192,9 @@ export async function ClubContracts({ teamId }: { teamId: number }) {
               </div>
               <div className="clm-opt">
                 <h3>Let him go</h3>
-                <p>You get {kt(c.price_kt - levy)} now ({kt(c.price_kt)} less the {s.levy_pct}% levy). {windowOpen ? 'The window is open, so he leaves straight away.' : `He plays out ${s.season} with you and moves at season’s end.`}</p>
+                <p>You get {kt(c.price_kt - levy)} now ({kt(c.price_kt)} less the {s.levy_pct}% levy). {windowOpen ? 'The window is open, so he leaves straight away.' : `He plays out ${s.season} with you and moves on deadline day.`}</p>
                 <RunButton run="complete" id={c.id} kind="plain" label={`Let him go · +${kt(c.price_kt - levy)}`}
-                  confirmText={`Let ${name(c.player_id)} go? You get ${kt(c.price_kt - levy)} now and he ${windowOpen ? 'leaves straight away' : 'moves at season’s end'}.`} />
+                  confirmText={`Let ${name(c.player_id)} go? You get ${kt(c.price_kt - levy)} now and he ${windowOpen ? 'leaves straight away' : 'moves on deadline day'}.`} />
               </div>
             </div>
             <p className="clm-foot">No answer in 48 hours and he goes, as if you’d let him go.</p>
@@ -210,7 +210,7 @@ export async function ClubContracts({ teamId }: { teamId: number }) {
               <summary aria-label="How draft day contracts work">i</summary>
               <div className="cs-pop">
                 <p><b>Rookie contract:</b> players new to an AFL list this year. Half the round price, one season, no release clause all season, and never a free agent mid-season. Re-sign him at market value less {s.home_grown_pct}% before next deadline day.</p>
-                <p><b>Redraft contract:</b> everyone else taken on draft day. The full round price for one season, no release clause until the mid-season window. Sign him to a full contract before {dayFmt(midOpen)} (market value less {s.home_grown_pct}% home-grown, any length, your choice of clause) or he becomes a free agent when the window opens and rival clubs can poach him.</p>
+                <p><b>Redraft contract:</b> everyone else taken on draft day. The full round price for one season, no release clause until the mid-season window. Sign him before {dayFmt(midOpen)} on a fresh contract to the end of the season (market value less {s.home_grown_pct}% home-grown, your choice of clause, no 12-month lock) or he becomes a free agent when the window opens and rival clubs can poach him. Keep him beyond {s.season} with a normal extension.</p>
                 <p><Link href="/league/rules#draft-contracts">All the rules</Link></p>
               </div>
             </details>
@@ -221,10 +221,10 @@ export async function ClubContracts({ teamId }: { teamId: number }) {
               {redraftLeft.sort((a, b) => (d.rates.get(b.player_id) ?? 0) - (d.rates.get(a.player_id) ?? 0)).map((c) => {
                 const rate = d.rates.get(c.player_id) ?? 0;
                 const one = Math.max(5, Math.round(rate * 1.1 * (100 - s.home_grown_pct) / 100));
-                return <div key={c.id} className="rd-row"><b>{name(c.player_id)}</b><span>On {money(c.salary_k)} now</span><span>Full deal from {money(one)} (1 yr) · market {money(rate)}</span></div>;
+                return <div key={c.id} className="rd-row"><b>{name(c.player_id)}</b><span>On {money(c.salary_k)} now</span><span>To end of {s.season}: {money(one)} · market {money(rate)}</span></div>;
               })}
             </div>
-            <p className="kc-sub" style={{ margin: '8px 0 0' }}>Cap check: signing all of them at 1 year adds about {money(redraftLeft.reduce((t, c) => t + Math.max(5, Math.round((d.rates.get(c.player_id) ?? 0) * 1.1 * (100 - s.home_grown_pct) / 100)) - c.salary_k, 0))} to your {s.season} salary ({money(club.salary)} of {money(s.season_cap_k)} now).</p>
+            <p className="kc-sub" style={{ margin: '8px 0 0' }}>Cap check: signing all of them to the end of the season adds about {money(redraftLeft.reduce((t, c) => t + Math.max(5, Math.round((d.rates.get(c.player_id) ?? 0) * 1.1 * (100 - s.home_grown_pct) / 100)) - c.salary_k, 0))} to your {s.season} salary ({money(club.salary)} of {money(s.season_cap_k)} now).</p>
           </>}
           {draftRookies.length > 0 && <p className="kc-sub" style={{ margin: '8px 0 0' }}><b style={{ color: 'var(--ink)' }}>{draftRookies.length} rookie contract{draftRookies.length === 1 ? '' : 's'}:</b> {draftRookies.map((c) => name(c.player_id)).join(', ')}. Safe all season, nothing to do until the off-season.</p>}
         </section>
@@ -232,14 +232,14 @@ export async function ClubContracts({ teamId }: { teamId: number }) {
 
       {canManage && myRedraftFas.length > 0 && (
         <section className="kc-card" aria-labelledby="rfa-h">
-          <div className="row-between"><h2 id="rfa-h">Redraft free agents</h2><span className="kc-sub">{midLive ? 'Mid-season window: each new offer gives you 48 hours. Accept the offer you like (he moves straight away and you get the KT fee), or match one at its terms to keep him. Do nothing and the best offer signs him.' : `Window closed: he stays with you until season’s end. Accept or match any offer, or sign him yourself (${s.home_grown_pct}% off) while no offers are on the table, up to deadline day.`}</span></div>
+          <div className="row-between"><h2 id="rfa-h">Your free agents · offers</h2><span className="kc-sub">{midLive ? 'Mid-season window: each new offer gives you 48 hours. Accept the offer you like (he moves straight away and you get the KT fee), or match one at its terms to keep him. Do nothing and the best offer signs him.' : `He stays with you until deadline day. Accept an offer (he moves on deadline day and the KT is yours) or match one to keep him on its terms. While no offers are on the table you can sign him yourself (${s.home_grown_pct}% home-grown).`}</span></div>
           {myRedraftFas.map((f) => {
             const offers = d.offersOnMine.filter((o) => o.fa_id === f.id);
             const con = contracts.find((c) => c.player_id === f.player_id);
             return (
               <div key={f.id} style={{ marginTop: 14 }}>
-                <div className="row-between"><strong>{name(f.player_id)}</strong><span className="kc-sub">Market {money(d.rates.get(f.player_id) ?? 0)} · on {money(con?.salary_k ?? 0)} · {offers.length} offer{offers.length === 1 ? '' : 's'}{f.match_by && <> · <KcClock endsAt={f.match_by} /> to answer</>}</span></div>
-                {!offers.length ? <p className="kc-sub">No offers yet. {con ? 'Sign him to a full contract from his row below and he’s safe.' : ''}</p> : offers.map((o) => {
+                <div className="row-between"><strong>{name(f.player_id)}</strong><span className="kc-sub">Market {money(d.rates.get(f.player_id) ?? 0)} · {con ? `on ${money(con.salary_k)}` : 'unsigned, released on deadline day'} · {offers.length} offer{offers.length === 1 ? '' : 's'}{f.match_by && <> · <KcClock endsAt={f.match_by} /> to answer</>}</span></div>
+                {!offers.length ? <p className="kc-sub">No offers yet. {con ? `Sign him to the end of ${s.season} from his row below and he’s safe.` : ''}</p> : offers.map((o) => {
                   const sal = Math.round(o.salary_k * (1 + (o.tier === 'high' ? s.high_pct : o.tier === 'none' ? s.none_pct : 0) / 100));
                   const capAfter = club.salary - (con?.salary_k ?? 0) + sal;
                   return (
@@ -249,7 +249,7 @@ export async function ClubContracts({ teamId }: { teamId: number }) {
                         {o.id === f.match_offer && <span className="kc-tag std">Best offer</span>}
                       </div>
                       <div className="kc-match-acts">
-                        <RunButton run="complete-fa" id={o.id} small kind="plain" label={`Accept · +${kt(o.sweet_kt)}`} confirmText={`${name(f.player_id)} signs with ${team(o.team_id)} for ${o.years} year${o.years > 1 ? 's' : ''} at ${money(sal)}. You get the ${kt(o.sweet_kt)} fee. ${midLive || f.match_by ? 'He moves straight away.' : 'He plays out the season with you, then moves.'} Every other offer is refunded.`} />
+                        <RunButton run="complete-fa" id={o.id} small kind="plain" label={`Accept · +${kt(o.sweet_kt)}`} confirmText={`${name(f.player_id)} signs with ${team(o.team_id)} for ${o.years} year${o.years > 1 ? 's' : ''} at ${money(sal)}. You get the ${kt(o.sweet_kt)} fee. ${midLive || f.match_by ? 'He moves straight away.' : 'He moves on deadline day.'} Every other offer is refunded.`} />
                         <MatchRedraftButton faId={f.id} offerId={o.id} disabled={capAfter > s.season_cap_k} label={`Match · ${o.years} × ${money(sal)}`} confirmText={`Keep ${name(f.player_id)} on ${team(o.team_id)}’s terms: ${o.years} year${o.years > 1 ? 's' : ''} at ${money(sal)} from ${s.season} (no home-grown discount when matching). Cap after: ${money(capAfter)} of ${money(s.season_cap_k)}.`} />
                       </div>
                       {capAfter > s.season_cap_k && <p className="kc-sub" style={{ margin: 0 }}>Matching takes you over the cap. Clear {money(capAfter - s.season_cap_k)} first.</p>}
@@ -264,7 +264,7 @@ export async function ClubContracts({ teamId }: { teamId: number }) {
 
       {canManage && myPendingFas.length > 0 && (
         <section className="kc-card" aria-labelledby="pfa-h">
-          <div className="row-between"><h2 id="pfa-h">Pending free agents · offers in</h2><span className="kc-sub">Each free agent gets one week of offers, listed on the Trademarket. You can match the best offer any time before the week ends (he stays on those terms) or let him go (you get the fee, he finishes {s.season} with you and moves at season’s end). When the week ends, the best offer signs him.</span></div>
+          <div className="row-between"><h2 id="pfa-h">Pending free agents · offers in</h2><span className="kc-sub">Each free agent gets one week of offers, listed on the Trademarket. You can match the best offer any time before the week ends (he stays on those terms) or let him go (you get the fee, he finishes {s.season} with you and moves on deadline day). When the week ends, the best offer signs him.</span></div>
           {myPendingFas.map((f) => {
             const offers = d.offersOnMine.filter((o) => o.fa_id === f.id);
             // Until the match columns exist (migration 0064), fall back to the best offer and a plain accept.
@@ -280,7 +280,7 @@ export async function ClubContracts({ teamId }: { teamId: number }) {
                       {f.match_by && <span className="kc-tag std">Week ends in <KcClock endsAt={f.match_by} /></span>}
                     </div>
                     <div className="kc-match-acts">
-                      <RunButton run="complete-fa" id={top.id} small kind="plain" label={`Let him go · +${kt(top.sweet_kt)}`} confirmText={`${name(f.player_id)} signs with ${team(top.team_id)}. You get the ${kt(top.sweet_kt)} fee now, he plays out ${s.season} with you, then moves at season’s end.`} />
+                      <RunButton run="complete-fa" id={top.id} small kind="plain" label={`Let him go · +${kt(top.sweet_kt)}`} confirmText={`${name(f.player_id)} signs with ${team(top.team_id)}. You get the ${kt(top.sweet_kt)} fee now, he plays out ${s.season} with you, then moves on deadline day.`} />
                       {!legacy && <RunButton run="match-fa" id={f.id} small kind="sage" label={`Match · ${top.years} × ${money(top.salary_k)}`} confirmText={`Keep ${name(f.player_id)} on ${team(top.team_id)}’s terms: ${top.years} year${top.years > 1 ? 's' : ''} at ${money(top.salary_k)} from ${s.season + 1}. No fee changes hands.`} />}
                     </div>
                     {offers.length > 1 && <p className="kc-sub" style={{ margin: 0 }}>{offers.length - 1} lower offer{offers.length > 2 ? 's' : ''} refunded whichever way you go.</p>}
@@ -325,7 +325,7 @@ export async function ClubContracts({ teamId }: { teamId: number }) {
           <h2 id="ct-h">Contracts</h2>
           {windowOpen && <span className="kc-tag exp">Window open · clause levels locked</span>}
         </div>
-        <ContractsTable title="Under contract" note="Everyone signed, including extensions. Red: a club has paid his release clause, decide within 48 hours. Light yellow: final year, re-sign before it runs out. Purple: departing, signed with another club for next season and plays for you until season’s end." rows={underContract} settings={s} years={years} canManage={canManage} mine={mine} windowOpen={windowOpen} buy={buy} deadline={setup ? deadline : null} />
+        <ContractsTable title="Under contract" note="Everyone signed, including extensions. Red: a club has paid his release clause, decide within 48 hours. Light yellow: final year, re-sign before it runs out. Purple: departing, signed with another club for next season and plays for you until deadline day." rows={underContract} settings={s} years={years} canManage={canManage} mine={mine} windowOpen={windowOpen} buy={buy} deadline={setup ? deadline : null} />
       </section>
 
       <section className="kc-card rk-card" id="rookie" aria-labelledby="rk-h" data-tour="rookie">
@@ -350,7 +350,7 @@ export async function ClubContracts({ teamId }: { teamId: number }) {
         )}
         <ContractsTable title="Free agents" note="Blue: free agent, any club can offer. Red: release clause paid, waiting on a match." info={<>
           <p><b>Free agent:</b> not on a contract with any club. Any coach can offer him a contract at any time.</p>
-          <p>He’s listed on the Trademarket for one week. The best offer wins, unless his old club matches. He signs at the end of the week and moves at season’s end.</p>
+          <p>He’s listed on the Trademarket for one week. The best offer wins, unless his old club matches. He signs at the end of the week and moves on deadline day.</p>
           <p>No home-grown discount: full market price. Unsigned players become free agents at the contract deadline and go into the draft pool.</p>
         </>} rows={faRows} settings={s} years={years} canManage={canManage} mine={mine} windowOpen={windowOpen} buy={buy} empty="No free agents." />
         <p className="kc-sub" style={{ marginTop: 10 }}>Draft day prices: round 1 {money(s.draft_r1_k ?? 30)}, round 2 {money(s.draft_r2_k ?? 20)}, round 3 on {money(s.draft_r3_k ?? 10)}. Rookies (new to an AFL list) half that on a rookie contract; everyone else on a redraft contract. Both run one season, locked in. <Link href="/league/rules#draft-contracts">Rules</Link>{mine && <> · <Link href={`/clubhouse/${teamId}?view=finances`}>Cap &amp; lock-in →</Link></>}</p>
