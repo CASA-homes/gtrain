@@ -8,6 +8,7 @@ import { getContracts } from '@/lib/contracts';
 import { keeperLabel, keeperSpots } from '@/lib/keepers';
 import { getLeagueRules } from '@/lib/league-rules-server';
 import { getLeagueName } from '@/lib/league-name';
+import { createClient } from '@/lib/supabase/server';
 import '@/components/league/rules.css';
 
 export const metadata = { title: 'Rules & guide' };
@@ -28,7 +29,9 @@ export default async function RulesPage() {
   const p = { r1: s?.draft_r1_k ?? 30, r2: s?.draft_r2_k ?? 20, r3: s?.draft_r3_k ?? 10, rookiePct: s?.rookie_pct ?? 50, homeGrown: s?.home_grown_pct ?? 20 };
   const rk = (n: number) => Math.max(5, Math.ceil((n * p.rookiePct) / 100));
   const season = s?.season ?? 2027;
-  const m: Milestones = { ...rules.dates, release: s?.rookie_lock_at ?? null, deadline: s?.setup_until ?? null, prices: { ...p, cap: s?.season_cap_k } };
+  const sb = await createClient();
+  const { data: dr } = await sb.from('draft_room').select('starts_at').eq('year', season).maybeSingle();
+  const m: Milestones = { ...rules.dates, draft_at: (dr as { starts_at: string | null } | null)?.starts_at ?? null, release: s?.rookie_lock_at ?? null, deadline: s?.setup_until ?? null, prices: { ...p, cap: s?.season_cap_k } };
   const keys = scheduleKeys(m);
   const midOpen = rules.dates.mid_open, midClose = rules.dates.mid_close;
   const deadline = s?.setup_until ? new Date(s.setup_until).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Australia/Perth' }) : null;
@@ -109,7 +112,7 @@ export default async function RulesPage() {
             <h3>Rookie contract</h3>
             <p><b>Who:</b> players new to an AFL list this year. For the {season} draft that’s the {season - 1} national draft class plus anyone added through the SSP or similar who has never been on an AFL list. Players picked up again after an earlier AFL career (a supplemental re-listing, say) are <i>not</i> rookies.</p>
             <ul>
-              <li>Half the round price, one season.</li>
+              <li>Half the round price, running to next year’s contract deadline.</li>
               <li>No release clause all season: nobody can buy him.</li>
               <li>Never a free agent mid-season. Nothing to do until the off-season.</li>
               <li>Keep him by extending: his market value less {p.homeGrown}% home-grown, plus the {s?.ext_premium_pct ?? 10}% extension premium and {kt(s?.ext_fee_kt ?? 50)} fee, like any extension.</li>
@@ -119,7 +122,7 @@ export default async function RulesPage() {
             <h3>Redraft contract</h3>
             <p><b>Who:</b> everyone else you draft: established players going around again in the draft pool.</p>
             <ul>
-              <li>The full round price, one season.</li>
+              <li>The full round price, running to next year’s contract deadline.</li>
               <li>No release clause until the mid-season window.</li>
               <li><b>Sign him before the window opens ({longDay(midOpen)})</b> on a fresh contract to the end of the season: market value less {p.homeGrown}% home-grown (+10% for a one-season deal), your choice of clause. It replaces the redraft contract straight away and has no 12-month lock.</li>
               <li>To keep him for {season + 1} and beyond, extend him like any player (premium and fee).</li>
@@ -133,7 +136,8 @@ export default async function RulesPage() {
       <section id="movement" className="rl-card">
         <h2>How players move</h2>
         <dl className="rl-dl">
-          <dt>Trades</dt><dd>Any time on the Trade Desk. Both clubs agree; both have to stay under the cap.</dd>
+          <dt>Trades</dt><dd><b>Player and pick trades can happen any time of year</b>, windows open or closed, including the month between the contract deadline and the draft. Use the Trade Desk; both clubs agree and both have to stay under the cap.</dd>
+          <dt>Windows</dt><dd>The pre-season window runs from {fmt(rules.dates.preseason_open)} to the contract deadline{deadline ? ` (${deadline})` : ''}. The mid-season window runs {fmt(midOpen)} to {fmt(midClose)}. While a window is open, release clauses and free agent signings move players straight away; otherwise they move at the contract deadline.</dd>
           <dt>Release clauses</dt><dd>Pay a player’s clause and his club has 48 hours to keep him. If they don’t, he’s yours: straight away while a window is open, otherwise on deadline day.</dd>
           <dt>Redraft free agents</dt><dd>Draft day players whose club didn’t sign them before the mid-season window. See below.</dd>
           <dt>Final-year players</dt><dd>Not re-signed by the time the mid-season window closes, they take offers for next season. His club can match the best one; otherwise he moves on deadline day.</dd>

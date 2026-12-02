@@ -13,6 +13,8 @@ const SEASON = { start: '2027-03-17', end: '2027-08-30' };
 export interface Milestones {
   release?: string | null; draft_day?: string; mid_open?: string; mid_close?: string; fa_day?: string;
   preseason_open?: string; preseason_close?: string;
+  /** draft room start (ISO timestamp), wins over draft_day */
+  draft_at?: string | null;
   /** contract deadline (kc_settings.setup_until, ISO timestamp) */
   deadline?: string | null;
   /** draft day prices and the home-grown discount, for the explanations */
@@ -28,44 +30,50 @@ export const scheduleKeys = (m: Milestones = {}): ScheduleKey[] => {
   const p = m.prices ?? { r1: 30, r2: 20, r3: 10, rookiePct: 50, homeGrown: 20 };
   const rk = (n: number) => k$(Math.max(5, Math.ceil((n * p.rookiePct) / 100)));
   const midOpen = m.mid_open ?? '2027-06-01', midClose = m.mid_close ?? '2027-06-14';
-  const draft = m.draft_day ?? '2027-03-03';
+  // Draft day comes from the draft room when it's scheduled; the contract deadline is one month before it unless the
+  // commish picked another date. The pre-season window closes on the deadline.
+  const draft = m.draft_at ? perthDay(m.draft_at) : m.draft_day ?? '2027-03-03';
+  const deadline = m.deadline ? perthDay(m.deadline) : addDays(draft, -30);
+  const mid0 = D(midOpen), mid1 = D(midClose);
+  const msd = addDays(midOpen, Math.max(0, Math.floor((mid1 - mid0) / 86400000 / 2) - 3));
   const keys: ScheduleKey[] = [
-    { key: 'pre', label: 'Pre-season window opens', date: m.preseason_open ?? '2026-11-01', tone: '#6b7a6e', note: 'Trades, signings and extensions',
-      detail: ['Trades, contract offers, extensions and release clauses all open.', 'With the window open, a paid release clause moves the player straight away (his club still gets 48 hours to keep him).'] },
-    { key: 'deadline', label: 'Contract deadline', date: m.deadline ? perthDay(m.deadline) : addDays(m.draft_day ?? '2027-03-03', -30), tone: '#c2462a', note: 'Last day to sign, delist or set your rookie slot',
-      detail: ['Last day to sign your keepers or delist anyone. Until today, rival clubs can offer for your unsigned players; you accept, match, or sign them first.',
+    { key: 'pre', label: 'Pre-season window opens', date: m.preseason_open ?? '2026-11-01', end: deadline, tone: '#6b7a6e', note: 'Window runs to the contract deadline',
+      detail: ['The off-season window. Release clauses move players straight away (his club still gets 48 hours to keep him).',
+        'Players on a list without a contract for the new season can be offered for by any club until the deadline; their club accepts, matches, or signs them first.',
+        'Player and pick trades happen any time of year, window or not.'] },
+    { key: 'deadline', label: 'Contract deadline', date: deadline, tone: '#c2462a', note: 'Window closes · last day to sign, delist or set your rookie slot',
+      detail: ['The pre-season window closes. Last day to sign your keepers or delist anyone.',
         'Your rookie slot (one player with 10 or fewer games whose salary doesn’t count this season) has to be set by today. It locks with the deadline.',
-        'Anyone on your list without a contract goes into the draft pool.',
-        'Players who agreed to join another club after the mid-season window, or were poached as off-season free agents, move today.', 'From here to draft day, players only move by trade.',
-        'Next year this is also the last day to accept or match offers on redraft free agents.'] },
+        'Contracts run to today. Anyone on your list without a contract for the new season goes into the draft pool.',
+        'Players who agreed to join another club (after the mid-season window, or poached in the pre-season window) move today.',
+        'Then a month to research the draft pool. Player and pick trades still go ahead.'] },
     { key: 'draft', label: 'Draft day', date: draft, tone: '#1f3a5c', note: 'Every pick signs a draft day contract',
       detail: [
-        <><b>Rookie contract</b> (new to an AFL list this year): round 1 {rk(p.r1)}, round 2 {rk(p.r2)}, round 3 on {rk(p.r3)}. One season, no release clause, safe all year.</>,
-        <><b>Redraft contract</b> (everyone else): round 1 {k$(p.r1)}, round 2 {k$(p.r2)}, round 3 on {k$(p.r3)}. One season, no release clause until the mid-season window.</>,
-        'Salaries are locked for the season. The draft room shows each club’s cap room and what its next pick costs.',
+        <><b>Rookie contract</b> (new to an AFL list this year): round 1 {rk(p.r1)}, round 2 {rk(p.r2)}, round 3 on {rk(p.r3)}. No release clause, safe all season.</>,
+        <><b>Redraft contract</b> (everyone else): round 1 {k$(p.r1)}, round 2 {k$(p.r2)}, round 3 on {k$(p.r3)}. No release clause until the mid-season window.</>,
+        'Both run to next year’s contract deadline and the salary is locked. The draft room shows each club’s cap room and what its next pick costs.',
       ] },
-    { key: 'preclose', label: 'Pre-season window closes', date: m.preseason_close ?? draft, tone: '#6b7a6e', note: 'Moves wait for the next window',
-      detail: ['Release clauses and accepted offers now move players on deadline day instead of straight away.'] },
     { key: 'r1', label: 'Season starts', date: SEASON.start, tone: '#2e6b47', note: 'Round 1' },
     { key: 'remind', label: 'Redraft reminder', date: addDays(midOpen, -7), tone: '#b07a2a', note: '7 days to sign redraft players',
       detail: ['Your list manager reminds you 7 days, 48 hours and 24 hours before the window opens, naming every redraft player you haven’t signed.',
         `Sign him from his contract row on a fresh contract to the end of the season: market value less ${p.homeGrown}% home-grown, your choice of clause, no 12-month lock. Extend him later to keep him beyond this season.`] },
-    { key: 'mid', label: 'Mid-season window', date: midOpen, end: midClose, tone: '#8a6a1f', note: 'Redraft free agency · players move straight away',
+    { key: 'mid', label: 'Mid-season window', date: midOpen, end: midClose, tone: '#8a6a1f', note: 'Free Agent Day · players move straight away',
       detail: [
-        <><b>Opens {fmt(midOpen)}:</b> every redraft player not signed to a full contract becomes a free agent. Rookie contracts aren’t affected.</>,
+        <><b>Opens {fmt(midOpen)} (Free Agent Day):</b> every redraft player not signed becomes a free agent. Rookie contracts aren’t affected.</>,
         'Rival clubs offer at least his market value (no discount), to the end of the season or longer, and can add KT or picks as a sweetener. They need room under the cap.',
         'His club chooses: accept the offer it likes (he moves straight away, the KT fee goes to his old club), or match any offer at its terms to keep him.',
         'Every new offer gives his club 48 hours. If they do nothing, the best offer signs him.',
         'While no offers are on the table, his club can still sign him to the end of the season with the home-grown discount.',
+        'The mid-season draft runs in the middle week of the window.',
         <><b>Closes {fmt(midClose)} (end of day):</b> players stop moving mid-season.</>,
       ] },
-    { key: 'midclose', label: 'After the window', date: addDays(midClose, 1), tone: '#a88a3a', note: 'Nobody moves until deadline day',
-      detail: ['Redraft free agents nobody poached stay at their club.', 'Clubs can still lodge offers, but nobody moves until deadline day.',
-        'His club can sign him to the end of the season (home-grown discount, while no offers are on the table), accept or match any time up to next year’s contract deadline.', 'Final-year players who haven’t re-signed become pending free agents.'] },
-    { key: 'fa', label: 'Free Agent Day', date: m.fa_day ?? '2027-06-15', tone: '#2a55a8', note: 'Final-year players open to offers',
-      detail: ['Final-year players not re-signed take offers for next season. Their club can match the best one.'] },
-    { key: 'end', label: 'End of season', date: SEASON.end, tone: '#151a17', note: 'Round 24 · draft day contracts end',
-      detail: ['Rookie, redraft and end-of-season contracts run out. Anyone not extended is a free agent at his club until deadline day, when rivals’ accepted offers move him and the unsigned go to the draft pool.', 'Extend your rookies before their contract ends (home-grown discount, plus the extension premium and fee).'] },
+    { key: 'msd', label: 'Mid-season draft', date: msd, tone: '#5a4a1a', note: 'Middle week of the window · drop 3, pick 3',
+      detail: ['Each club drops 3 players and picks 3 from the pool in a short draft.'] },
+    { key: 'midclose', label: 'After the window', date: addDays(midClose, 1), tone: '#a88a3a', note: 'Nobody moves until the contract deadline',
+      detail: ['Free agents nobody poached stay at their club.', 'Clubs can still lodge offers, but nobody moves until the contract deadline.',
+        'His club can sign him (home-grown discount, while no offers are on the table), accept or match any time up to the contract deadline.'] },
+    { key: 'end', label: 'Last home-and-away round', date: SEASON.end, tone: '#151a17', note: 'Round 24 · contracts keep running',
+      detail: ['The season ends, but contracts don’t: every contract runs to the contract deadline.', 'Extend players you want to keep beyond that before the deadline (home-grown discount, plus the extension premium and fee).'] },
     { key: 'gf', label: 'Grand final', date: '2027-10-03', tone: '#c9a227' },
   ];
   return keys.sort((a, b) => a.date.localeCompare(b.date));

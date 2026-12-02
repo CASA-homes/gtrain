@@ -74,7 +74,7 @@ const Sel = <T extends string>({ label, value, set, options }: { label: string; 
 
 // ---- Milestone dates ---------------------------------------------------------------------------------------------
 const MS = [
-  ['release', 'Contract deadline'], ['pre', 'Preseason window'], ['draft', 'Draft day'], ['mid', 'Mid-season window'], ['fa', 'Free Agent Day'],
+  ['release', 'Contract deadline'], ['pre', 'Preseason window'], ['draft', 'Draft day'], ['mid', 'Mid-season window'],
 ] as const;
 type MsKey = (typeof MS)[number][0];
 
@@ -101,9 +101,9 @@ export function MilestonesPanel({ commish, release, dates, midWindow, window: wi
       edit: <label className="rp-f"><span>Contract deadline (Perth time)</span><input type="datetime-local" value={rel} onChange={(e) => setRel(e.target.value)} /></label>,
     },
     pre: {
-      what: <>The off-season transfer window. While it’s open, release clauses, free-agent signings and auctions move players straight away. Once the close date passes, deals still go through but the player moves at season’s end. Opens and closes automatically on these days (Perth time).</>,
-      when: <>{fmtDay(dates.preseason_open)} → {fmtDay(dates.preseason_close)}</>,
-      edit: <div className="rp-row2"><label className="rp-f"><span>Opens</span><input type="date" value={d.preseason_open} onChange={set('preseason_open')} /></label><label className="rp-f"><span>Closes</span><input type="date" value={d.preseason_close} onChange={set('preseason_close')} /></label></div>,
+      what: <>The off-season window. It opens on this day and closes on the contract deadline. While it’s open, release clauses and free agent signings move players straight away; unsigned players can be offered for by any club until the deadline. Player and pick trades happen any time, window or not.</>,
+      when: <>{fmtDay(dates.preseason_open)} → contract deadline{release ? ` (${new Date(release).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', timeZone: 'Australia/Perth' })})` : ''}</>,
+      edit: <label className="rp-f"><span>Opens</span><input type="date" value={d.preseason_open} onChange={set('preseason_open')} /></label>,
     },
     draft: {
       what: <>The national draft in the Draft Centre. Clubs draft within their remaining season-cap room.</>,
@@ -112,15 +112,10 @@ export function MilestonesPanel({ commish, release, dates, midWindow, window: wi
     },
     mid: {
       what: midWindow
-        ? <>An optional mid-season transfer window around the byes. While it’s open, release clauses move players straight away; outside it they move at season’s end. This is separate from the mid-season draft, which runs on its own whether the window is on or off.</>
-        : <>The mid-season transfer window is off, so release-clause deals made during the season move the player at season’s end. Turn it on to let clauses move players straight away between these dates. The mid-season draft is separate and runs either way.</>,
+        ? <>The mid-season window around the byes. It opens on Free Agent Day: unsigned redraft players become free agents and can be signed or poached, moving straight away. The mid-season draft runs in its middle week. With the transfer switch on, release clauses also move players straight away.</>
+        : <>Free agency (redraft players) and the mid-season draft run between these dates either way. The transfer switch is off, so release-clause deals made during the season move the player at the contract deadline. Turn it on to let clauses move players straight away in the window too.</>,
       when: midWindow ? <>{fmtDay(dates.mid_open)} → {fmtDay(dates.mid_close)}</> : <>Off · {fmtDay(dates.mid_open)} → {fmtDay(dates.mid_close)}</>,
       edit: <><Tog label="Mid-season transfer window" value={mw} set={setMw} help="Optional. When on, release clauses move players straight away between these dates." /><div className="rp-row2"><label className="rp-f"><span>Opens</span><input type="date" value={d.mid_open} onChange={set('mid_open')} /></label><label className="rp-f"><span>Closes</span><input type="date" value={d.mid_close} onChange={set('mid_close')} /></label></div></>,
-    },
-    fa: {
-      what: <>After the mid-season window ends, every unsigned player goes into free agency. Any club can then make offers on the Trademarket.</>,
-      when: fmtDay(dates.fa_day),
-      edit: <label className="rp-f"><span>Free Agent Day</span><input type="date" value={d.fa_day} onChange={set('fa_day')} /></label>,
     },
   };
   const b = body[tab];

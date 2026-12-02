@@ -35,11 +35,10 @@ const done = (err: string | null, ok: string): Res => { if (err) return { ok: fa
  *  delist and set the rookie slot. */
 export async function saveMilestones(v: { release: string | null; preseason_open: string; preseason_close: string; draft_day: string; mid_open: string; mid_close: string; fa_day: string; mid_window?: boolean }): Promise<Res> {
   if (!(await commish())) return { ok: false, message: 'Only the commish can set the milestone dates.' };
-  const d = { preseason_open: day(v.preseason_open), preseason_close: day(v.preseason_close), draft_day: day(v.draft_day), mid_open: day(v.mid_open), mid_close: day(v.mid_close), fa_day: day(v.fa_day) };
+  // The pre-season window closes on the contract deadline and Free Agent Day is the day the mid-season window opens.
+  const d = { preseason_open: day(v.preseason_open), preseason_close: day(v.preseason_close) ?? day(v.draft_day), draft_day: day(v.draft_day), mid_open: day(v.mid_open), mid_close: day(v.mid_close), fa_day: day(v.mid_open) };
   if (Object.values(d).some((x) => !x)) return { ok: false, message: 'Every date needs a day.' };
-  if (d.preseason_close! < d.preseason_open!) return { ok: false, message: 'The preseason window has to close after it opens.' };
   if (d.mid_close! < d.mid_open!) return { ok: false, message: 'The mid-season window has to close after it opens.' };
-  if (d.fa_day! < d.mid_close!) return { ok: false, message: 'Free Agent Day comes after the mid-season window closes.' };
   const rel = v.release ? new Date(v.release) : null;
   if (rel && Number.isNaN(rel.getTime())) return { ok: false, message: 'The contract deadline doesn’t look right.' };
   if (rel) {
