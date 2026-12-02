@@ -5,6 +5,14 @@ export interface PlayerStory { player: string; tag: 'Trade' | 'Off-field' | 'Inj
 
 export const PLAYER_NEWS: PlayerStory[] = [
   {
+    player: 'L. Neale', tag: 'Trade', date: '2026-12-02', title: 'Neale explains his Collingwood call',
+    body: 'The ex-Lion says Collingwood was the only Melbourne club he wanted once he decided to move as a free agent, with family the big driver, and West Coast was also in the mix for a while. He takes the No.6 and is expected to help fill the midfield hole Pendlebury left beside Nick Daicos. Bito’s Boys kept him off a 99 average, so a full-time Pies on-ball role keeps him a premium.',
+  },
+  {
+    player: 'I. Rankine', tag: 'Role', date: '2026-12-02', title: 'Rankine flying and picked for Origin',
+    body: 'Rankine has been added to South Australia’s squad for February’s AFL Origin clash and ran second in Adelaide’s 2km time trial behind Billy Dowling. Bodega Boys’ 99-average keeper is clearly in good nick heading into the new year.',
+  },
+  {
     player: 'Z. Butters', tag: 'Injury', date: '2026-12-01', title: 'Butters back under the knife',
     body: 'The Bulldogs’ mega-recruit had more surgery on his ankle last week after ongoing complications from the syndesmosis injury that ended his 2026 at Port in round 18. The club will build up his running after Christmas before he gets into a block of football training. Ram Dawgs’ 104-average keeper is losing a big chunk of his first summer at Whitten Oval, so round 1 isn’t a lock yet.',
   },
@@ -67,13 +75,5 @@ export const PLAYER_NEWS: PlayerStory[] = [
   {
     player: 'S. Robey', tag: 'Injury', date: '2026-11-19', title: 'Robey to rejoin main group after Christmas',
     body: 'Mark McVeigh says Robey’s knee surgery for the partial medial ligament tear he copped in round 20 went really well, and he should be running in the next few weeks. The plan is to integrate him with the main group after Christmas. A bit of pre-season lost, but Bito’s Boys’ young keeper looks on track for an early-season start.',
-  },
-  {
-    player: 'S. Darcy', tag: 'Injury', date: '2026-11-19', title: 'Darcy rehabbing in the US',
-    body: 'Darcy has headed to the United States to keep working on the ACL he ruptured in round 6. Bontempelli says he looks really good and the Dogs are optimistic about an early-season return, though no date has been set. Only six games in 2026, so NSW-ACT Academy will be watching his summer closely before banking on round 1 tons.',
-  },
-  {
-    player: 'S. Pendlebury', tag: 'Role', date: '2026-11-18', title: 'Pendlebury expects midfield minutes at Gold Coast',
-    body: 'Pendlebury says Collingwood wanted him to stay in 2027 and move into coaching, but he picked the Suns’ deal of two playing years then two coaching under Damien Hardwick. Roles haven’t been locked in yet, though he expects to spend most of his time in the middle. Not kept by his G-Train side, so he’s a cheap draft punt if that midfield time is real.',
   },
 ];
