@@ -5,6 +5,10 @@ export interface PlayerStory { player: string; tag: 'Trade' | 'Off-field' | 'Inj
 
 export const PLAYER_NEWS: PlayerStory[] = [
   {
+    player: 'W. Day', tag: 'Role', date: '2026-12-03', title: 'Day keeping contract talk quiet',
+    body: 'The Hawthorn free agent says he’ll keep negotiations private through 2027 and wants to focus on his body and a full pre-season first, with Adelaide, Port and Tasmania all reported to be circling. He’s also been named in South Australia’s AFL Origin squad. Ram Dawgs kept him on an 81 average, and a clean summer is what he needs after only 13 games in 2026.',
+  },
+  {
     player: 'L. Neale', tag: 'Trade', date: '2026-12-02', title: 'Neale explains his Collingwood call',
     body: 'The ex-Lion says Collingwood was the only Melbourne club he wanted once he decided to move as a free agent, with family the big driver, and West Coast was also in the mix for a while. He takes the No.6 and is expected to help fill the midfield hole Pendlebury left beside Nick Daicos. Bito’s Boys kept him off a 99 average, so a full-time Pies on-ball role keeps him a premium.',
   },
@@ -71,9 +75,5 @@ export const PLAYER_NEWS: PlayerStory[] = [
   {
     player: 'C. Warner', tag: 'Trade', date: '2026-11-21', title: 'Eagles bank extra first for Warner tilt',
     body: 'West Coast swapped pick 23 for North’s 2027 first-rounder, giving them two firsts next year, and it’s being read as ammo for a bid on Warner, who is a restricted free agent at the end of 2027. The Eagles wouldn’t talk specifics and no offer has been reported, with Tasmania also keen. Nothing changes for 2027 scoring, but keepers holding him should watch where he lands for 2028.',
-  },
-  {
-    player: 'S. Robey', tag: 'Injury', date: '2026-11-19', title: 'Robey to rejoin main group after Christmas',
-    body: 'Mark McVeigh says Robey’s knee surgery for the partial medial ligament tear he copped in round 20 went really well, and he should be running in the next few weeks. The plan is to integrate him with the main group after Christmas. A bit of pre-season lost, but Bito’s Boys’ young keeper looks on track for an early-season start.',
   },
 ];
