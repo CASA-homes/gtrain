@@ -5,6 +5,10 @@ export interface PlayerStory { player: string; tag: 'Trade' | 'Off-field' | 'Inj
 
 export const PLAYER_NEWS: PlayerStory[] = [
   {
+    player: 'C. Rozee', tag: 'Injury', date: '2026-12-04', title: 'Rozee back training at 80 per cent',
+    body: 'Port’s skipper is in full training after a UK procedure on the hamstring and nerve damage that cost him all but two games in 2026, but says he’s only around 80 per cent, missing top-end speed and power. He’s been named for SA’s Origin clash on 27 February and says he won’t play unless he’s 100 per cent, after Kane Cornes called it reckless. Serong So’Right kept him, and a clean run to round 1 matters more than Origin.',
+  },
+  {
     player: 'W. Day', tag: 'Role', date: '2026-12-03', title: 'Day keeping contract talk quiet',
     body: 'The Hawthorn free agent says he’ll keep negotiations private through 2027 and wants to focus on his body and a full pre-season first, with Adelaide, Port and Tasmania all reported to be circling. He’s also been named in South Australia’s AFL Origin squad. Ram Dawgs kept him on an 81 average, and a clean summer is what he needs after only 13 games in 2026.',
   },
@@ -71,9 +75,5 @@ export const PLAYER_NEWS: PlayerStory[] = [
   {
     player: 'D. Wilson', tag: 'Role', date: '2026-11-24', title: 'Wilson wins fourth straight Saints time trial',
     body: 'Wilson took out St Kilda’s time trial at Moorabbin again on Tuesday, making it four from four since he was drafted. Fresh off an 83 average in 2026, his tank is in great shape heading into a big summer for the Bodega Boys keeper.',
-  },
-  {
-    player: 'C. Warner', tag: 'Trade', date: '2026-11-21', title: 'Eagles bank extra first for Warner tilt',
-    body: 'West Coast swapped pick 23 for North’s 2027 first-rounder, giving them two firsts next year, and it’s being read as ammo for a bid on Warner, who is a restricted free agent at the end of 2027. The Eagles wouldn’t talk specifics and no offer has been reported, with Tasmania also keen. Nothing changes for 2027 scoring, but keepers holding him should watch where he lands for 2028.',
   },
 ];
