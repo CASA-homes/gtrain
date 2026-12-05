@@ -5,6 +5,10 @@ export interface PlayerStory { player: string; tag: 'Trade' | 'Off-field' | 'Inj
 
 export const PLAYER_NEWS: PlayerStory[] = [
   {
+    player: 'T. Green', tag: 'Injury', date: '2026-12-05', title: 'Green priced at a big discount',
+    body: 'AFL Fantasy prices are out and Green comes in at $725,000, a 30 per cent discount after the ACL he ruptured at training in February cost him all of 2026. NSW-ACT Academy kept him through the lost year, and a clean summer would make that Classic price look very cheap.',
+  },
+  {
     player: 'C. Rozee', tag: 'Injury', date: '2026-12-04', title: 'Rozee back training at 80 per cent',
     body: 'Port’s skipper is in full training after a UK procedure on the hamstring and nerve damage that cost him all but two games in 2026, but says he’s only around 80 per cent, missing top-end speed and power. He’s been named for SA’s Origin clash on 27 February and says he won’t play unless he’s 100 per cent, after Kane Cornes called it reckless. Serong So’Right kept him, and a clean run to round 1 matters more than Origin.',
   },
@@ -71,9 +75,5 @@ export const PLAYER_NEWS: PlayerStory[] = [
   {
     player: 'T. De Koning', tag: 'Injury', date: '2026-11-24', title: 'De Koning modified after shoulder surgery',
     body: 'The Saints have De Koning on a modified program while he rehabs off-season shoulder surgery, with the club expecting him to be training properly after Christmas. His average slid from 85 to 64 in 2026, so NSW-ACT Academy will want a full January out of him.',
-  },
-  {
-    player: 'D. Wilson', tag: 'Role', date: '2026-11-24', title: 'Wilson wins fourth straight Saints time trial',
-    body: 'Wilson took out St Kilda’s time trial at Moorabbin again on Tuesday, making it four from four since he was drafted. Fresh off an 83 average in 2026, his tank is in great shape heading into a big summer for the Bodega Boys keeper.',
   },
 ];
