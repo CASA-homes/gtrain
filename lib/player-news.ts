@@ -5,6 +5,14 @@ export interface PlayerStory { player: string; tag: 'Trade' | 'Off-field' | 'Inj
 
 export const PLAYER_NEWS: PlayerStory[] = [
   {
+    player: 'M. Murdock', tag: 'Role', date: '2026-12-07', title: 'Murdock tipped for bigger forward role',
+    body: 'West Coast are backing the second-year small forward to play deeper and carry real load in 2027, with the Eagles light on proven smalls and Jamie Cripps retiring. Murdock says he’s been picking Cripps’ brain on the craft after averaging 16 disposals, four tackles and a goal across 20 games. NSW-ACT Academy let him go after a 70 average, so he’s a handy late draft option if the role sticks.',
+  },
+  {
+    player: 'N. Madden', tag: 'Role', date: '2026-12-07', title: 'Giants back Madden as No.1 ruck',
+    body: 'After missing out on Tim English and Rowan Marshall, GWS have added ex-Blue Alex Mirkov as ruck support for Madden rather than a big-name rival. That leaves the job squarely with Madden heading into 2027. Fo’ Sheezel my Neezel kept him off a 68 average in nine games, and a full season as the main man is where the upside is.',
+  },
+  {
     player: 'T. Green', tag: 'Injury', date: '2026-12-05', title: 'Green priced at a big discount',
     body: 'AFL Fantasy prices are out and Green comes in at $725,000, a 30 per cent discount after the ACL he ruptured at training in February cost him all of 2026. NSW-ACT Academy kept him through the lost year, and a clean summer would make that Classic price look very cheap.',
   },
@@ -67,13 +75,5 @@ export const PLAYER_NEWS: PlayerStory[] = [
   {
     player: 'N. Wanganeen-Milera', tag: 'Injury', date: '2026-11-24', title: 'Nasiah back in full training early',
     body: 'Wanganeen-Milera is already doing full pre-season work at St Kilda after the hamstring strain that finished his 2026 in round 22. A clean summer is exactly what Pato’s Fantasy Team want from a keeper who averaged 105 last year.',
-  },
-  {
-    player: 'J. Sinclair', tag: 'Injury', date: '2026-11-24', title: 'Sinclair over his calf tear',
-    body: 'Sinclair has rejoined full training this week after a torn calf cost him the last eight games of 2026. He was still averaging 99 before it went, so Such Is Fyfe’s keeper looks set for a normal run at round 1.',
-  },
-  {
-    player: 'T. De Koning', tag: 'Injury', date: '2026-11-24', title: 'De Koning modified after shoulder surgery',
-    body: 'The Saints have De Koning on a modified program while he rehabs off-season shoulder surgery, with the club expecting him to be training properly after Christmas. His average slid from 85 to 64 in 2026, so NSW-ACT Academy will want a full January out of him.',
   },
 ];
