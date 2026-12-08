@@ -5,16 +5,20 @@ export interface PlayerStory { player: string; tag: 'Trade' | 'Off-field' | 'Inj
 
 export const PLAYER_NEWS: PlayerStory[] = [
   {
+    player: 'L. Duggan', tag: 'Injury', date: '2026-12-08', title: 'Duggan out for all of 2027',
+    body: 'The knee scope has turned into a PCL reconstruction, and West Coast confirmed Duggan will miss the whole 2027 season. He’s also stepped down as co-captain, saying he’d planned to hand it over anyway. Released by Bito’s Boys after a 75 average, he’s now one to leave off the draft board entirely.',
+  },
+  {
+    player: 'T. Green', tag: 'Role', date: '2026-12-08', title: 'Green named Giants co-captain',
+    body: 'GWS have handed Green the captaincy alongside Connor Idun to replace the departed Toby Greene, even though he missed all of 2026 with a ruptured ACL. He comes in at a discounted $725,000 in AFL Fantasy. NSW-ACT Academy kept him, and a clean summer leading the Giants’ midfield would make that price a steal.',
+  },
+  {
     player: 'M. Murdock', tag: 'Role', date: '2026-12-07', title: 'Murdock tipped for bigger forward role',
     body: 'West Coast are backing the second-year small forward to play deeper and carry real load in 2027, with the Eagles light on proven smalls and Jamie Cripps retiring. Murdock says he’s been picking Cripps’ brain on the craft after averaging 16 disposals, four tackles and a goal across 20 games. NSW-ACT Academy let him go after a 70 average, so he’s a handy late draft option if the role sticks.',
   },
   {
     player: 'N. Madden', tag: 'Role', date: '2026-12-07', title: 'Giants back Madden as No.1 ruck',
     body: 'After missing out on Tim English and Rowan Marshall, GWS have added ex-Blue Alex Mirkov as ruck support for Madden rather than a big-name rival. That leaves the job squarely with Madden heading into 2027. Fo’ Sheezel my Neezel kept him off a 68 average in nine games, and a full season as the main man is where the upside is.',
-  },
-  {
-    player: 'T. Green', tag: 'Injury', date: '2026-12-05', title: 'Green priced at a big discount',
-    body: 'AFL Fantasy prices are out and Green comes in at $725,000, a 30 per cent discount after the ACL he ruptured at training in February cost him all of 2026. NSW-ACT Academy kept him through the lost year, and a clean summer would make that Classic price look very cheap.',
   },
   {
     player: 'C. Rozee', tag: 'Injury', date: '2026-12-04', title: 'Rozee back training at 80 per cent',
@@ -59,10 +63,6 @@ export const PLAYER_NEWS: PlayerStory[] = [
   {
     player: 'S. Draper', tag: 'Injury', date: '2026-11-26', title: 'Sid Draper’s pre-season delayed by surgery',
     body: 'Adelaide’s young on-baller has had surgery to decompress the arteries behind his knees after soreness while running, and won’t be back running until the end of January. It’s another interrupted summer for the 2024 pick four, who didn’t play a senior game in 2026. Pato’s Fantasy Team shouldn’t bank on much from him early in 2027.',
-  },
-  {
-    player: 'L. Duggan', tag: 'Injury', date: '2026-11-25', title: 'Duggan sidelined after knee scope',
-    body: 'West Coast’s co-captain had an arthroscope on his knee over the off-season and will spend some time on the sidelines, with the Eagles still working through his timeline. Released by Bito’s Boys after averaging 75 in 2026, he’s a draft option to treat with caution until there’s a return date.',
   },
   {
     player: 'C. Nash', tag: 'Injury', date: '2026-11-25', title: 'Nash nearly cleared after neck surgery',
