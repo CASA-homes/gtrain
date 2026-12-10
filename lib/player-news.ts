@@ -5,6 +5,10 @@ export interface PlayerStory { player: string; tag: 'Trade' | 'Off-field' | 'Inj
 
 export const PLAYER_NEWS: PlayerStory[] = [
   {
+    player: 'W. Powell', tag: 'Role', date: '2026-12-10', title: 'Powell locks in at Suns to 2031',
+    body: 'Gold Coast have added two years to Powell’s deal, tying him to the club until the end of 2031 after a breakout 10th season that also earned him a spot in WA’s AFL Origin side. Muzza’s Murabito’s let him go after a 74.5 average across 20 games, so with DEF/MID status he’s a handy mid-round pick in the draft.',
+  },
+  {
     player: 'L. Duggan', tag: 'Injury', date: '2026-12-08', title: 'Duggan out for all of 2027',
     body: 'The knee scope has turned into a PCL reconstruction, and West Coast confirmed Duggan will miss the whole 2027 season. He’s also stepped down as co-captain, saying he’d planned to hand it over anyway. Released by Bito’s Boys after a 75 average, he’s now one to leave off the draft board entirely.',
   },
@@ -71,9 +75,5 @@ export const PLAYER_NEWS: PlayerStory[] = [
   {
     player: 'J. Waterman', tag: 'Injury', date: '2026-11-25', title: 'Waterman eased in on load management',
     body: 'The Eagles have Waterman on a managed load as he works back into the program, with full training hoped for later this week. Nothing alarming yet for a forward who played all 23 games in 2026 at a 72 average.',
-  },
-  {
-    player: 'N. Wanganeen-Milera', tag: 'Injury', date: '2026-11-24', title: 'Nasiah back in full training early',
-    body: 'Wanganeen-Milera is already doing full pre-season work at St Kilda after the hamstring strain that finished his 2026 in round 22. A clean summer is exactly what Pato’s Fantasy Team want from a keeper who averaged 105 last year.',
   },
 ];
