@@ -5,6 +5,10 @@ export interface PlayerStory { player: string; tag: 'Trade' | 'Off-field' | 'Inj
 
 export const PLAYER_NEWS: PlayerStory[] = [
   {
+    player: 'T. Nankervis', tag: 'Role', date: '2026-12-11', title: 'Nankervis hands back Tigers captaincy',
+    body: 'Nankervis has stepped down as Richmond captain after five seasons, saying the timing was right for him, the club and his family, but he’s committed to playing on in 2027. Tim Taranto is the front-runner to take the job. Bodega Boys released Nanks after an 81.8 average across 12 games, so he’s still a mid-round ruck option in the draft.',
+  },
+  {
     player: 'W. Powell', tag: 'Role', date: '2026-12-10', title: 'Powell locks in at Suns to 2031',
     body: 'Gold Coast have added two years to Powell’s deal, tying him to the club until the end of 2031 after a breakout 10th season that also earned him a spot in WA’s AFL Origin side. Muzza’s Murabito’s let him go after a 74.5 average across 20 games, so with DEF/MID status he’s a handy mid-round pick in the draft.',
   },
@@ -71,9 +75,5 @@ export const PLAYER_NEWS: PlayerStory[] = [
   {
     player: 'C. Nash', tag: 'Injury', date: '2026-11-25', title: 'Nash nearly cleared after neck surgery',
     body: 'Nash is back training with the Hawks and doing everything bar full contact after the neck surgery that ended his 2026 in August. He’s on track to be cleared for full training before Christmas. A Brayshaw Thing let him go, so a clean summer makes him a handy late midfield pick.',
-  },
-  {
-    player: 'J. Waterman', tag: 'Injury', date: '2026-11-25', title: 'Waterman eased in on load management',
-    body: 'The Eagles have Waterman on a managed load as he works back into the program, with full training hoped for later this week. Nothing alarming yet for a forward who played all 23 games in 2026 at a 72 average.',
   },
 ];
