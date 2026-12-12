@@ -5,6 +5,10 @@ export interface PlayerStory { player: string; tag: 'Trade' | 'Off-field' | 'Inj
 
 export const PLAYER_NEWS: PlayerStory[] = [
   {
+    player: 'J. Weddle', tag: 'Role', date: '2026-12-12', title: 'Weddle flying and trained up forward',
+    body: 'Fresh off a four-year extension to the end of 2030, Weddle won Hawthorn’s six-minute run ahead of Josh Ward and Dylan Moore, and has been spotted inside 50 alongside Ben King at training. He says the contract talks took up a lot of mental space after a tough 2026 that included a positional shift and a three-game ban. Ram Dawgs let him go after a 65 average, so keep an eye on where the Hawks settle him before spending a pick.',
+  },
+  {
     player: 'T. Nankervis', tag: 'Role', date: '2026-12-11', title: 'Nankervis hands back Tigers captaincy',
     body: 'Nankervis has stepped down as Richmond captain after five seasons, saying the timing was right for him, the club and his family, but he’s committed to playing on in 2027. Tim Taranto is the front-runner to take the job. Bodega Boys released Nanks after an 81.8 average across 12 games, so he’s still a mid-round ruck option in the draft.',
   },
@@ -71,9 +75,5 @@ export const PLAYER_NEWS: PlayerStory[] = [
   {
     player: 'S. Draper', tag: 'Injury', date: '2026-11-26', title: 'Sid Draper’s pre-season delayed by surgery',
     body: 'Adelaide’s young on-baller has had surgery to decompress the arteries behind his knees after soreness while running, and won’t be back running until the end of January. It’s another interrupted summer for the 2024 pick four, who didn’t play a senior game in 2026. Pato’s Fantasy Team shouldn’t bank on much from him early in 2027.',
-  },
-  {
-    player: 'C. Nash', tag: 'Injury', date: '2026-11-25', title: 'Nash nearly cleared after neck surgery',
-    body: 'Nash is back training with the Hawks and doing everything bar full contact after the neck surgery that ended his 2026 in August. He’s on track to be cleared for full training before Christmas. A Brayshaw Thing let him go, so a clean summer makes him a handy late midfield pick.',
   },
 ];
