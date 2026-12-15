@@ -5,6 +5,14 @@ export interface PlayerStory { player: string; tag: 'Trade' | 'Off-field' | 'Inj
 
 export const PLAYER_NEWS: PlayerStory[] = [
   {
+    player: 'N. Daicos', tag: 'Role', date: '2026-12-15', title: 'Daicos favourite for Pies captaincy',
+    body: 'Darcy Moore has handed back the Collingwood captaincy to focus on getting his body right, and Daicos is widely expected to take over, with fellow vice-captain Brayden Maynard also in the mix. Kane Cornes reckons the call could come this week, but the club hasn’t confirmed a date. Muzza’s Murabito’s kept him off a 116.6 average, and he’s a top-shelf premium with or without the armband.',
+  },
+  {
+    player: 'M. Holmes', tag: 'Injury', date: '2026-12-15', title: 'Holmes says ankle is behind him',
+    body: 'Holmes broke his ankle in July and reckons he was only about 80 per cent when he came back for Geelong’s finals, but he’s training with the Cats and says there are no lingering issues. He’s also raved about new teammates Jordan Ridley and Toby Greene. Ram Dawgs kept him off a 97 average, and a proper summer is just what they’d want to see.',
+  },
+  {
     player: 'J. Weddle', tag: 'Role', date: '2026-12-12', title: 'Weddle flying and trained up forward',
     body: 'Fresh off a four-year extension to the end of 2030, Weddle won Hawthorn’s six-minute run ahead of Josh Ward and Dylan Moore, and has been spotted inside 50 alongside Ben King at training. He says the contract talks took up a lot of mental space after a tough 2026 that included a positional shift and a three-game ban. Ram Dawgs let him go after a 65 average, so keep an eye on where the Hawks settle him before spending a pick.',
   },
@@ -63,14 +71,6 @@ export const PLAYER_NEWS: PlayerStory[] = [
   {
     player: 'S. Marshall', tag: 'Trade', date: '2026-12-01', title: 'Marshall chasing more footy at St Kilda',
     body: 'The ex-Lion says he left Brisbane for St Kilda to get more opportunity after just two games in 2026, and he finished fifth in the Saints’ time trial. He reckons he can play wing, half-back or half-forward. Fo’ Sheezel my Neezel kept him as a stash, and a regular spot would finally make him playable.',
-  },
-  {
-    player: 'K. Coleman', tag: 'Role', date: '2026-11-29', title: 'Coleman takes Long’s No.13 at Essendon',
-    body: 'The ex-Lion has Michael Long’s No.13 at the Bombers after being traded in on a four-year deal, and has been training since the early group returned this month. Essendon are keeping a close eye on a body that’s had an ACL, scopes, a hamstring and a concussion over three years. Bodega Boys kept him on a 66 average, so they need a clean run at half-back.',
-  },
-  {
-    player: 'S. Cumming', tag: 'Role', date: '2026-11-27', title: 'Cumming handed Cotchin’s No.9',
-    body: 'Richmond have pulled Trent Cotchin’s No.9 back out of the cupboard for Sam Cumming, who swaps from No.22 after a 14-game debut year interrupted by shoulder trouble. Cotchin gave it his blessing. A jumper doesn’t score points, but it shows where the Tigers rate him, and Ram Dawgs will hope a clean summer lifts that 59 average.',
   },
   {
     player: 'S. Draper', tag: 'Injury', date: '2026-11-26', title: 'Sid Draper’s pre-season delayed by surgery',
