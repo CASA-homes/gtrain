@@ -5,6 +5,14 @@ export interface PlayerStory { player: string; tag: 'Trade' | 'Off-field' | 'Inj
 
 export const PLAYER_NEWS: PlayerStory[] = [
   {
+    player: 'I. Heeney', tag: 'Off-field', date: '2026-12-16', title: 'Heeney, Warner facing civil claims',
+    body: 'Two women are reported to be suing Heeney, Chad Warner and the Swans for a combined $1 million over the Pullman Hotel incident in August. Police closed the matter last month without charges, the players have denied wrongdoing and nothing has been tested in court. Both are back at pre-season training, so there’s no reported change to availability for Muzza’s Murabito’s (Heeney, 106.4) or Such Is Fyfe (Warner, 92.6).',
+  },
+  {
+    player: 'C. Duff-Tytler', tag: 'Role', date: '2026-12-16', title: 'Duff-Tytler learning from Harry Taylor',
+    body: 'The young Eagles tall says Geelong great Harry Taylor, now a part-time consultant at West Coast, has been a big help with his game. He’s been working on his fitness and skills, and going head to head with Reuben Ginbey at training. Ram Dawgs kept him off a 44 average, so he’s still a slow burn with handy RUC/FWD status.',
+  },
+  {
     player: 'N. Daicos', tag: 'Role', date: '2026-12-15', title: 'Daicos favourite for Pies captaincy',
     body: 'Darcy Moore has handed back the Collingwood captaincy to focus on getting his body right, and Daicos is widely expected to take over, with fellow vice-captain Brayden Maynard also in the mix. Kane Cornes reckons the call could come this week, but the club hasn’t confirmed a date. Muzza’s Murabito’s kept him off a 116.6 average, and he’s a top-shelf premium with or without the armband.',
   },
@@ -49,10 +57,6 @@ export const PLAYER_NEWS: PlayerStory[] = [
     body: 'The Hawthorn free agent says he’ll keep negotiations private through 2027 and wants to focus on his body and a full pre-season first, with Adelaide, Port and Tasmania all reported to be circling. He’s also been named in South Australia’s AFL Origin squad. Ram Dawgs kept him on an 81 average, and a clean summer is what he needs after only 13 games in 2026.',
   },
   {
-    player: 'L. Neale', tag: 'Trade', date: '2026-12-02', title: 'Neale explains his Collingwood call',
-    body: 'The ex-Lion says Collingwood was the only Melbourne club he wanted once he decided to move as a free agent, with family the big driver, and West Coast was also in the mix for a while. He takes the No.6 and is expected to help fill the midfield hole Pendlebury left beside Nick Daicos. Bito’s Boys kept him off a 99 average, so a full-time Pies on-ball role keeps him a premium.',
-  },
-  {
     player: 'I. Rankine', tag: 'Role', date: '2026-12-02', title: 'Rankine flying and picked for Origin',
     body: 'Rankine has been added to South Australia’s squad for February’s AFL Origin clash and ran second in Adelaide’s 2km time trial behind Billy Dowling. Bodega Boys’ 99-average keeper is clearly in good nick heading into the new year.',
   },
@@ -67,10 +71,6 @@ export const PLAYER_NEWS: PlayerStory[] = [
   {
     player: 'L. Baker', tag: 'Injury', date: '2026-12-01', title: 'Baker slowed by low-grade hamstring',
     body: 'The Eagles co-captain has a low-grade hamstring strain and will be on a modified program until Christmas, with the club playing it safe and targeting full training in the new year. Released by A Brayshaw Thing after a 59 average, he’s only a late draft punt.',
-  },
-  {
-    player: 'S. Marshall', tag: 'Trade', date: '2026-12-01', title: 'Marshall chasing more footy at St Kilda',
-    body: 'The ex-Lion says he left Brisbane for St Kilda to get more opportunity after just two games in 2026, and he finished fifth in the Saints’ time trial. He reckons he can play wing, half-back or half-forward. Fo’ Sheezel my Neezel kept him as a stash, and a regular spot would finally make him playable.',
   },
   {
     player: 'S. Draper', tag: 'Injury', date: '2026-11-26', title: 'Sid Draper’s pre-season delayed by surgery',
