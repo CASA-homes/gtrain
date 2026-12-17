@@ -5,6 +5,18 @@ export interface PlayerStory { player: string; tag: 'Trade' | 'Off-field' | 'Inj
 
 export const PLAYER_NEWS: PlayerStory[] = [
   {
+    player: 'N. Wanganeen-Milera', tag: 'Role', date: '2026-12-17', title: 'Nas not fussed by contract noise',
+    body: 'Port and Adelaide are chasing Wanganeen-Milera hard, with Izak Rankine happily admitting he’s in his ear, but the Saints gun says the speculation doesn’t bother him and a new deal isn’t a priority right now. He’s leaving the talks to his manager while he gets through pre-season. Pato’s Fantasy Team kept him off a 105.4 average, and nothing changes for 2027.',
+  },
+  {
+    player: 'S. De Koning', tag: 'Role', date: '2026-12-17', title: 'De Koning back with a fresh mindset',
+    body: 'Geelong teammate Mark O’Connor says De Koning has come back with a different mindset after being dropped for the elimination final and linked to a trade. He’s in the last year of his deal, and Jordan Ridley’s arrival makes the Cats’ backline harder to crack. Fo’ Sheezel my Neezel let him go after a 56.9 average, so he’s a late draft flyer at best.',
+  },
+  {
+    player: 'D. Annable', tag: 'Role', date: '2026-12-17', title: 'Annable impressing at Lions training',
+    body: 'The young Brisbane midfielder impressed in a long, hot session before the Lions split for Christmas. It’s his second pre-season, and the first under new coach Cam Bruce. He’s Ram Dawgs’ rookie keeper after just three games in 2026, so he’s still a patience play, but the signs are good.',
+  },
+  {
     player: 'I. Heeney', tag: 'Off-field', date: '2026-12-16', title: 'Heeney, Warner facing civil claims',
     body: 'Two women are reported to be suing Heeney, Chad Warner and the Swans for a combined $1 million over the Pullman Hotel incident in August. Police closed the matter last month without charges, the players have denied wrongdoing and nothing has been tested in court. Both are back at pre-season training, so there’s no reported change to availability for Muzza’s Murabito’s (Heeney, 106.4) or Such Is Fyfe (Warner, 92.6).',
   },
@@ -63,17 +75,5 @@ export const PLAYER_NEWS: PlayerStory[] = [
   {
     player: 'Z. Butters', tag: 'Injury', date: '2026-12-01', title: 'Butters back under the knife',
     body: 'The Bulldogs’ mega-recruit had more surgery on his ankle last week after ongoing complications from the syndesmosis injury that ended his 2026 at Port in round 18. The club will build up his running after Christmas before he gets into a block of football training. Ram Dawgs’ 104-average keeper is losing a big chunk of his first summer at Whitten Oval, so round 1 isn’t a lock yet.',
-  },
-  {
-    player: 'H. Reid', tag: 'Injury', date: '2026-12-01', title: 'Reid working through shoulder contact',
-    body: 'West Coast say Reid is working through contact progressions on his shoulder and will be back at full training after Christmas. Nothing too alarming for Ram Dawgs, who kept him after a 78 average across all 23 games in 2026.',
-  },
-  {
-    player: 'L. Baker', tag: 'Injury', date: '2026-12-01', title: 'Baker slowed by low-grade hamstring',
-    body: 'The Eagles co-captain has a low-grade hamstring strain and will be on a modified program until Christmas, with the club playing it safe and targeting full training in the new year. Released by A Brayshaw Thing after a 59 average, he’s only a late draft punt.',
-  },
-  {
-    player: 'S. Draper', tag: 'Injury', date: '2026-11-26', title: 'Sid Draper’s pre-season delayed by surgery',
-    body: 'Adelaide’s young on-baller has had surgery to decompress the arteries behind his knees after soreness while running, and won’t be back running until the end of January. It’s another interrupted summer for the 2024 pick four, who didn’t play a senior game in 2026. Pato’s Fantasy Team shouldn’t bank on much from him early in 2027.',
   },
 ];
