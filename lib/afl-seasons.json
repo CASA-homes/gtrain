@@ -1,0 +1,27 @@
+{
+  "playerGamesSeason": 2026,
+  "seasons": {
+    "2026": {
+      "firstRound": 0,
+      "lastHomeAndAway": 24,
+      "finals": [
+        { "label": "WC", "clubs": 4 },
+        { "label": "QF/EF", "clubs": 8 },
+        { "label": "SF", "clubs": 4 },
+        { "label": "PF", "clubs": 4 },
+        { "label": "GF", "clubs": 2 }
+      ]
+    },
+    "2027": {
+      "firstRound": 1,
+      "lastHomeAndAway": 24,
+      "finals": [
+        { "label": "WC", "clubs": 4 },
+        { "label": "QF/EF", "clubs": 8 },
+        { "label": "SF", "clubs": 4 },
+        { "label": "PF", "clubs": 4 },
+        { "label": "GF", "clubs": 2 }
+      ]
+    }
+  }
+}

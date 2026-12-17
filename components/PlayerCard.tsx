@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 
+import { aflRound } from '@/lib/afl-rounds';
 import { aflSized } from '@/lib/photos';
 /** One 2026 game: round, opponent, venue, score, TOG %, CBA %, Q1–Q4 points, possessions by zone (D50, D-mid, A-mid, A50), heat map id. */
 export type CardGame = [number | null, string | null, string | null, number, number | null, number | null, number | null, number | null, number | null, number | null,
@@ -74,7 +75,6 @@ function PriceGraph({ price }: { price: PriceSeries }) {
 
 const tone = (s: number): [string, string] => s >= 120 ? ['#1f6b3a', '#fff'] : s >= 100 ? ['#4f9a5f', '#fff'] : s >= 80 ? ['#9ccb84', '#151a16'] : s >= 70 ? ['#d6e49a', '#151a16'] : s >= 50 ? ['#f1e8a8', '#151a16'] : ['#f3c2b9', '#7a1d12'];
 const pctTone = (p: number) => (p >= 80 ? '#1f6b3a' : p >= 60 ? '#4f9a5f' : p >= 40 ? '#b59a2a' : '#c4573f');
-const rnd = (r: number | null) => (r == null ? '' : r === 0 ? 'OR' : r >= 25 ? ['QF', 'SF', 'PF', 'GF'][Math.min(3, r - 25)] ?? `R${r}` : `R${r}`);
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
 function Card({ title, note, o, children }: { title: string; note?: string; o?: number; children: React.ReactNode }) {
@@ -87,6 +87,7 @@ function Card({ title, note, o, children }: { title: string; note?: string; o?: 
 }
 
 export function PlayerCard({ playerNo, games, prev, pct, lineName, poolNote, seasons, current, price }: CardProps) {
+  const rnd = (r: number | null) => aflRound(current, r);
   const [splitView, setSplitView] = useState<'pos' | 'opp'>('pos');
   const [ballView, setBallView] = useState<'where' | 'role'>('where');
   const [heatIdx, setHeatIdx] = useState(() => {

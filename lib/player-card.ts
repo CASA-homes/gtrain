@@ -1,10 +1,11 @@
 // Server-side inputs for the player card: per-game detail and percentile bars against the same line.
 import games from '@/lib/player-games.json';
 import type { CardGame, CardProps, PriceSeries } from '@/components/PlayerCard';
+import { aflRound, PLAYER_GAMES_SEASON } from '@/lib/afl-rounds';
 import { rateFromHist, valueTrend } from '@/lib/contracts';
 import type { Box, Line, PlayerRow, Ratings } from '@/lib/ratings';
 
-const CURRENT = 2026;
+const CURRENT = PLAYER_GAMES_SEASON;
 
 const G = (games as unknown as { players: Record<string, { g: CardGame[]; p: [string | null, string | null, number][] }> }).players;
 
@@ -19,7 +20,7 @@ const STATS: Record<Line, Stat[]> = {
 };
 const LINE_NAME: Record<Line, string> = { DEF: 'defender', MID: 'midfielder', RUC: 'ruck', FWD: 'forward' };
 
-const rnd = (r: number | null) => (r == null ? '' : r === 0 ? 'OR' : r >= 25 ? ['QF', 'SF', 'PF', 'GF'][Math.min(3, r - 25)] ?? `R${r}` : `R${r}`);
+const rnd = (r: number | null) => aflRound(CURRENT, r);
 
 /** Market value ($k) over time for the price graph. This season is match by match (valueTrend). Earlier seasons are
  *  estimates: his value going into each season and coming out of it, joined game by game. All time is one point per

@@ -4,6 +4,7 @@
 // rounds on its own until someone taps a round.
 import { useEffect, useRef, useState } from 'react';
 
+import { aflRound, PLAYER_GAMES_SEASON } from '@/lib/afl-rounds';
 import { aflSized } from '@/lib/photos';
 export type HeatGame = { round: number; opp: string; score: number; tog: number | null; heat: string | null };
 export type Honour = { year: number; premier: string; spoon: string | null; medal: string | null };
@@ -14,7 +15,7 @@ export interface FanData {
 }
 
 const TONE = (x: number): [string, string] => x >= 120 ? ['#1f6b3a', '#fff'] : x >= 100 ? ['#4f9a5f', '#fff'] : x >= 80 ? ['#9ccb84', '#151a16'] : x >= 70 ? ['#d6e49a', '#151a16'] : x >= 50 ? ['#f1e8a8', '#151a16'] : ['#f3c2b9', '#7a1d12'];
-const RND = (r: number) => (r === 0 ? 'OR' : r >= 25 ? (['QF', 'SF', 'PF', 'GF'][r - 25] ?? `R${r}`) : `R${r}`);
+const RND = (r: number) => aflRound(PLAYER_GAMES_SEASON, r);
 
 const CARDS = ['rookie', 'profile', 'heat'] as const;
 type Key = typeof CARDS[number];
