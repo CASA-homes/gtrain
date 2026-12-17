@@ -128,10 +128,10 @@ function RookieCard({ d }: { d: FanData['drever'] }) {
 const ROWS: [string, string, string, string, string, string][] = [
   ['Bailey Smith', 'MID · GEE', '4 yrs → 2030', 'No clause', '—', '$154k'], ['Nick Daicos', 'MID · COL', '5 yrs → 2031', 'High', '40.5k KT', '$162k'],
   ['Noah Anderson', 'MID · GCS', '4 yrs → 2030', 'No clause', '—', '$113k'], ['Max Hall', 'MID · STK', '3 yrs → 2029', 'Standard', '12.2k KT', '$81k'],
-  ['Harley Garcia', 'MID · STK', '4 yrs → 2030', 'Extended', '—', '$56k'], ['Lachie Whitfield', 'DEF · CAR', '1 yr → 2027', 'Pending FA', '—', '$69k'],
+  ['Hugo Garcia', 'MID · STK', '4 yrs → 2030', 'Extended', '—', '$56k'], ['Lachie Whitfield', 'DEF · CAR', '1 yr → 2027', 'Pending FA', '—', '$69k'],
   ['Izak Rankine', 'MID · ADE', '4 yrs → 2030', 'Standard', '12.6k KT', '$84k'], ['Darcy Wilmot', 'DEF · BRL', '3 yrs → 2029', 'No clause', '—', '$67k'],
-  ['Tim English', 'RUC · WBD', '2 yrs → 2028', 'Standard', '6.9k KT', '$47k'], ['Dan Wilson', 'MID · STK', '4 yrs → 2030', 'Rookie', '—', '$14k'],
-  ['Sam Bolton', 'MID · FRE', '2 yrs → 2028', 'High', '12.5k KT', '$50k'], ['Ethan Drever', 'MID · GWV', '1 yr → 2027', 'Draft', '—', '$32k'],
+  ['Tim English', 'RUC · WBD', '2 yrs → 2028', 'Standard', '6.9k KT', '$47k'], ['Darcy Wilson', 'MID · STK', '4 yrs → 2030', 'Rookie', '—', '$14k'],
+  ['Shai Bolton', 'MID · FRE', '2 yrs → 2028', 'High', '12.5k KT', '$50k'], ['Ethan Drever', 'MID · ESS', '1 yr → 2027', 'Draft', '—', '$32k'],
   ['Jarrod Berry', 'MID · BRL', '1 yr → 2027', 'Final year', '—', '$29k'], ['Tom Sparrow', 'MID · MEL', '2 yrs → 2028', 'No clause', '—', '$86k'],
 ];
 function Backdrop() {

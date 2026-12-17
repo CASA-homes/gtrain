@@ -1041,3 +1041,5 @@
 .rd-row span { color: var(--muted, #5b6b60); }
 .rd-row span:last-child { text-align: right; }
 @media (max-width: 560px) { .rd-row { grid-template-columns: 1fr auto; } .rd-row span:last-child { grid-column: 1 / -1; text-align: left; } }
+/* In a demo league, the demo guide steps aside while this tour is open. */
+body:has(.tour-card) :is(.dg, .dg-pill) { display: none; }

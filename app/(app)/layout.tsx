@@ -46,6 +46,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         )}
         {children}
       </main>
+      {demo && <span hidden data-demo-league />}
       {demo && <DemoGuide g={demo} anon={anon} />}
       {picking && !me.is_commish && !me.is_guest && myStatus === 'picking' && (
         <WelcomeCoach leagueId={lid} leagueName={leagues.find((l) => l.id === lid)?.name ?? 'your league'} club={mine?.name ?? null} listSize={(kcs as { list_size?: number } | null)?.list_size ?? 33} />
