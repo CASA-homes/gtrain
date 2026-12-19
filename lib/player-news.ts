@@ -5,8 +5,12 @@ export interface PlayerStory { player: string; tag: 'Trade' | 'Off-field' | 'Inj
 
 export const PLAYER_NEWS: PlayerStory[] = [
   {
-    player: 'N. Wanganeen-Milera', tag: 'Role', date: '2026-12-17', title: 'Nas not fussed by contract noise',
-    body: 'Port and Adelaide are chasing Wanganeen-Milera hard, with Izak Rankine happily admitting he’s in his ear, but the Saints gun says the speculation doesn’t bother him and a new deal isn’t a priority right now. He’s leaving the talks to his manager while he gets through pre-season. Pato’s Fantasy Team kept him off a 105.4 average, and nothing changes for 2027.',
+    player: 'A. Roberts', tag: 'Injury', date: '2026-12-19', title: 'Roberts set for full training in January',
+    body: 'Roberts had shoulder surgery after the injury that ended his 2026 and has been easing back into the Bombers’ summer program in a green non-contact cap. He says he’ll be straight into full training, no restrictions, when Essendon return from the Christmas break on 9 January. Good news for Muzza’s Murabito’s, who kept him off a 94.7 average.',
+  },
+  {
+    player: 'N. Wanganeen-Milera', tag: 'Role', date: '2026-12-19', title: 'Tasmania’s reported mega-offer for Nas',
+    body: 'Kane Cornes says Tasmania have put roughly $15 million over four or five years on the table for Wanganeen-Milera, with Geelong, Port and Adelaide also keen. Nas says he’s handled the noise before and footy is his escape, while the Saints and Devils haven’t commented. Pato’s Fantasy Team kept him off a 105.4 average, and none of it touches his 2027 at St Kilda.',
   },
   {
     player: 'S. De Koning', tag: 'Role', date: '2026-12-17', title: 'De Koning back with a fresh mindset',
@@ -67,10 +71,6 @@ export const PLAYER_NEWS: PlayerStory[] = [
   {
     player: 'W. Day', tag: 'Role', date: '2026-12-03', title: 'Day keeping contract talk quiet',
     body: 'The Hawthorn free agent says he’ll keep negotiations private through 2027 and wants to focus on his body and a full pre-season first, with Adelaide, Port and Tasmania all reported to be circling. He’s also been named in South Australia’s AFL Origin squad. Ram Dawgs kept him on an 81 average, and a clean summer is what he needs after only 13 games in 2026.',
-  },
-  {
-    player: 'I. Rankine', tag: 'Role', date: '2026-12-02', title: 'Rankine flying and picked for Origin',
-    body: 'Rankine has been added to South Australia’s squad for February’s AFL Origin clash and ran second in Adelaide’s 2km time trial behind Billy Dowling. Bodega Boys’ 99-average keeper is clearly in good nick heading into the new year.',
   },
   {
     player: 'Z. Butters', tag: 'Injury', date: '2026-12-01', title: 'Butters back under the knife',
