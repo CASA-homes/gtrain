@@ -1,4 +1,4 @@
-# AFL Fantasy 2027 positions, from afl.com.au "Fantasy 2027: every player, every position" (news/1645224).
+# AFL Fantasy 2027 positions, from afl.com.au "Fantasy 2027: every player, every position" (news/1645224). Re-checked 21 Dec 2026: +Soligo, Chesser, Ramsden, Busslinger.
 # CLUB|Full name|positions (D=DEF, M=MID, R=RUC, F=FWD)
 ADE|Wayne Milera|D
 ADE|Rory Laird|D
@@ -781,3 +781,7 @@ WBD|Louis Emmett|F/R
 WBD|Hudson O'Keeffe|F/R
 WBD|Tim English|R
 WBD|Caleb May|R
+ADE|Jake Soligo|M/F
+CAR|Campbell Chesser|M
+STK|Max Ramsden|F
+WBD|Jedd Busslinger|D
