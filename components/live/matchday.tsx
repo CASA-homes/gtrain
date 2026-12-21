@@ -444,11 +444,6 @@ function Selector({ game, games, onGame, rules, squad, initial, used, tied, club
           </label></div>}
           {/* Team panel: projected total, players on field, save state, then the actions. */}
           <section className={`sq-ctrl ${rules.key === 'cup' ? 'gold' : ''}`} aria-label="Your team">
-            <div className="sq-ctrl-nums">
-              <div><span className="rh-k">Projected</span><b className="rh-mono">{total}</b></div>
-              <div className="sq-ctrl-on"><span className="rh-k">On field</span><b className="rh-mono">{count}<small>/{need}</small></b>
-                <span className="sq-ctrl-meter" aria-hidden="true"><i style={{ width: `${Math.min(100, (count / Math.max(1, need)) * 100)}%` }} className={count >= need ? 'full' : ''} /></span></div>
-            </div>
             <div className="sq-ctrl-mid">
               <span className={`sq-ctrl-state ${dirty ? 'dirty' : initial ? 'saved' : 'unset'}`}>{dirty ? '● Unsaved changes' : initial ? '✓ Saved' : '○ Not saved yet'}</span>
               <button type="button" className={`sq-projtog ${showProj ? 'on' : ''}`} aria-pressed={showProj} onClick={toggleProj} title="Show projected scores on the field">

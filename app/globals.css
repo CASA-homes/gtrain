@@ -3495,3 +3495,15 @@ input.im-mini { width: 110px; cursor: text; }
 }
 .sq-ctrl { display: none; }
 @media (min-width: 1181px) { .sq-ctrl { display: flex; } }
+@media (min-width: 1181px) {
+  .sq-body.has-lu { grid-template-rows: auto auto auto 1fr; row-gap: 10px;
+    grid-template-areas: "lu mup ctrl" ". msg ." "check stack right" "check hint right"; }
+  .sq-body.has-lu .sq-leftcol { display: contents; }
+  .sq-body.has-lu .sq-leftcol > .sq-locks { grid-area: lu; align-self: stretch; margin: 0; }
+  .sq-body.has-lu .sq-check { grid-area: check; align-self: start; position: sticky; top: calc(var(--navh, 56px) + 8px); }
+  .sq-body.has-lu .sq-mup { align-self: stretch; padding: 6px 18px; }
+  .sq-body.has-lu .sq-mup-side .rh-mono { font-size: 28px; }
+  .sq-body.has-lu .sq-ctrl { align-self: stretch; justify-content: space-between; gap: 6px; padding: 8px 10px; }
+  .sq-ctrl-mid { padding-top: 0; border-top: 0; }
+  .sq-ctrl-btn { padding: 7px 6px; }
+}
