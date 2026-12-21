@@ -3507,3 +3507,9 @@ input.im-mini { width: 110px; cursor: text; }
   .sq-ctrl-mid { padding-top: 0; border-top: 0; }
   .sq-ctrl-btn { padding: 7px 6px; }
 }
+/* Emergencies: same portrait size and row height as the field rows */
+.bx-emgs .bx-row .ptr { width: 30px !important; height: 30px !important; }
+.bx-emgs .bx-row { padding: 3px 10px 3px 0; min-height: 38px; }
+.bx-emgs .bx-who { flex-direction: column; gap: 0; }
+.bx-emgs .bx-who b { font-size: 14px; }
+.bx-emgs .bx-emgrow { min-height: 38px; }
