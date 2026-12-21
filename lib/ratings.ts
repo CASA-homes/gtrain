@@ -216,6 +216,12 @@ export function buildRatings(rows: PlayerRow[], extra: PlayerRow[] = []): Map<nu
     return [l, top.length ? top.reduce((s2, x) => s2 + x, 0) / top.length : 0];
   }));
 
+  // Potential ladder per line: the average at the top 10%, 30%, 50% and 75% of that line's starters, then the last starter.
+  const cuts = new Map(LINES.map((l) => {
+    const top = [...sortedAvg.get(l)!].reverse().slice(0, STARTERS[l]);
+    return [l, top.length ? [0.1, 0.3, 0.5, 0.75, 1].map((q) => top[Math.max(0, Math.ceil(q * top.length) - 1)]) : []];
+  }));
+
   // Best line: highest percentile, scarcer line on ties.
   const lineOf = new Map(all.map((p) => {
     const avg = p.average ?? 0;
@@ -257,7 +263,7 @@ export function buildRatings(rows: PlayerRow[], extra: PlayerRow[] = []): Map<nu
       form: f === 'up' ? 16 : f === 'down' ? 6 : f === 'flat' ? 11 : 1,
       value,
       valueStars: starsFromValue(value),
-      potential: potential(p, lineBonus),
+      potential: potential(p, line, cuts.get(line)!),
       line, lineRank, lineBonus,
       lineEdge: Math.round((avg - benchmark.get(line)!) * 10) / 10,
       statusRisk,
@@ -333,23 +339,6 @@ const halfStar = (x: number) => Math.max(0.5, Math.min(5, Math.round(x * 2) / 2)
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 
 /**
- * Potential (0.5–5 stars). Where a player is heading, not where he is.
- *
- * Young players (23 and under, or in their first three seasons): a projected peak average, starred like ability.
- *   - Production: 60% season average + 40% his best quarter of games (role-limited kids still show their best),
- *     grown along the age curve to 26 (up to +35%).
- *   - Pedigree: what his pick typically becomes (top 5 ≈ 102, 6–10 ≈ 97, 11–20 ≈ 92, 21–40 ≈ 86, else 80),
- *     nudged by his junior scoring.
- *   - Production weight = 35% + 1% per 1.5 games (max 90%), so pedigree keeps a real say through the early years.
- *   - 5★ only for kids already scoring like it: 85+ line-adjusted, or 70+ at 20 and under.
- *   Pedigree floor for 22 and under who haven't had a full go (injured or out of the side): 4★ for top-12 picks with
- *   100+ junior numbers, top-40 picks with 115+ or top-5 picks; 3.5★ for top-20 picks, 95+ juniors, a 130+ junior game or a 100+ AFL game.
- * Prime (24–27): current ability, with a little extra if he's still climbing.
- * 28+: current ability less an age drop (29 −0.5, 30–32 −1, 33+ −1.5).
- * Proven ceiling, under 30: two of his last four full seasons at 100+ (line-adjusted) keeps him at 4.5★ or better, 110+ at 5★,
- * so one down year in his mid-20s doesn't sink his potential. From 30, regression takes over.
- */
-/**
  * Projected peak for a young player: his 2026 level (blended with his last 10 full games, so a strong back half
  * counts), plus some momentum if he's improved season on season, grown along the age curve to 26 (capped at +15%).
  * Needs 10+ games in 2026; returns null otherwise.
@@ -388,68 +377,118 @@ function draftPotential(d: Draftee, a: number): number {
   return halfStar(Math.min(4.5, abilityStars(base + junior + ROLE_ADJ[d.role] + older)));
 }
 
-export function potential(p: Pick<PlayerRow, 'full_name' | 'birth_date' | 'draft_pick' | 'draft_year' | 'career_games' | 'hist' | 'average' | 'games_log'>, lineBonus = 0): number | null {
-  const dr = p.full_name ? DRAFTEES.get(p.full_name.toLowerCase()) : undefined;
-  if (dr && !(p.hist ?? []).some((h) => h[1] > 0)) return draftPotential(dr, age(p.birth_date) ?? (dr.kind === 'rookie' ? 18 : 18));
-  const a = age(p.birth_date);
-  if (a == null) return null;
-  const hist = (p.hist ?? []).filter((h) => h[1] > 0);
-  const full = hist.filter((h) => h[1] >= 5);
-  const cg = p.career_games ?? 0;
+/**
+ * Potential (0.5–5 stars): where a player is heading, graded on his own line. Stars come from where his projected
+ * peak would rank among that line's starters league-wide (top 10% → 5, top 30% → 4.5,
+ * top half → 4, top 75% → 3.5, a starter → 3, then 2.5/2/1.5 every 6 points below). A defender is graded against
+ * defenders and a forward against forwards, so no line bonus is stacked on top.
+ *
+ * Projected peak (23 and under, or 25 and under with three seasons or fewer; rucks 27 and under):
+ *   - Base: his 2026 average, plus a share of his best quarter of games. The share shrinks with experience
+ *     (35% for a kid, 10% by 100 games, and less again when he's played under 20 games this year): a role-limited kid's best games say a lot, a 110-gamer's say little.
+ *   - A disrupted year (8+ points down) is met halfway by his best full season of the last two; a small drop is a
+ *     plateau and earns no credit for his best games.
+ *   - Growth along the age curve to 26 (28 for rucks, who peak later), scaled by trend: gaining 5+ points a season
+ *     over the last two seasons (10+ games each) earns full growth, flat earns half, going backwards a quarter;
+ *     one season in, or after a disrupted year, three-quarters.
+ *   - Pedigree (where he was picked, his junior scoring) can lift a kid until about 100 games, up to 4★ and never
+ *     past it, and never drags down one who's already scoring.
+ * Prime (24–27): his last two full seasons (70/30), plus half a star for a player still clearly climbing (24–25).
+ * 28+: the same level less an age drop (29 −0.5, 30–32 −1, 33+ −1.5); rucks start dropping two years later.
+ * Gates, so potential is earned, not imagined:
+ *   - 5★ needs a full season (10+ games) already halfway between the 4.5★ and 5★ marks on his line (about 95 for a
+ *     defender, 101 for a midfielder).
+ *   - 4.5★ needs a full season at 3.5★ level, or a top-5 pick 21 and under who hasn't had a full go.
+ * Pedigree floor (22 and under, under 40 games or under 12 this year): 4★ top-5 picks or top-12 with 100+ juniors;
+ * 3.5★ top-20 picks, 95+ juniors or a 100+ AFL game.
+ */
+export type Cuts = number[];   // averages at 5, 4.5, 4, 3.5, 3 stars for a line, high to low
+const STEPS = [5, 4.5, 4, 3.5, 3];
+/** Stars for an average on a line's ladder. */
+export function lineStars(avg: number, cuts: Cuts): number {
+  for (let i = 0; i < cuts.length; i++) if (avg >= cuts[i]) return STEPS[i];
+  const below = cuts[cuts.length - 1] - avg;
+  return halfStar(3 - 0.5 * Math.ceil(below / 6));
+}
 
-  // Current ability: 2026 weighted 60%, 2025 30%, 2024 10%
+export function potential(p: Pick<PlayerRow, 'full_name' | 'birth_date' | 'draft_pick' | 'draft_year' | 'career_games' | 'hist' | 'average' | 'games_log'>, line: Line, cuts: Cuts): number | null {
+  const dr = p.full_name ? DRAFTEES.get(p.full_name.toLowerCase()) : undefined;
+  if (dr && !(p.hist ?? []).some((h) => h[1] > 0)) return draftPotential(dr, age(p.birth_date) ?? 18);
+  const a = age(p.birth_date);
+  if (a == null || !cuts.length) return null;
+  const ruck = line === 'RUC';
+  const hist = (p.hist ?? []).filter((h) => h[1] > 0);
+  const full = hist.filter((h) => h[1] >= 10);
+  const cg = p.career_games ?? 0;
+  const stars = (x: number) => lineStars(x, cuts);
+
+  // Current level: 2026 weighted 60%, 2025 30%, 2024 10% (seasons of 3+ games).
   const w: Record<number, number> = { [SEASON_NOW]: 0.6, [SEASON_NOW - 1]: 0.3, [SEASON_NOW - 2]: 0.1 };
   let num = 0, den = 0;
   for (const [y, g, f] of hist) if (w[y] && g >= 3) { num += w[y] * f; den += w[y]; }
-  // Scarce-line players' current ability is judged on the midfield scale (see buildRatings).
-  const C = abilityStars((den ? num / den : p.average ?? 0) + lineBonus);
+  const level = den ? num / den : p.average ?? 0;
+  const C = stars(level);
 
-  if (a <= 23 || (hist.length <= 3 && a <= 25)) {
-    // Young players are projected to a peak average, then starred like ability. Two views, blended:
-    //   Production: what he's shown (season average plus his best quarter of games, since a kid stuck in a
-    //   half-forward or wing role still shows what he can do in his best games), grown along the age curve to 26.
-    //   Pedigree: what a pick of his number (and his junior scoring) typically becomes.
-    // Production earns more weight with every game, but pedigree keeps a say until 150+ games: plenty of stars
-    // (Butters: 57, 61, 75, 86, then 100) don't score big until their fourth or fifth season.
+  // What he's already shown: best full season, for the gates and the proven ceiling.
+  const bestFull = full.length ? Math.max(...full.map((h) => h[2])) : 0;
+  const gate = (s: number) => {
+    if (s >= 5 && !(bestFull >= (cuts[0] + cuts[1]) / 2)) s = 4.5;
+    if (s >= 4.5 && !(bestFull >= cuts[3] || (a <= 21 && (p.draft_pick ?? 99) <= 5 && cg < 40))) s = 4;
+    return s;
+  };
+
+  if (a <= 23 || (hist.length <= 3 && a <= (ruck ? 27 : 25))) {
     const log26 = (p.games_log ?? []).filter((g) => g[1] != null && (g[2] ?? 100) >= 50).map((g) => g[1] as number);
-    const avgNow = full.length ? full[full.length - 1][2] : hist.length ? hist[hist.length - 1][2] : 0;
-    const best = [...log26].sort((x, y) => y - x).slice(0, Math.max(1, Math.round(log26.length / 4)));
-    const upside = log26.length >= 6 ? best.reduce((x, y) => x + y, 0) / best.length : avgNow;
+    const lastSeason = hist.filter((h) => h[1] >= 5).pop();
+    const avgNow = lastSeason?.[2] ?? 0;
+    const bestQ = [...log26].sort((x, y) => y - x).slice(0, Math.max(1, Math.round(log26.length / 4)));
+    const upside = log26.length >= 6 ? bestQ.reduce((x, y) => x + y, 0) / bestQ.length : avgNow;
+    // A short season's best games are a small sample: scale the share down under 20 games.
+    const wUp = clamp(0.35 - cg / 400, 0.1, 0.35) * Math.min(1, log26.length / 20);
+    // One down year doesn't wipe out what he showed the year before: meet his best recent full season halfway.
+    const bestRecent = Math.max(0, ...full.filter((h) => h[0] >= SEASON_NOW - 1).map((h) => h[2]));
+    // Trend: points gained a season over the last two (or one) seasons. +5 a season earns full growth, flat half.
+    const seasons = hist.filter((h) => h[1] >= 10 && h[0] >= SEASON_NOW - 2);
+    const d = seasons.length >= 2 ? (seasons[seasons.length - 1][2] - seasons[0][2]) / (seasons[seasons.length - 1][0] - seasons[0][0]) : 0;
+    // A big drop (8+) reads as a disrupted year, met halfway. A small drop is a real plateau: no credit for his best games.
+    const disrupted = bestRecent - avgNow >= 8;
+    // One season in: trend unknown, so most of the growth. A disrupted year doesn't count against the trend.
+    const trend = disrupted || seasons.length < 2 ? 0.75 : clamp(0.5 + d / 10, 0.25, 1);
+    const form = disrupted ? (avgNow + bestRecent) / 2 : avgNow;
+    const up = d < 0 && !disrupted ? 0 : wUp;
+    const base = (1 - up) * form + up * Math.max(form, upside);
     let growth = 1;
-    for (let x = a; x <= 26; x++) growth *= Math.max(1, curve(x));
-    const prod = (0.6 * avgNow + 0.4 * upside) * Math.min(1.35, growth);
+    for (let x = a; x <= (ruck ? 28 : 26); x++) growth *= Math.max(1, ruck ? Math.max(1, curve(x - 2)) : curve(x));
+    const peak = base * (1 + (Math.min(1.3, growth) - 1) * trend);
     const pick0 = p.draft_pick ?? 99;
-    const [jfp0] = (JUNIOR_FP as Record<string, number[]>)[p.full_name ?? ''] ?? [0];
+    const [jfp0, jmax] = (JUNIOR_FP as Record<string, number[]>)[p.full_name ?? ''] ?? [0, 0];
     const pedigree = (pick0 <= 5 ? 102 : pick0 <= 10 ? 97 : pick0 <= 20 ? 92 : pick0 <= 40 ? 86 : 80) + (jfp0 ? clamp((jfp0 - 95) * 0.25, -6, 8) : 0);
-    const wProd = avgNow ? clamp(0.35 + cg / 150, 0.35, 0.9) * Math.min(1, cg / 10) : 0;
-    // Five stars is kept for kids already scoring like it's coming: 85+ line-adjusted, or 70+ at 20 and under.
-    const P = Math.min(avgNow + lineBonus >= 85 || (a <= 20 && avgNow >= 70) ? 5 : 4.5, abilityStars(wProd * prod + (1 - wProd) * pedigree + lineBonus));
-    const pk = projectedPeak(p);
-    // Pedigree floor (22 and under who haven't had a full go yet: under 40 career games or under 12 this year).
-    // Stars are about who could become a great scorer; a quiet, injury-hit or out-of-the-side start doesn't take that away.
-    //   4★   top-12 pick with a 100+ junior average, a top-40 pick with 115+, or a top-5 pick
-    //   3.5★ top-20 pick, a 95+ junior average, a 130+ junior game (from an 80+ average), or a 100+ AFL game this year
-    const [jfp, jmax] = (JUNIOR_FP as Record<string, number[]>)[p.full_name ?? ''] ?? [0, 0];
-    const pick = p.draft_pick ?? 99;
+    // Pedigree is on the midfield scale, so scale it onto this line: same rank among MIDs as among this line.
+    const ped = pedigree * (cuts[2] / 95);
+    const wProd = avgNow ? clamp(cg / 100, 0.35, 1) : 0;
+    // Pedigree can lift a kid who hasn't shown it yet, but never drags down one who already has.
+    const proj = Math.max(peak, wProd * peak + (1 - wProd) * ped);
     const thisYr = hist.find((h) => h[0] === SEASON_NOW)?.[1] ?? 0;
     const spike = (p.games_log ?? []).some((g) => (g[1] ?? 0) >= 100);
     const underused = cg < 40 || thisYr < 12;
     const floor = a > 22 || !underused ? 0
-      : (pick <= 12 && jfp >= 100) || (pick <= 40 && jfp >= 115) || pick <= 5 ? 4
-      : pick <= 20 || jfp >= 95 || (jmax >= 130 && jfp >= 80) || spike ? 3.5 : 0;
-    return halfStar(Math.max(P, C, floor, pk ? abilityStars(pk + lineBonus) : 0));
+      : pick0 <= 5 || (pick0 <= 12 && jfp0 >= 100) ? 4
+      : pick0 <= 20 || jfp0 >= 95 || (jmax >= 130 && jfp0 >= 80) || spike ? 3.5 : 0;
+    // Pedigree on its own tops out at 4★: past that, he has to show it.
+    const fromPedigree = stars(proj) > stars(peak) ? Math.min(4, stars(proj)) : stars(proj);
+    return halfStar(Math.max(gate(Math.max(fromPedigree, C)), floor));
   }
-  // Proven ceiling (under 30): an established player who's already shown it keeps that potential through one down
-  // year. Two of his last four full seasons (10+ games) at 100+ line-adjusted = at least 4.5★; two at 110+ = 5★.
-  const recentFull = full.filter((h) => h[1] >= 10 && h[0] >= SEASON_NOW - 3).map((h) => h[2] + lineBonus).sort((x, y) => y - x);
-  const proven = a >= 30 || recentFull.length < 2 ? 0 : recentFull[1] >= 110 ? 5 : recentFull[1] >= 100 ? 4.5 : 0;
-  if (a <= 27) {
-    const slope = full.length >= 2 ? full[full.length - 1][2] - full[full.length - 2][2] : 0;
-    const pk = a <= 25 ? projectedPeak(p) : null;
-    return halfStar(Math.max(C + (a <= 26 ? clamp(slope / 20, 0, 0.5) : 0), pk ? abilityStars(pk + lineBonus) : 0, proven));
+  // Prime and beyond: judged on his last two full seasons (70/30), so a breakout year counts.
+  const last2 = full.filter((h) => h[0] >= SEASON_NOW - 2).slice(-2);
+  const lvl = last2.length === 2 ? 0.7 * last2[1][2] + 0.3 * last2[0][2] : last2.length ? last2[0][2] : level;
+  if (a <= (ruck ? 29 : 27)) {
+    const slope = last2.length === 2 ? last2[1][2] - last2[0][2] : 0;
+    const climb = a <= 25 && slope >= 5 ? 0.5 : 0;
+    return halfStar(gate(Math.min(stars(lvl) + climb, Math.max(4.5, stars(lvl)))));
   }
-  const drop = a === 28 ? 0 : a === 29 ? 0.5 : a <= 32 ? 1 : 1.5;
-  return halfStar(Math.max(C - drop, proven));
+  const old = ruck ? a - 2 : a;
+  const drop = old <= 28 ? 0 : old === 29 ? 0.5 : old <= 32 ? 1 : 1.5;
+  return halfStar(stars(lvl) - drop);
 }
 
 // ---------------------------------------------------------------- team level

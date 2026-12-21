@@ -51,6 +51,7 @@ const TERMS: [string, string, React.ReactNode][] = [
   ['soft-cap', 'Soft cap (season cap)', 'The most your whole list can cost during the season, once draftees and signings are added.'],
   ['deficit', 'Deficit', 'How far over the keeper cap a club may go at the deadline. The overage comes off next season’s cap and costs KT.'],
   ['market-value', 'Market value', 'A player’s price, worked out from his last 30 games with recent games counting more. Contracts, clauses and shares are all priced from it.'],
+  ['potential', 'Potential (stars)', 'Where a player is heading, graded against his own line (defenders against defenders, forwards against forwards). Built from his 2026 scoring, his trend, his age and, for young players, where he was picked. 5 stars needs an elite season already on the board.'],
   ['contract', 'Contract', 'One to five years at a set salary. Longer deals cost less each season.'],
   ['home-grown', 'Home-grown discount', 'A discount on extensions for players your club drafted or developed (20% in the standard rules).'],
   ['release-clause', 'Release clause', 'The KT a rival must pay to buy your contracted player. Standard is the default; High is harder to trigger but costs 20% more salary; no clause means he can’t be bought but costs 40% more salary.'],
