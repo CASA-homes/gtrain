@@ -23,7 +23,7 @@ export function Portrait({ club, size = 36, shape = 'round', ring = true, holo, 
       <svg viewBox="0 0 40 40" width="100%" height="100%" style={{ display: 'block', borderRadius: radius }} preserveAspectRatio="xMidYMid slice">
         {g ? guernseyBody(g) : <rect width="40" height="40" fill="#d9ddd6" />}
         {g && <path d="M13 0 L20 9 L27 0Z" fill={neck} />}
-        <svg x="3" y="5" width="34" height="35" viewBox="0 0 200 210" preserveAspectRatio="xMidYMax meet"><path d={SIL} fill="#0b1210" fillOpacity=".94" /></svg>
+        <svg x="3" y="5" width="34" height="35" viewBox="0 0 200 210" preserveAspectRatio="xMidYMax meet"><path d={SIL} fill="#0b1210" fillOpacity=".94" stroke="#ffffff" strokeOpacity=".55" strokeWidth="7" strokeLinejoin="round" paintOrder="stroke" /></svg>
         {no != null && n >= 22 && <text x="20" y="34.5" textAnchor="middle" fontSize={no >= 10 ? 8.5 : 9.5} fontWeight="900" fill="#fff" fontFamily="var(--font), system-ui, sans-serif">{no}</text>}
       </svg>
       {holo && <i className="ptr-foil holo-anim" style={{ borderRadius: radius, background: holo.sweep, backgroundSize: '280% 280%' }} />}
