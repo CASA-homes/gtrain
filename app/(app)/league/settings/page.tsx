@@ -11,6 +11,7 @@ import { getContracts } from '@/lib/contracts';
 import { StatsSources } from '@/components/StatsSources';
 import { InviteCoaches } from '@/components/InviteCoaches';
 import { LeagueCoaches } from '@/components/LeagueCoaches';
+import { LeagueClubs } from '@/components/league/LeagueClubs';
 import { createClient } from '@/lib/supabase/server';
 import { getPlan, isSiteAdmin, PRO_PER_COACH } from '@/lib/plan';
 import { LeagueBankPanel } from '@/components/league/LeagueBankPanel';
@@ -40,6 +41,7 @@ export default async function LeagueSettingsPage() {
   const statsCompare = me?.is_commish ? ((await (await createClient()).rpc('stats_compare', { p_season: statsSeason })).data ?? null) : null;
   const joinAdmin = me?.is_commish ? ((await (await createClient()).rpc('join_admin')).data ?? null) : null;
   const coaches = me?.is_commish ? ((await (await createClient()).rpc('league_coaches')).data ?? null) : null;
+  const draftOpen = me?.is_commish && !profile.legacy ? !!(await (await createClient()).rpc('league_draft_open')).data : false;
   const holders = new Set(league.picks.map((p) => p.owner_team_id));
   const teams = league.teams.filter((t) => holders.has(t.id)).map((t) => ({ id: t.id, name: t.name }));
   return (
@@ -89,6 +91,10 @@ export default async function LeagueSettingsPage() {
         {coaches && <LeagueCoaches rows={coaches} clubs={league.teams.map((t) => ({ id: t.id, name: t.name }))} />}
         <span id="coaches" style={{ display: 'block', height: 0, scrollMarginTop: 80 }} aria-hidden="true" />
         {joinAdmin && <InviteCoaches admin={joinAdmin} />}
+        {draftOpen && <LeagueClubs clubs={league.teams.filter((t) => !(t as { is_guest?: boolean }).is_guest).map((t) => {
+          const c = (coaches as { team_id: number | null; name: string | null; email: string; status: string }[] | null)?.find((r) => r.team_id === t.id && r.status === 'member');
+          return { id: t.id, name: t.name, coach: c ? (c.name ?? c.email) : null };
+        })} />}
         {me?.is_commish && !profile.legacy && (
           <section className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <h2 className="h2" style={{ fontSize: 18 }}>Squad setup</h2>

@@ -3295,3 +3295,12 @@ input.im-mini { width: 110px; cursor: text; }
 .ss-keys li.next > details > summary > span > b::after, .ss-keys li.next > .ss-row > span > b::after { content: 'Next'; margin-left: 6px; font: 700 9.5px var(--font); text-transform: uppercase; background: var(--ink); color: #fff; padding: 1px 6px; border-radius: 5px; vertical-align: 1px; }
 .ss-keys .ss-what li { display: list-item; padding: 0; border: 0; grid-template-columns: none; }
 .ss-keys .ss-what b { font: 600 13px var(--font); }
+
+/* Start wizard › season timeline on the last step */
+.st-tl { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 14px 0; text-align: left; }
+.st-tl ol { list-style: none; margin: 8px 0 0; padding: 0 0 0 14px; border-left: 2px solid #dfe5dc; }
+.st-tl li { position: relative; display: grid; grid-template-columns: 112px 1fr; gap: 8px; padding: 5px 0; font-size: 13.5px; }
+.st-tl li::before { content: ''; position: absolute; left: -20px; top: 10px; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid #9fb3a2; }
+.st-tl li.now::before { background: #2f7d4f; border-color: #2f7d4f; }
+.st-tl li b { font-weight: 700; }
+.st-tl li span { color: var(--muted); }

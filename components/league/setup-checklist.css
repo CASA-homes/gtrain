@@ -1,0 +1,19 @@
+/* League home › setup checklist */
+.sc-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin: 14px 0; }
+.sc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.sc-top h2 { margin: 0; font: 900 26px/1 var(--display); text-transform: uppercase; color: var(--khq-sage, #2f5d46); }
+.sc-prog { font: 600 13px var(--font); color: #1f6b3a; }
+.sc-bar { height: 8px; border-radius: 5px; background: #e7ece5; margin: 10px 0 6px; overflow: hidden; }
+.sc-bar i { display: block; height: 100%; background: #2f7d4f; }
+.sc-steps { list-style: none; margin: 0; padding: 0; }
+.sc-steps li { display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.sc-ck { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 700 13px var(--font); border: 2px solid var(--line); color: var(--muted); }
+.sc-steps li.done .sc-ck { background: #2f7d4f; border-color: #2f7d4f; color: #fff; }
+.sc-steps li.now .sc-ck { border-color: #c09a4b; color: #80622a; }
+.sc-steps b { display: block; font-size: 14.5px; }
+.sc-steps li.done b { color: var(--muted); text-decoration: line-through; }
+.sc-steps b em { font-style: normal; font-size: 11.5px; font-weight: 700; color: #b3402e; background: #fbe6e1; border-radius: 20px; padding: 2px 8px; margin-left: 6px; }
+.sc-steps small { color: var(--muted); font-size: 13px; }
+.sc-go { font: 600 13px var(--font); padding: 8px 14px; border-radius: 10px; background: var(--khq-sage, #2f5d46); color: #fff; text-decoration: none; white-space: nowrap; }
+.sc-go.alt { background: #eef1ec; color: var(--ink); }
+.sc-foot { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }

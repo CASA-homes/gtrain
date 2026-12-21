@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react';
 import { KeeperMark } from '@/components/KeeperMark';
 import { createLeague, type LeagueRules } from './actions';
 import { setSetupMode } from '@/app/(app)/league/setup/actions';
+import { DEFAULT_RULES } from '@/lib/league-rules';
 
 const SIZES = [6, 8, 10, 12, 14];
 /** The standard keeper rules (G-Train's). */
@@ -182,11 +183,34 @@ export function StartWizard({ defaultCoach }: { defaultCoach: string }) {
           <p className="st-hint">{mode === 'picks'
             ? 'Coaches pick their club when they join and you approve them. Then they tick their squad off the AFL list, and you sign each one off on the squad board.'
             : 'Coaches pick their club when they join, and you approve them. Set your draft order in the draft centre. You can change everything later in league settings.'}</p>
+          <div className="st-tl" aria-label="Your season">
+            <span className="eyebrow">Your season</span>
+            <ol>
+              {timeline(draftAt ? fromPerthInput(draftAt) : null).map((t) => (
+                <li key={t.what} className={t.now ? 'now' : ''}><b>{t.when}</b><span>{t.what}</span></li>
+              ))}
+            </ol>
+            <p className="st-hint" style={{ margin: '8px 0 0' }}>Change any date in League settings › Milestones. New to keeper leagues? <a href="/help" target="_blank" rel="noreferrer">Read the glossary</a>.</p>
+          </div>
           <a className="lg-btn" style={{ background: 'var(--khq-sage-deep)' }} href={`/auth/enter?l=${made.leagueId}${mode === 'picks' ? '&next=/league/setup' : mode === 'draft' ? '&next=/draft/centre' : ''}`}>{mode === 'picks' ? 'Pick your own squad' : mode === 'draft' ? 'Go to the draft centre' : 'Go to your clubhouse'}</a>
         </>}
       </div>
     </main>
   );
+}
+
+/** The season at a glance for the last setup step. Round 1 is the first game of the 2027 AFL season. */
+function timeline(draftIso: string | null) {
+  const d = DEFAULT_RULES.dates;
+  const fmt = (iso: string, time = false) => new Date(iso.length === 10 ? `${iso}T12:00:00+08:00` : iso).toLocaleString('en-AU', { day: 'numeric', month: 'short', ...(time ? { hour: 'numeric', minute: '2-digit' } : {}), timeZone: 'Australia/Perth' });
+  return [
+    { when: 'Now', what: 'Invite your coaches and fill every club', now: true },
+    { when: draftIso ? fmt(draftIso, true) : 'Draft day', what: 'Contract deadline, then the draft starts' },
+    { when: '17 Mar', what: 'Round 1. Lineups lock as each player’s game starts' },
+    { when: fmt(d.mid_open), what: 'Mid-season window opens' },
+    { when: fmt(d.fa_day), what: 'Free Agent Day' },
+    { when: 'Sept', what: 'Grand final, then the season payout' },
+  ];
 }
 
 function Num({ label, v, on, min, max, step = 1 }: { label: string; v: number; on: (v: number) => void; min: number; max: number; step?: number }) {

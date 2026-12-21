@@ -3,6 +3,7 @@ import { getPlan } from '@/lib/plan';
 import { isLegacyLeague } from '@/lib/league-scope';
 import { CLUBHOUSE_SECTIONS } from '@/lib/team-colours';
 import Link from 'next/link';
+import { SetupChecklist } from '@/components/league/SetupChecklist';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { ListHealth } from '@/components/ListHealth';
@@ -83,6 +84,8 @@ export default async function Clubhouse({ params, searchParams }: { params: Prom
         cap={cap} season={kc.settings?.season ?? CURRENT_SEASON + 1} canEdit={isMine || !!me?.is_commish} />
       <ClubTabs teamId={a.team.id} tab={tab} badges={{ contracts: contractsBadge }} />
       </div>
+
+      {isMine && tab !== 'picks' && tab !== 'contracts' && <SetupChecklist teamId={a.team.id} />}
 
       {isMine && contracted && contracted.n > contracted.limit && (
         <div className="cb-alert" role="alert">
