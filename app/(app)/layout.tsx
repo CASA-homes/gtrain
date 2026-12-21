@@ -5,7 +5,9 @@ import { InfoAutoClose } from '@/components/InfoAutoClose';
 import { WelcomeCoach } from '@/components/setup/WelcomeCoach';
 import { getLeague, getMe } from '@/lib/data';
 import { createClient, currentLeagueId } from '@/lib/supabase/server';
-import { isSiteAdmin } from '@/lib/plan';
+import { getPlan, isSiteAdmin } from '@/lib/plan';
+import { PlanProvider } from '@/components/PlanContext';
+import { getHoloWeek } from '@/lib/holo-server';
 import { DemoGuide } from '@/components/demo/DemoGuide';
 import { getDemoGuide, type DemoSettings } from '@/lib/demo';
 
@@ -33,8 +35,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const { data: kcs } = picking && !me.is_commish ? await supabase.from('kc_settings').select('list_size').maybeSingle() : { data: null };
   const leagues = ((lq ?? []) as { id: number; name: string; is_commish: boolean }[]).map((l) => ({ id: l.id, name: l.name, is_commish: l.is_commish }));
   const mine = teams.find((t) => t.id === me.team_id);
+  const [plan, holo] = await Promise.all([getPlan(), getHoloWeek()]);
   return (
-    <>
+    <PlanProvider premium={plan.isPro} holo={holo.map}>
       <Nav myTeamId={me.team_id} shortCode={me.is_guest ? 'G' : mine?.short_code ?? '?'} guest={!!me.is_guest} logo={mine?.logo_url ?? null} leagues={leagues} leagueId={lid} siteAdmin={siteAdmin} todo={todo} />
       <InfoAutoClose />
       <main className="page">
@@ -51,6 +54,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {picking && !me.is_commish && !me.is_guest && myStatus === 'picking' && (
         <WelcomeCoach leagueId={lid} leagueName={leagues.find((l) => l.id === lid)?.name ?? 'your league'} club={mine?.name ?? null} listSize={(kcs as { list_size?: number } | null)?.list_size ?? 33} />
       )}
-    </>
+    </PlanProvider>
   );
 }

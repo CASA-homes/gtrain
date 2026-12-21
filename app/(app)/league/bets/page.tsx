@@ -1,4 +1,6 @@
 import LEAGUE from '@/data/league.json';
+import { getPlan } from '@/lib/plan';
+import { ProLock } from '@/components/ProLock';
 import { getLeagueProfile } from '@/lib/league-scope';
 import { Group, SubHead } from '@/components/LeagueSubpage';
 import { getMe } from '@/lib/data';
@@ -37,6 +39,7 @@ export default async function LeagueBetsPage({ searchParams }: { searchParams: P
   const profile = await getLeagueProfile();
   const C = profile.charter;
   const me = await getMe();
+  const premium = (await getPlan()).isPro;
   const supabase = await createClient();
   const q = await supabase.from('side_bets').select('*').order('id');
   const ready = !q.error;
@@ -53,7 +56,8 @@ export default async function LeagueBetsPage({ searchParams }: { searchParams: P
       {sp.error && <div role="alert" className="bf-alert">{sp.error}</div>}
       {tab === 'fines' && <FinesTab commish={!!me?.is_commish} />}
       {tab === 'bank' && <BankTab commish={!!me?.is_commish} />}
-      {tab === 'bets' && <>
+      {tab === 'bets' && !premium && <ProLock feature="League bets" blurb="Log side bets between coaches, settle them in KT and keep a running ledger." />}
+      {tab === 'bets' && premium && <>
       <datalist id="nicks">{NICKS.map((n) => <option key={n} value={n} />)}</datalist>
 
       {coach && ready && (

@@ -19,7 +19,7 @@ const FAQ: { group: string; items: [string, React.ReactNode][] }[] = [
       ['Can I change how many clubs are in the league?', <>Yes, until the draft starts. Go to <b>League settings › Clubs</b> to add a club or remove an empty one (no coach and no players yet). Leagues can have 4 to 16 clubs, and draft picks are renumbered for you. Once the draft starts, the clubs are locked in.</>],
       ['Can I change the rules after setup?', <>Yes. Caps, list sizes, keepers, scoring, draft prices, fines and the league economy are all in <b>League settings</b>. Scoring can only be changed in the pre-season.</>],
       ['How do squads get filled?', <>Three ways, chosen at setup: coaches tick their current squad off the AFL list and you sign each one off; everyone drafts from scratch in the draft room; or you upload a spreadsheet with every club&rsquo;s list.</>],
-      ['What does it cost?', <>Keeper HQ is free for 2027. From 2028, Pro is $10 per coach per season. There&rsquo;s a free tier too.</>],
+      ['What does it cost?', <>Keeper HQ is free for 2027. <b>Standard</b> is free forever and covers the whole keeper game: the draft, contracts and the cap, KT and the league bank, trades and matchday. <b>Premium</b> adds the Knockout Cup, mini games, the stock market, league bets, games for the club and holographic cards; from 2028 it&rsquo;s $10 per coach per season, paid once by the commish. <b>Crystal Ball</b> is a personal add-on for draft projections, free to turn on in 2027. See <a href="/membership">Membership</a>.</>],
     ],
   },
   {
@@ -52,6 +52,7 @@ const TERMS: [string, string, React.ReactNode][] = [
   ['deficit', 'Deficit', 'How far over the keeper cap a club may go at the deadline. The overage comes off next season’s cap and costs KT.'],
   ['market-value', 'Market value', 'A player’s price, worked out from his last 30 games with recent games counting more. Contracts, clauses and shares are all priced from it.'],
   ['potential', 'Potential (stars)', 'Where a player is heading, graded against his own line (defenders against defenders, forwards against forwards). Built from his 2026 scoring, his trend, his age and, for young players, where he was picked. 5 stars needs an elite season already on the board.'],
+  ['holo', 'Holographic card', 'Premium. Each AFL club’s top fantasy scorer in a round gets a shiny holographic card for the next round, then goes back to normal unless he tops his club again.'],
   ['contract', 'Contract', 'One to five years at a set salary. Longer deals cost less each season.'],
   ['home-grown', 'Home-grown discount', 'A discount on extensions for players your club drafted or developed (20% in the standard rules).'],
   ['release-clause', 'Release clause', 'The KT a rival must pay to buy your contracted player. Standard is the default; High is harder to trigger but costs 20% more salary; no clause means he can’t be bought but costs 40% more salary.'],

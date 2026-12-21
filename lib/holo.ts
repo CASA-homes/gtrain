@@ -1,4 +1,7 @@
-// Holo profile pictures: players who get the shiny treatment, with their artwork background and cut-out photo.
+import { GUERNSEY } from '@/lib/guernseys';
+// Holographic cards (Premium). Each AFL club's top fantasy scorer in the last completed round goes holo for the next
+// round, then back to normal unless he tops his club again (holo_week, migration 0127). HOLO holds hand-made cut-out
+// photos for a few players; CLUB_ART holds club artwork; every other club gets a foil built from its guernsey.
 // Geelong's artwork is placeholder dot-style patterning in club colours; swap in licensed Indigenous artwork before rolling out widely.
 export type HoloPalette = 'geelong' | 'gws' | 'wce' | 'ade' | 'gcs' | 'col' | 'brl' | 'stk' | 'crown';
 export interface Holo { art: string; photo: string; palette: HoloPalette }
@@ -98,3 +101,33 @@ export const HOLO_FOIL: Record<HoloPalette, { frame: string; sweep: string; edge
     glare: 'rgb(201 203 208 / .2)', sheen: 'rgb(230 232 236 / .5)', base: '#0a0a0b', shadow: 'rgb(0 0 0 / .45)', dim: 0.55,
   },
 };
+
+export type Foil = (typeof HOLO_FOIL)[HoloPalette];
+/** Club artwork and foil where we have it. */
+export const CLUB_ART: Record<string, { art: string; palette: HoloPalette }> = {
+  GEE: { art: '/holo/geelong-swans.svg', palette: 'geelong' }, GWS: { art: '/holo/gws-g.svg', palette: 'gws' },
+  WCE: { art: '/holo/wce-wings.svg', palette: 'wce' }, ADE: { art: '/holo/ade-feathers.svg', palette: 'ade' },
+  GCS: { art: '/holo/gcs-sunrise.svg', palette: 'gcs' }, COL: { art: '/holo/col-magpie.jpg', palette: 'col' },
+  BRL: { art: '/holo/brl-kickin.svg', palette: 'brl' }, STK: { art: '/holo/stk-breakout.svg', palette: 'stk' },
+};
+/** A foil in a club's colours, for clubs without their own palette. */
+export function clubFoil(club: string | null | undefined): Foil {
+  if (club && CLUB_ART[club]) return HOLO_FOIL[CLUB_ART[club].palette];
+  const g = (club && GUERNSEY[club]) || { a: '#2f5d46', b: '#c09a4b' };
+  const a = g.a, b = g.b === '#ffffff' ? '#d9e2ec' : g.b, c = 'c' in g && g.c ? g.c : '#ffffff';
+  return {
+    frame: `linear-gradient(135deg, #ffffff 0%, ${b} 18%, #f3f6fb 34%, ${a} 50%, ${c} 64%, #ffffff 78%, ${b} 100%)`,
+    edge: `linear-gradient(115deg, transparent 25%, rgb(255 255 255 / .95) 40%, ${b}cc 50%, rgb(255 255 255 / .95) 60%, transparent 75%)`,
+    sweep: `linear-gradient(120deg, transparent 18%, ${a} 28%, #ffffff 36%, ${b} 44%, #fff6dc 50%, ${b} 58%, #ffffff 66%, transparent 80%)`,
+    foil: `linear-gradient(60deg, transparent 20%, ${b} 32%, #ffffff 40%, #8fe3ff 48%, #ffffff 56%, ${a} 66%, transparent 80%)`,
+    lines: `repeating-linear-gradient(55deg, rgb(255 255 255 / 0) 0 6px, rgb(255 255 255 / .4) 6px 7px, rgb(255 255 255 / 0) 7px 10px, ${b}66 10px 11px)`,
+    glint: ['rgb(255 255 255 / .95)', 'rgb(255 236 170 / .95)'],
+    glare: `${b}40`, sheen: `${b}80`, base: a, shadow: `${a}66`,
+  };
+}
+/** Everything a holo picture needs: club art (or none), the photo, and the foil. */
+export interface HoloCard { art: string | null; photo: string | null; foil: Foil; club: string | null }
+export function holoCard(name: string, club: string | null, photo: string | null): HoloCard {
+  const own = HOLO[name];
+  return { art: CLUB_ART[club ?? '']?.art ?? null, photo: own?.photo ?? photo, foil: clubFoil(club), club };
+}

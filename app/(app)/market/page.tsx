@@ -2,6 +2,8 @@
 // clause) with your desk and recent transactions in the rail beside it. Below: the featured auction, the trade block,
 // clauses and next free agents. Each list has an "All" page for the full thing.
 import Link from 'next/link';
+import { getPlan } from '@/lib/plan';
+import { ProLock } from '@/components/ProLock';
 import { Countdown } from '@/components/Countdown';
 import { MarketBoard } from '@/components/trade/MarketBoard';
 import { MarketTabs } from '@/components/trade/MarketTabs';
@@ -30,7 +32,9 @@ export default async function MarketHome({ searchParams }: { searchParams: Promi
   const board = buildBoard(m);
   const faRows = buildFaRows(m);
   const clauseRows = buildClauseRows(m);
-  const initialTab = sp.tab === 'clauses' || sp.tab === 'free-agents' ? sp.tab : 'stock';
+  // The stock market is Premium: Standard leagues open on release clauses and see the lock card on the stock tab.
+  const premium = (await getPlan()).isPro;
+  const initialTab = sp.tab === 'clauses' || sp.tab === 'free-agents' ? sp.tab : premium ? 'stock' : 'clauses';
   const { d, s, meId, teamName, teamCode, allPlayers, pname } = m;
   const me = d.me;
   const seasonPct = (pid: number) => {
@@ -123,7 +127,7 @@ export default async function MarketHome({ searchParams }: { searchParams: Promi
 
         <div className="th-split">
           <MarketTabs initial={initialTab} counts={{ clauses: clauseRows.length, fa: faRows.filter((r) => r.st !== 'final').length }}
-            stock={<MarketBoard rows={board.rows} cur={board.cur} meCode={board.meCode} shares={board.shares} />}
+            stock={premium ? <MarketBoard rows={board.rows} cur={board.cur} meCode={board.meCode} shares={board.shares} /> : <ProLock feature="The stock market" blurb="Buy and sell shares in every player with KT, and cash out when his value climbs." />}
             clauses={<ClauseBoard rows={clauseRows} intro={s ? `Other clubs’ players you can buy on their release clause. Pay it, offer him 1 to ${s.max_years} years at market rate, and his club gets 48 hours to keep him on your terms. If they don’t, he’s yours: straight away in a window, otherwise on deadline day. Max ${s.max_buys} buys a window.` : 'Other clubs’ players you can buy on their release clause.'} />}
             fa={<>
               <FreeAgentBoard rows={faRows} meId={meId} />

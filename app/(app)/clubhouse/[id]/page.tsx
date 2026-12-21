@@ -97,7 +97,7 @@ export default async function Clubhouse({ params, searchParams }: { params: Prom
         </div>
       )}
 
-      {tab === 'picks' ? <ClubPicks teamId={a.team.id} /> : tab === 'contracts' ? (plan.isPro ? <ClubContracts teamId={a.team.id} /> : <ProLock feature="Contracts and the salary cap" blurb="Sign players to contracts, manage the cap, pay release clauses and bid on free agents." />) : tab === 'finances' ? (plan.isPro ? <ClubFinances teamId={a.team.id} /> : <ProLock feature="Club finances" blurb="Your KT bank, cap room, term deposits and loans." />) : (
+      {tab === 'picks' ? <ClubPicks teamId={a.team.id} /> : tab === 'contracts' ? <ClubContracts teamId={a.team.id} /> : tab === 'finances' ? <ClubFinances teamId={a.team.id} /> : (
         <Suspense fallback={<div className="sk-row" aria-busy="true"><div className="sk sk-block" /><div className="sk sk-block" /></div>}>
           <SquadHome league={league} teamId={a.team.id} me={me} isMine={isMine} legacy={legacy} />
         </Suspense>
@@ -110,6 +110,7 @@ export default async function Clubhouse({ params, searchParams }: { params: Prom
  *  mock, cut candidates), so Picks, Contracts and Finances open quickly; it streams in under the banner. */
 async function SquadHome({ league, teamId, me, isMine, legacy }: { league: Awaited<ReturnType<typeof getLeague>>; teamId: number; me: Awaited<ReturnType<typeof getMe>>; isMine: boolean; legacy: boolean }) {
   const a = league.byTeam.get(teamId)!;
+  const premium = (await getPlan()).isPro;
   const supabase = await createClient();
   const [gq, { data: listings }] = await Promise.all([
     supabase.from('club_games').select('season, player_name, games').eq('team_id', a.team.id),
@@ -382,7 +383,8 @@ async function SquadHome({ league, teamId, me, isMine, legacy }: { league: Await
             })}
           </div>
         </section>)}
-        {show('games') && (<ClubGames rows={games} teamId={a.team.id} editable={isMine || !!me?.is_commish} tableReady={gamesReady}
+        {show('games') && !premium && <ProLock feature="Games for the club" blurb="Every player’s games for your club, season by season, back to 2022." />}
+        {show('games') && premium && (<ClubGames rows={games} teamId={a.team.id} editable={isMine || !!me?.is_commish} tableReady={gamesReady}
           current={a.players.map((p) => nameKey(p.full_name ?? p.name))}
           links={Object.fromEntries([...league.freeAgents, ...league.players].flatMap((p) => { const v = { id: p.id, afl_club: p.afl_club, photo_path: p.photo_path, dfs_id: p.dfs_id }; return [[nameKey(p.name), v], [nameKey(p.full_name ?? p.name), v]]; }))} />)}
       </ClubhouseSplit>

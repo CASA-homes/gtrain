@@ -2,6 +2,7 @@
 // Player pop-up body, shared by Squad Selector and Matchups: three tabs.
 // This round (passed in by each sheet), the 2026 season, and his scores for your club (only the rounds he was on your field).
 import { useEffect, useState } from 'react';
+import { usePremium } from '@/components/PlanContext';
 import { loadClubRows } from '@/app/(app)/live/club-rows-action';
 import type { MProfile } from '@/lib/mens-round';
 
@@ -13,9 +14,11 @@ export function ProfileTabs({ roundLabel, round, prof, proj, clubName, defaultTa
   /** when the club rows weren't sent with the page, fetch them for this player when the tab opens */
   fullName?: string;
 }) {
+  const premium = usePremium();
   const [tab, setTab] = useState<Tab>(defaultTab);
   const tabs: [Tab, string][] = defaultTab === 'season' ? [['season', '2026 season'], ['round', roundLabel]] : [['round', roundLabel], ['season', '2026 season']];
-  tabs.push(['club', clubName ? `For ${clubName}` : 'For your club']);
+  // Games for your club is a Premium feature.
+  if (premium) tabs.push(['club', clubName ? `For ${clubName}` : 'For your club']);
   return (
     <>
       <div className="pt-tabs" role="tablist">

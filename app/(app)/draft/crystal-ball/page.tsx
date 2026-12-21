@@ -11,7 +11,7 @@ import { CrystalViewSelect } from '@/components/CrystalViewSelect';
 import { TableSearch } from '@/components/TableSearch';
 import { crystalUnlocked } from '@/lib/crystal-access';
 import { getMe } from '@/lib/data';
-import { unlockCrystal } from './actions';
+import { turnOnCrystal } from './actions';
 import data from '@/lib/crystal-ball.json';
 import freeAgents from '@/lib/free-agents.json';
 import seconds from '@/lib/fa-seconds.json';
@@ -623,23 +623,21 @@ function CrystalBallView() {
 export const dynamic = 'force-dynamic';
 
 /** Password wall: nothing from the model is rendered until the password is entered. */
-export default async function CrystalBallPage({ searchParams }: { searchParams: Promise<{ wrong?: string; view?: string; year?: string; pos?: string }> }) {
+export default async function CrystalBallPage({ searchParams }: { searchParams: Promise<{ error?: string; view?: string; year?: string; pos?: string }> }) {
   if (!(await isLegacyLeague())) return <div className="wrap" style={{ padding: '24px 0' }}><section className="card" style={{ padding: 18 }}><h1 className="h2">Not available for this league</h1><p className="muted" style={{ margin: '6px 0 0' }}>This was built from G-Train’s own draft data. It’ll come to other leagues once their drafts are on Keeper HQ.</p></section></div>;
   const me = await getMe();
   const sp = await searchParams;
   if (!(await crystalUnlocked(me))) {
-    const wrong = sp.wrong === '1';
     return (
       <div className="wrap">
-        <form action={unlockCrystal} className="card" style={{ padding: 24, maxWidth: 420, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <span className="eyebrow">Password required</span>
-          <h1 style={{ font: '600 28px var(--font)', margin: 0, letterSpacing: '-.02em' }}>🔮 Crystal ball</h1>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <span className="eyebrow">Password</span>
-            <input className="input" type="password" name="password" autoComplete="current-password" required autoFocus />
-          </label>
-          {wrong && <span style={{ color: '#b4532a', fontSize: 13 }}>That’s not it.</span>}
-          <button className="btn" type="submit" style={{ alignSelf: 'flex-start' }}>Unlock</button>
+        <form action={turnOnCrystal} className="card cb-lock">
+          <input type="hidden" name="back" value="/draft/crystal-ball" />
+          <span className="cb-lock-pill">Add-on</span>
+          <h1>See the draft before it happens</h1>
+          <p>Crystal Ball is an add-on for your account: prospect rankings, projected boards and where each pick is likely to land. Your league mates don’t see that you have it.</p>
+          {sp.error && <p role="alert" style={{ color: '#b4532a', margin: 0, fontSize: 13 }}>That didn’t work. Try again in a moment.</p>}
+          <button className="cb-lock-btn" type="submit">Get Crystal Ball · free in 2027</button>
+          <a href="/membership" className="muted" style={{ fontSize: 13 }}>Compare plans and add-ons</a>
         </form>
       </div>
     );

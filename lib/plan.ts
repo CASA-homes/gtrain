@@ -19,3 +19,14 @@ export const isSiteAdmin = cache(async (): Promise<boolean> => {
   const { data, error } = await supabase.rpc('is_site_admin');
   return !error && data === true;
 });
+
+/** What each league plan includes, for the Membership page and League settings. The database still calls them free/pro. */
+export const PLAN_NAME = { free: 'Standard', pro: 'Premium' } as const;
+export const STANDARD_FEATURES = [
+  'Draft, draft centre and mock drafts', 'Keepers, contracts and the salary cap', 'Release clauses and free agency',
+  'KT, club finances and the league bank', 'Trades and auctions', 'Matchday, live scores and the ladder', 'Player pages, ratings and profiles',
+];
+export const PREMIUM_FEATURES = [
+  'Knockout Cup', 'Mini games and mini comps', 'The stock market', 'League bets', 'Games for the club, season by season',
+  'Holographic cards for each AFL club’s top scorer',
+];

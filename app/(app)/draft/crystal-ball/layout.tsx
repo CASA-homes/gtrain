@@ -1,6 +1,4 @@
-import { ProGate } from '@/components/ProLock';
-
-// Pro feature (0085): Free leagues see the lock card instead.
+// Crystal Ball is a per-coach add-on on any plan; the page shows the lock card until the coach turns it on.
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <ProGate feature="The crystal ball" blurb="Projected draft boards, prospect rankings and where each pick is likely to land.">{children}</ProGate>;
+  return <>{children}</>;
 }

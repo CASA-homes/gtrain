@@ -1,10 +1,9 @@
+'use client';
 // Player circle as a crop of the club's home guernsey: the pattern plus a V-neck, inside a gold ring.
-// Players with a holo profile get the same guernsey with a moving foil sweep and glints.
+// This round's holo players (Premium: their club's top scorer last round) get a moving foil sweep and glints.
 import { GUERNSEY, type GSpec } from '@/lib/guernseys';
-import { HOLO, HOLO_FOIL } from '@/lib/holo';
-
-const shortName = (n: string) => { const w = n.split(' '); return w.length > 1 && !/^[A-Z]\.$/.test(w[0]) ? `${w[0][0]}. ${w.slice(1).join(' ')}` : n; };
-export const holoFor = (name?: string | null) => (name ? HOLO[name] ?? HOLO[shortName(name)] : undefined);
+import { clubFoil } from '@/lib/holo';
+import { useHoloClub } from '@/components/PlanContext';
 
 function body(g: GSpec) {
   const { a, b, c } = g;
@@ -25,8 +24,8 @@ function body(g: GSpec) {
 
 export function Guernsey({ club, size = 18, name, ring = true, title }: { club: string | null | undefined; size?: number; name?: string | null; ring?: boolean; title?: string }) {
   const g = club ? GUERNSEY[club] : undefined;
-  const holo = holoFor(name);
-  const f = holo ? HOLO_FOIL[holo.palette] : undefined;
+  const holoClub = useHoloClub(name);
+  const f = holoClub ? clubFoil(holoClub) : undefined;
   const neckIn = g ? (g.p === 'yoke' || g.p === 'split' || g.p === 'diag' ? g.a === '#ffffff' ? g.b : g.a : g.a) : '#c9cfc7';
   const neckEdge = g ? (g.p === 'yoke' ? g.c ?? '#ffffff' : g.b) : '#e4e8e1';
   const showRing = ring && size >= 14;

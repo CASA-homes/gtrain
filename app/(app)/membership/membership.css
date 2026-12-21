@@ -1,0 +1,26 @@
+/* Membership page */
+.ms-wrap { display: flex; flex-direction: column; gap: 14px; padding-top: 18px; padding-bottom: 40px; }
+.ms-h { font: 900 44px/1 var(--display); text-transform: uppercase; margin: 0; color: var(--khq-sage, #2f5d46); }
+.ms-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.ms-plan { background: var(--surface); border: 2px solid var(--line); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.ms-plan.on { border-color: #2f7d4f; }
+.ms-plan h2 { font: 900 30px/1 var(--display); text-transform: uppercase; margin: 0; }
+.ms-tag { align-self: flex-start; font: 700 12px var(--font); padding: 3px 10px; border-radius: 20px; background: #eef1ec; color: var(--muted); }
+.ms-tag.cur { background: #dff0e5; color: #1f6b3a; }
+.ms-price { font: 700 22px var(--font); } .ms-price small { font-size: 14px; color: var(--muted); font-weight: 500; }
+.ms-plan ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; }
+.ms-plan li { display: grid; grid-template-columns: 20px 1fr; gap: 6px; }
+.ms-plan li::before { content: '✓'; color: #2f7d4f; font-weight: 800; }
+.ms-btn { font: 700 14px var(--font); padding: 11px 16px; border-radius: 12px; background: var(--khq-sage, #2f5d46); color: #fff; text-decoration: none; text-align: center; border: 0; margin-top: auto; cursor: pointer; }
+.ms-btn.alt { background: #eef1ec; color: var(--ink); }
+.ms-btn.plum { background: #5b3f8c; margin: 6px 0 0; display: inline-block; }
+.ms-btn:disabled { opacity: .5; cursor: default; }
+.ms-note { margin: 0; font-size: 13px; }
+.ms-sub { font: 900 24px/1 var(--display); text-transform: uppercase; margin: 12px 0 0; }
+.ms-addon { border: 2px solid #cdbfe6; border-radius: 18px; padding: 20px; display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; background: #faf7ff; }
+.ms-addon h3 { font: 900 28px/1 var(--display); text-transform: uppercase; margin: 0; color: #5b3f8c; }
+.ms-addon p { margin: 6px 0 0; font-size: 14.5px; color: var(--muted); }
+.ms-soon { font-size: 13px !important; color: #80622a !important; }
+.ms-orb { width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 8%, #b9a3e3 20%, #5b3f8c 70%); box-shadow: 0 0 24px #8a6fc466; }
+.ms-addon-cta { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+@media (max-width: 640px) { .ms-addon { grid-template-columns: 1fr; } }

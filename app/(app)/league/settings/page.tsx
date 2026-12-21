@@ -52,19 +52,20 @@ export default async function LeagueSettingsPage() {
           <section id="plan" className="card plan-card" style={{ padding: 16 }}>
             <div className="row-between" style={{ gap: 8, flexWrap: 'wrap' }}>
               <h2 className="h2" style={{ fontSize: 18, margin: 0 }}>Plan</h2>
-              <span className={`plan-pill ${plan.isPro ? '' : plan.plan === 'pro' ? 'lapsed' : 'free'}`}>{plan.isPro ? `Pro${plan.founding ? ' · founding league' : ''}` : plan.plan === 'pro' ? 'Pro · lapsed' : 'Free'}</span>
+              <span className={`plan-pill ${plan.isPro ? '' : plan.plan === 'pro' ? 'lapsed' : 'free'}`}>{plan.isPro ? `Premium${plan.founding ? ' · founding league' : ''}` : plan.plan === 'pro' ? 'Premium · lapsed' : 'Standard'}</span>
             </div>
             <p className="muted" style={{ margin: 0, fontSize: 13 }}>
               {plan.isPro
-                ? 'Your league has everything: contracts and the cap, the KT economy, the Knockout Cup and mini comps, the draft centre and deep player profiles.'
-                : 'Free covers the draft, keepers, trades, matchday and the ladder. Pro adds contracts and the cap, the KT economy, the Knockout Cup and mini comps, the draft centre and deep player profiles.'}
+                ? 'Your league has Premium: the Knockout Cup, mini games and comps, the stock market, league bets, games for the club and holographic cards, on top of everything in Standard.'
+                : 'Standard covers the whole keeper game: the draft, contracts and the cap, KT and the league bank, trades and matchday. Premium adds the Knockout Cup, mini games, the stock market, league bets, games for the club and holographic cards.'}
             </p>
             <div className="plan-row">
               {plan.founding && <><span>2027 season</span><b>Free (founding league)</b></>}
-              {plan.isPro && plan.proUntil && <><span>Pro until</span><b>{planDay(plan.proUntil)}</b></>}
-              <span>{plan.founding ? 'From 2028' : 'Pro'}</span><b>${PRO_PER_COACH} × {plan.coaches} coaches = ${PRO_PER_COACH * plan.coaches} a season</b>
+              {plan.isPro && plan.proUntil && <><span>Premium until</span><b>{planDay(plan.proUntil)}</b></>}
+              <span>{plan.founding ? 'From 2028' : 'Premium'}</span><b>${PRO_PER_COACH} × {plan.coaches} coaches = ${PRO_PER_COACH * plan.coaches} a season</b>
             </div>
-            {me?.is_commish && <p className="muted" style={{ margin: 0, fontSize: 12.5 }}>{plan.founding ? 'Payments open before the 2028 draft. We’ll email you a month ahead; nothing changes until then.' : 'Online payments are coming. To go Pro now, email hello@keeperhq.au.'}</p>}
+            {me?.is_commish && <p className="muted" style={{ margin: 0, fontSize: 12.5 }}>{plan.founding ? 'Payments open before the 2028 draft. We’ll email you a month ahead; nothing changes until then.' : 'Online payments are coming. To go Premium now, email hello@keeperhq.au.'}</p>}
+            <Link href="/membership" className="lg-alt" style={{ alignSelf: 'flex-start' }}>Compare plans and add-ons →</Link>
             {siteAdmin && <Link href="/admin?tab=leagues" className="lg-btn" style={{ alignSelf: 'flex-start' }}>Manage every league’s plan</Link>}
           </section>
         )}

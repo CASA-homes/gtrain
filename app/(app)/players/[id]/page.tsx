@@ -1,5 +1,3 @@
-import { ProLock } from '@/components/ProLock';
-import { getPlan } from '@/lib/plan';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { AvgChip, Bar20, ClubDot, ScoreChip, Stars } from '@/components/bits';
@@ -9,7 +7,8 @@ import { getRates } from '@/lib/contracts';
 import { age, C, form, played } from '@/lib/ratings';
 import { scoutingReport } from '@/lib/scouting';
 import { photoUrl } from '@/lib/photos';
-import { HOLO } from '@/lib/holo';
+import { holoCard } from '@/lib/holo';
+import { getHoloWeek } from '@/lib/holo-server';
 import { HoloAvatar } from '@/components/HoloAvatar';
 import { careerCurve } from '@/lib/careercurve';
 import { CareerCurveChart } from '@/components/CareerCurveChart';
@@ -36,6 +35,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
     if (moved && moved.id !== n) redirect(`/players/${moved.id}`);
     notFound();
   }
+  const holoClub = (await getHoloWeek()).map[p.full_name ?? p.name] ?? null;
   const r = league.ratings.get(p.id)!;
   const attrs = league.attrs.get(p.id);
   const owner = league.teams.find((t) => t.id === p.team_id) ?? null;
@@ -54,7 +54,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
   const showDraft = view === 'draft';
   const card = playerCard(p, r, league.players, league.ratings);
   // Free leagues get the header, season line and ratings; the deep stats panels and draft profiles are Pro (0085).
-  const pro = (await getPlan()).isPro;
+  const pro = true;   // deep profiles are part of Standard
   const pool26 = [...league.players, ...league.freeAgents].filter((x) => (x.games ?? 0) >= 10 && x.average != null).sort((x, y) => (y.average ?? 0) - (x.average ?? 0));
   const rank26 = pool26.findIndex((x) => x.id === p.id);
   const summary = playerSummary(p, { rank: rank26 >= 0 ? rank26 + 1 : null });
@@ -79,7 +79,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
         {/* One card: who he is and his numbers on the left, the summary on the right. */}
         <div className="phx-main">
           <div className="phx-who">
-            {HOLO[p.name] ? <div className="phx-holo"><HoloAvatar holo={HOLO[p.name]} alt={p.full_name ?? p.name} size={88} /></div> : (
+            {holoClub ? <div className="phx-holo" title={`Top scorer for ${holoClub} last round`}><HoloAvatar holo={holoCard(p.name, holoClub, photoUrl(p, 360))} alt={p.full_name ?? p.name} size={88} /></div> : (
               <div className="phx-photo">
                 {photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -150,7 +150,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
         </section>
       ) : (
         <>
-      {pro ? card && <PlayerCard {...card} /> : <ProLock feature="Deep player profiles" blurb="Price movement, heat maps, scoring splits, the scouting report, game attributes and draft profiles for every player." />}
+      {card && <PlayerCard {...card} />}
       {pro && <details className="card sr-acc">
         <summary className="row-between sr-sum" style={{ flexWrap: 'wrap', gap: 8 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>

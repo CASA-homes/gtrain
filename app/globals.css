@@ -3304,3 +3304,10 @@ input.im-mini { width: 110px; cursor: text; }
 .st-tl li.now::before { background: #2f7d4f; border-color: #2f7d4f; }
 .st-tl li b { font-weight: 700; }
 .st-tl li span { color: var(--muted); }
+
+/* Crystal Ball add-on lock card */
+.cb-lock { padding: 28px; max-width: 520px; margin: 24px auto; display: flex; flex-direction: column; gap: 12px; align-items: center; text-align: center; }
+.cb-lock h1 { font: 900 32px/1 var(--display); text-transform: uppercase; margin: 0; color: #5b3f8c; }
+.cb-lock p { margin: 0; color: var(--muted); }
+.cb-lock-pill { font: 700 12px var(--font); padding: 3px 10px; border-radius: 20px; background: #ece5f8; color: #5b3f8c; }
+.cb-lock-btn { font: 700 14px var(--font); padding: 11px 18px; border-radius: 12px; background: #5b3f8c; color: #fff; border: 0; cursor: pointer; }
