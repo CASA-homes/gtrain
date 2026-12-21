@@ -5,11 +5,8 @@ import Link from 'next/link';
 const NAV = [['market', '/market', 'The market'], ['desk', '/market/desk', 'Trade desk']] as const;
 export type MarketSection = 'market' | 'desk' | 'free-agents' | 'planner';
 
+/** The Trademarket's sections now live in the Trademarket menu in the header (components/Nav.tsx). */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function MarketNav({ active }: { active: MarketSection }) {
-  const on = active === 'free-agents' ? 'market' : active === 'planner' ? 'desk' : active;
-  return (
-    <nav className="th-acts th-nav" aria-label="Trademarket">
-      {NAV.map(([k, href, label]) => <Link key={k} href={href} className={`th-btn${k === on ? ' dk' : ''}`} aria-current={k === on ? 'page' : undefined}>{label}</Link>)}
-    </nav>
-  );
+  return null;
 }

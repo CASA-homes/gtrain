@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { KeeperMark, KeeperWordmark } from '@/components/KeeperMark';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { PrefetchKind } from 'next/dist/client/components/router-reducer/router-reducer-types';
 import { NavSearch } from '@/components/NavSearch';
 import { type CommishTodo, NavSettings, type MyLeague } from '@/components/NavSettings';
@@ -35,21 +35,53 @@ const LINKS = [
   { href: '/live', label: 'Matchday', short: 'Match', icon: 'live' },
 ];
 
-/** Matchday's sections, opened from the Matchday button (a dropdown on desktop, a sheet on phones). */
-export const MATCHDAY_MENU: { href: string; label: string; sub: string; also?: string[] }[] = [
-  { href: '/live', label: 'Squad Selector', sub: 'Pick your 18, captain and emergencies' },
-  { href: '/live/matchups', label: 'Live Matchups', sub: 'Your game this round, live' },
-  { href: '/live/cup', label: 'Knockout Cup', sub: 'Cup fixtures and results' },
-  { href: '/live/mini', label: 'Mini Games', sub: 'Quick head-to-head games', also: ['/live/games', '/live/new', '/live/g/'] },
-  { href: '/live/comps', label: 'Mini Comps', sub: 'Survivor, Rookie Shield and more' },
-  { href: '/live/scores', label: 'Live Scores', sub: 'Every AFL game, live' },
-];
-const mdOn = (path: string, m: (typeof MATCHDAY_MENU)[number]) => (m.href === '/live' ? path === '/live' : [m.href, ...(m.also ?? [])].some((h) => path.startsWith(h)));
+type MenuItem = { href: string; label: string; sub: string; also?: string[]; view?: string };
+/** Each header section's pages, opened from its button (a dropdown on desktop, a sheet on phones). */
+const MENUS: Record<string, (team: number) => MenuItem[]> = {
+  '/clubhouse': (t) => [
+    { href: `/clubhouse/${t}`, label: 'Clubhouse', sub: 'Your squad, starting 18 and club', view: '' },
+    { href: `/clubhouse/${t}?view=picks`, label: 'Picks', sub: 'Your draft picks', view: 'picks' },
+    { href: `/clubhouse/${t}?view=contracts`, label: 'Contracts', sub: 'Salaries, years and release clauses', view: 'contracts' },
+    { href: `/clubhouse/${t}?view=finances`, label: 'Finances', sub: 'Your KT bank, cap room and history', view: 'finances' },
+  ],
+  '/market': () => [
+    { href: '/market', label: 'League Market', sub: 'Stock market, release clauses and free agents', also: ['/market/free-agents', '/market/clauses', '/market/auctions'] },
+    { href: '/market/desk', label: 'Trade Desk', sub: 'Make a trade, list a player, plan ahead', also: ['/market/planner', '/market/new', '/market/listings'] },
+  ],
+  '/league': () => [
+    { href: '/league', label: 'League', sub: 'Ladder, results and honours' },
+    { href: '/league/bets', label: 'Bets & fines', sub: 'Side bets, fines and the league bank' },
+    { href: '/league/rules', label: 'Rules & guide', sub: 'How your league works' },
+    { href: '/league#history', label: 'History', sub: 'Premiers, records and rivalries' },
+    { href: '/league/settings', label: 'Settings', sub: 'Plan, coaches, dates and rules', also: ['/league/economy'] },
+  ],
+  '/draft': () => [
+    { href: '/draft', label: 'Draft Home', sub: 'League picks and the draft order' },
+    { href: '/draft/centre', label: 'Draft Centre', sub: 'Draft room, mid-season and mock drafts', also: ['/draft/msd', '/draft/mock', '/draft/room'] },
+    { href: '/draft/history', label: 'Draft Data', sub: 'Past AFL drafts reviewed' },
+    { href: '/draft/crystal-ball', label: 'Crystal Ball', sub: 'Prospects and projected boards · add-on' },
+  ],
+  '/live': () => [
+    { href: '/live', label: 'Squad Selector', sub: 'Pick your 18, captain and emergencies' },
+    { href: '/live/matchups', label: 'Live Matchups', sub: 'Your game this round, live' },
+    { href: '/live/cup', label: 'Knockout Cup', sub: 'Cup fixtures and results' },
+    { href: '/live/mini', label: 'Mini Games', sub: 'Quick head-to-head games', also: ['/live/games', '/live/new', '/live/g/'] },
+    { href: '/live/comps', label: 'Mini Comps', sub: 'Survivor, Rookie Shield and more' },
+    { href: '/live/scores', label: 'Live Scores', sub: 'Every AFL game, live' },
+  ],
+};
+const isOn = (path: string, view: string | null, m: MenuItem) => {
+  if (m.view !== undefined) return path.startsWith('/clubhouse/') && (view ?? '') === m.view;
+  const base = m.href.split('#')[0];
+  if (m.href.includes('#')) return false;
+  const exact = ['/live', '/league', '/draft', '/market'].includes(base);
+  return (exact ? path === base : path.startsWith(base)) || (m.also ?? []).some((h) => path.startsWith(h));
+};
 
-function MatchdayButton({ link, path, warm }: { link: (typeof LINKS)[number]; path: string; warm: (h: string) => void }) {
+function MenuButton({ link, items, path, view, warm }: { link: (typeof LINKS)[number]; items: MenuItem[]; path: string; view: string | null; warm: (h: string) => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => { setOpen(false); }, [path]);
+  useEffect(() => { setOpen(false); }, [path, view]);
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
@@ -57,21 +89,24 @@ function MatchdayButton({ link, path, warm }: { link: (typeof LINKS)[number]; pa
     document.addEventListener('mousedown', close); document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc); };
   }, [open]);
-  const here = path.startsWith('/live');
+  const here = path.startsWith(link.href);
   return (
     <div className="nav-md" ref={ref}>
       <button type="button" className="nav-md-btn" aria-expanded={open} aria-haspopup="true" aria-current={here ? 'page' : undefined}
-        onClick={() => setOpen((o) => !o)} onMouseEnter={() => warm('/live')} title={link.label}>
+        onClick={() => setOpen((o) => !o)} onMouseEnter={() => warm(items[0].href)} title={link.label}>
         <Icon name={link.icon} /><span className="nav-label">{link.label} <span aria-hidden="true">▾</span></span><span className="nav-short" aria-hidden="true">{link.short}</span>
       </button>
       {open && <>
         <div className="nav-md-back" onClick={() => setOpen(false)} aria-hidden="true" />
-        <div className="nav-md-menu" role="menu" aria-label="Matchday">
-          {MATCHDAY_MENU.map((m) => (
-            <Link key={m.href} href={m.href} role="menuitem" className={mdOn(path, m) ? 'on' : ''} aria-current={mdOn(path, m) ? 'page' : undefined} onMouseEnter={() => warm(m.href)} onClick={() => setOpen(false)}>
-              <b>{m.label}</b><small>{m.sub}</small>
-            </Link>
-          ))}
+        <div className="nav-md-menu" role="menu" aria-label={link.label}>
+          {items.map((m) => {
+            const on = isOn(path, view, m);
+            return (
+              <Link key={m.href} href={m.href} role="menuitem" className={on ? 'on' : ''} aria-current={on ? 'page' : undefined} onMouseEnter={() => warm(m.href)} onClick={() => setOpen(false)}>
+                <b>{m.label}</b><small>{m.sub}</small>
+              </Link>
+            );
+          })}
         </div>
       </>}
     </div>
@@ -80,6 +115,7 @@ function MatchdayButton({ link, path, warm }: { link: (typeof LINKS)[number]; pa
 
 export function Nav({ myTeamId, shortCode, guest = false, logo, leagues = [], leagueId = 1, siteAdmin = false, todo = [] }: { myTeamId: number; shortCode: string; guest?: boolean; logo?: string | null; leagues?: MyLeague[]; leagueId?: number; siteAdmin?: boolean; todo?: CommishTodo[] }) {
   const path = usePathname();
+  const view = useSearchParams().get('view');
   const router = useRouter();
   // Desktop: start loading a page the moment the mouse reaches its tab, so the click lands on a page that's already
   // on its way (dynamic pages otherwise only prefetch their loading skeleton). Phones (no hover) are unaffected.
@@ -92,7 +128,7 @@ export function Nav({ myTeamId, shortCode, guest = false, logo, leagues = [], le
           <KeeperWordmark />
         </Link>
         <div className="nav-links">
-          {LINKS.map((l) => l.href === '/live' ? <MatchdayButton key={l.href} link={l} path={path} warm={warm} /> : (
+          {LINKS.map((l) => MENUS[l.href] && !(guest && l.href === '/clubhouse') ? <MenuButton key={l.href} link={l} items={MENUS[l.href](myTeamId)} path={path} view={view} warm={warm} /> : (
             <Link key={l.href} href={l.href} aria-label={l.label} title={l.label} aria-current={path.startsWith(l.href) ? 'page' : undefined}
               onMouseEnter={() => warm(l.href)} onFocus={() => warm(l.href)}>
               <Icon name={l.icon} /><span className="nav-label">{l.label}</span><span className="nav-short" aria-hidden="true">{l.short}</span>

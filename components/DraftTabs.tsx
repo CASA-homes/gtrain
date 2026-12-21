@@ -20,18 +20,13 @@ const GROUPS: { key: string; label: string; href: string; keys: Key[]; subs?: [K
 ];
 
 /** Section switcher for the draft area. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function DraftTabs({ active, showCrystal = true }: { active: Key; showCrystal?: boolean }) {
   const group = GROUPS.find((g) => g.keys.includes(active));
   return (
     <>
       <div className="dt-mob">
-        <nav role="tablist" aria-label="Draft section" className="dt-four">
-          {GROUPS.filter((g) => g.key !== 'crystal' || showCrystal).map((g) => (
-            <Link key={g.key} href={g.href} role="tab" aria-selected={g === group} className={`${g === group ? 'on' : ''}${g.key === 'crystal' ? ' gold' : ''}`.trim() || undefined}>
-              {g.label}
-            </Link>
-          ))}
-        </nav>
+        {/* The four draft sections are in the Draft menu in the header (components/Nav.tsx); only a section's own pages show here. */}
         {group?.subs && group.subs.length > 1 && (
           <nav aria-label={`${group.label} pages`} className="dt-subs">
             {group.subs.map(([k, label, href]) => (
