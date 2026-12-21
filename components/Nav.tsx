@@ -7,6 +7,7 @@ import { NavSearch } from '@/components/NavSearch';
 import { type CommishTodo, NavSettings, type MyLeague } from '@/components/NavSettings';
 import { LeagueSwitch } from '@/components/LeagueSwitch';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 // Simple line icons (24px grid, stroked) used for the phone menu.
 const ICONS: Record<string, React.ReactNode> = {
@@ -80,11 +81,16 @@ const isOn = (path: string, view: string | null, m: MenuItem) => {
 
 function MenuButton({ link, items, path, view, warm }: { link: (typeof LINKS)[number]; items: MenuItem[]; path: string; view: string | null; warm: (h: string) => void }) {
   const [open, setOpen] = useState(false);
+  const [phone, setPhone] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => { setOpen(false); }, [path, view]);
+  useEffect(() => { const m = window.matchMedia('(max-width: 640px)'); const f = () => setPhone(m.matches); f(); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
+  // Phones: no page scrolling behind the open sheet.
+  useEffect(() => { if (!open || !phone) return; const o = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = o; }; }, [open, phone]);
   useEffect(() => {
     if (!open) return;
-    const close = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const close = (e: MouseEvent) => { const t = e.target as Node; if (!ref.current?.contains(t) && !menuRef.current?.contains(t)) setOpen(false); };
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
     document.addEventListener('mousedown', close); document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc); };
@@ -96,19 +102,23 @@ function MenuButton({ link, items, path, view, warm }: { link: (typeof LINKS)[nu
         onClick={() => setOpen((o) => !o)} onMouseEnter={() => warm(items[0].href)} title={link.label}>
         <Icon name={link.icon} /><span className="nav-label">{link.label} <span aria-hidden="true">▾</span></span><span className="nav-short" aria-hidden="true">{link.short}</span>
       </button>
-      {open && <>
-        <div className="nav-md-back" onClick={() => setOpen(false)} aria-hidden="true" />
-        <div className="nav-md-menu" role="menu" aria-label={link.label}>
-          {items.map((m) => {
-            const on = isOn(path, view, m);
-            return (
-              <Link key={m.href} href={m.href} role="menuitem" className={on ? 'on' : ''} aria-current={on ? 'page' : undefined} onMouseEnter={() => warm(m.href)} onClick={() => setOpen(false)}>
-                <b>{m.label}</b><small>{m.sub}</small>
-              </Link>
-            );
-          })}
-        </div>
-      </>}
+      {open && (() => {
+        const menu = (
+          <div className="nav-md-menu" role="menu" aria-label={link.label} ref={menuRef}>
+            {phone && <div className="nav-md-head"><b>{link.label}</b><button type="button" onClick={() => setOpen(false)} aria-label="Close menu">✕</button></div>}
+            {items.map((m) => {
+              const on = isOn(path, view, m);
+              return (
+                <Link key={m.href} href={m.href} role="menuitem" className={on ? 'on' : ''} aria-current={on ? 'page' : undefined} onMouseEnter={() => warm(m.href)} onClick={() => setOpen(false)}>
+                  <b>{m.label}</b><small>{m.sub}</small>
+                </Link>
+              );
+            })}
+          </div>
+        );
+        // Phones: a sheet from the bottom of the screen, rendered on the page body so the sticky header can't clip it.
+        return phone ? createPortal(<><div className="nav-md-back on" onClick={() => setOpen(false)} aria-hidden="true" />{menu}</>, document.body) : menu;
+      })()}
     </div>
   );
 }
