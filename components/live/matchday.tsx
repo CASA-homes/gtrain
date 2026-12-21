@@ -437,26 +437,30 @@ function Selector({ game, games, onGame, rules, squad, initial, used, tied, club
 
         <div className="sq-fieldcol">
           {matchup}
-          <div className="sq-top sq-desk">
-            {!lineups && <label className="sq-game"><span className="sr-only">Game</span>
-              <select className="rh-select" value={game.id} onChange={(e) => onGame(e.target.value)}>
-                {games.map((g) => <option key={g.id} value={g.id}>{shortGame(g)}</option>)}
-              </select>
-            </label>}
-            <div className="sq-rest">
-              <div className="sq-stat"><span className="rh-k">Projected</span><b className="rh-mono">{total}</b></div>
-              <div className="sq-stat"><span className="rh-k">On field</span><b className={`rh-mono ${count >= need ? 'rh-up' : ''}`}>{count}<small>/{need}</small></b></div>
-              <span className={`sq-state ${dirty ? 'dirty' : initial ? 'saved' : ''}`}>{dirty ? 'Unsaved' : initial ? 'Saved' : 'Not set'}</span>
+          {!lineups && <div className="sq-top sq-desk"><label className="sq-game"><span className="sr-only">Game</span>
+            <select className="rh-select" value={game.id} onChange={(e) => onGame(e.target.value)}>
+              {games.map((g) => <option key={g.id} value={g.id}>{shortGame(g)}</option>)}
+            </select>
+          </label></div>}
+          {/* Team panel: projected total, players on field, save state, then the actions. */}
+          <section className={`sq-ctrl ${rules.key === 'cup' ? 'gold' : ''}`} aria-label="Your team">
+            <div className="sq-ctrl-nums">
+              <div><span className="rh-k">Projected</span><b className="rh-mono">{total}</b></div>
+              <div className="sq-ctrl-on"><span className="rh-k">On field</span><b className="rh-mono">{count}<small>/{need}</small></b>
+                <span className="sq-ctrl-meter" aria-hidden="true"><i style={{ width: `${Math.min(100, (count / Math.max(1, need)) * 100)}%` }} className={count >= need ? 'full' : ''} /></span></div>
+            </div>
+            <div className="sq-ctrl-mid">
+              <span className={`sq-ctrl-state ${dirty ? 'dirty' : initial ? 'saved' : 'unset'}`}>{dirty ? '● Unsaved changes' : initial ? '✓ Saved' : '○ Not saved yet'}</span>
               <button type="button" className={`sq-projtog ${showProj ? 'on' : ''}`} aria-pressed={showProj} onClick={toggleProj} title="Show projected scores on the field">
                 <i aria-hidden="true" />Projections
               </button>
             </div>
-          </div>
-          <div className="sq-acts sq-acts2">
-                <button className="rh-btn alt" onClick={() => setLineup(autoFill(rules, squad, new Set([...used, ...Object.keys(tied).map(Number)])))}>Auto-pick</button>
-                <button className="rh-btn alt" onClick={() => setLineup(empty(rules))}>Clear</button>
-                <button className="rh-btn go" disabled={pending} onClick={save}>{pending ? 'Saving…' : 'Save team'}</button>
-              </div>
+            <div className="sq-ctrl-acts">
+              <button className="sq-ctrl-btn" onClick={() => setLineup(autoFill(rules, squad, new Set([...used, ...Object.keys(tied).map(Number)])))}>Auto-pick</button>
+              <button className="sq-ctrl-btn" onClick={() => setLineup(empty(rules))}>Clear</button>
+              <button className="sq-ctrl-btn go" disabled={pending} onClick={save}>{pending ? 'Saving…' : 'Save team'}</button>
+            </div>
+          </section>
           {msg && <div className={`rh-toast sq-desk sq-msg ${msg.ok ? 'up' : 'down'}`} style={{ margin: 0 }}>{msg.text}</div>}
           <div className="bx-stack">
             {lines.map((s) => (
