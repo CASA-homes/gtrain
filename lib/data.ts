@@ -130,7 +130,7 @@ async function fetchLeagueRaw(supabase: Awaited<ReturnType<typeof createClient>>
     (() => {
       const sel = (pos: boolean) => supabase.from('squad').select(`
       team_id, is_keeper, is_rookie_keeper, lineup${pos ? ', lineup_pos' : ''},
-      players!inner ( id, name, full_name, positions, afl_club, birth_date, draft_pick, draft_year, dfs_id, height_cm, debut_year, career_games, hist, photo_path, list_status,
+      players!inner ( id, name, full_name, positions, afl_club, birth_date, draft_pick, draft_year, dfs_id, height_cm, debut_year, career_games, hist, photo_path, list_status, jumper,
         player_seasons ( season, games, average, last5, status, box, games_log ) )`);
       // lineup_pos arrives with migration 0014; until it's run, load without it.
       return sel(true).then((r) => (r.error ? sel(false) : r));
@@ -148,7 +148,7 @@ async function fetchLeagueRaw(supabase: Awaited<ReturnType<typeof createClient>>
     supabase.from('players').select('id, dfs_id').not('dfs_id', 'is', null).range(0, 9999),
     // Every player in the database, so a league's free agents are everyone not on one of its lists (not just the
     // players nobody owns in G-Train, which is what the saved free-agent snapshot holds).
-    supabase.from('players').select(`id, name, full_name, positions, afl_club, birth_date, draft_pick, draft_year, dfs_id, height_cm, debut_year, career_games, hist, photo_path, list_status,
+    supabase.from('players').select(`id, name, full_name, positions, afl_club, birth_date, draft_pick, draft_year, dfs_id, height_cm, debut_year, career_games, hist, photo_path, list_status, jumper,
       player_seasons ( season, games, average, last5, status, box, games_log )`).range(0, 4999),
   ]);
   if (strict) {
@@ -167,7 +167,7 @@ function buildLeague(raw: LeagueRaw): League {
   type SquadRow = {
     team_id: number; is_keeper: boolean; is_rookie_keeper: boolean; lineup: Slot | null; lineup_pos?: number | null;
     players: { id: number; name: string; full_name: string | null; positions: Line[]; afl_club: string | null; birth_date: string | null;
-      draft_pick: number | null; draft_year: number | null; dfs_id: string | null; height_cm: number | null; debut_year: number | null; career_games: number | null; hist: Hist[] | null; photo_path: string | null; list_status: string | null;
+      draft_pick: number | null; draft_year: number | null; dfs_id: string | null; height_cm: number | null; debut_year: number | null; career_games: number | null; hist: Hist[] | null; jumper?: number | null; photo_path: string | null; list_status: string | null;
       player_seasons: { season: number; games: number | null; average: number | null; last5: (number | null)[] | null; status: string | null; box: Box | null; games_log?: GameLog[] | null }[] };
   };
   const players: PlayerRow[] = (raw.squad as unknown as SquadRow[]).map((s) => {
@@ -176,7 +176,7 @@ function buildLeague(raw: LeagueRaw): League {
       id: s.players.id, name: s.players.name, positions: positionsFor(s.players.full_name, s.players.positions), afl_club: s.players.afl_club,
       birth_date: s.players.birth_date, draft_pick: s.players.draft_pick, draft_year: s.players.draft_year,
       full_name: s.players.full_name, dfs_id: s.players.dfs_id, height_cm: s.players.height_cm,
-      debut_year: s.players.debut_year, career_games: s.players.career_games, hist: s.players.hist, photo_path: s.players.photo_path, list_status: s.players.list_status, box: cur?.box ?? null, games_log: cur?.games_log ?? null, lineup: s.lineup ?? null, lineup_pos: s.lineup_pos ?? null,
+      debut_year: s.players.debut_year, career_games: s.players.career_games, hist: s.players.hist, photo_path: s.players.photo_path, list_status: s.players.list_status, jumper: s.players.jumper ?? null, box: cur?.box ?? null, games_log: cur?.games_log ?? null, lineup: s.lineup ?? null, lineup_pos: s.lineup_pos ?? null,
       team_id: s.team_id, is_keeper: s.is_keeper, is_rookie_keeper: s.is_rookie_keeper,
       games: cur?.games ?? null, average: cur?.average != null ? Number(cur.average) : null,
       last5: cur?.last5 ?? [], status: cur?.status ?? null,
@@ -200,7 +200,7 @@ function buildLeague(raw: LeagueRaw): League {
       freeAgents.push({
         id: r.id, name: r.name, positions: positionsFor(r.full_name, r.positions), afl_club: r.afl_club, birth_date: r.birth_date,
         draft_pick: r.draft_pick, draft_year: r.draft_year, full_name: r.full_name, dfs_id: r.dfs_id, height_cm: r.height_cm,
-        debut_year: r.debut_year, career_games: r.career_games, hist: r.hist, photo_path: r.photo_path, list_status: r.list_status,
+        debut_year: r.debut_year, career_games: r.career_games, hist: r.hist, photo_path: r.photo_path, list_status: r.list_status, jumper: (r as { jumper?: number | null }).jumper ?? null,
         box: cur?.box ?? null, games_log: cur?.games_log ?? null, lineup: null, lineup_pos: null,
         team_id: 0, is_keeper: false, is_rookie_keeper: false,
         games: cur?.games ?? null, average: cur?.average != null ? Number(cur.average) : null, last5: cur?.last5 ?? [], status: cur?.status ?? null,

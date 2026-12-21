@@ -104,15 +104,7 @@ export function totals(l: Lineup | undefined, byId: Map<number, LPlayer>, gameBy
 /* ---------------- shell ---------------- */
 
 const SIDE_GAMES = [{ href: '/live/mini', label: 'Home' }, { href: '/live/games', label: 'Current games' }, { href: '/live/new', label: 'New game' }];
-const SECTIONS: { href: string; label: string; also?: string[] }[] = [
-  { href: '/live', label: 'Squad Selector' },
-  { href: '/live/matchups', label: 'Live Matchups' },
-  { href: '/live/cup', label: 'Knockout Cup' },
-  { href: '/live/mini', label: 'Mini Games', also: ['/live/games', '/live/new', '/live/g/'] },
-  { href: '/live/comps', label: 'Mini Comps' },
-  { href: '/live/scores', label: 'Live scores' },
-];
-export function Shell({ title, sub, right, children, compact }: { title: React.ReactNode; sub?: React.ReactNode; right?: React.ReactNode; children: React.ReactNode; compact?: boolean }) {
+export function Shell({ title, sub, eyebrow, right, top, children, compact, tone }: { title: React.ReactNode; sub?: React.ReactNode; eyebrow?: React.ReactNode; right?: React.ReactNode; /** full-width strip above the header (the round's AFL fixtures) */ top?: React.ReactNode; children: React.ReactNode; compact?: boolean; tone?: 'cup' }) {
   const path = usePathname();
   const [navh, setNavh] = useState(56);
   useEffect(() => {
@@ -123,14 +115,13 @@ export function Shell({ title, sub, right, children, compact }: { title: React.R
   // Tap any player (anything marked data-pid) for their profile.
   const [sheet, setSheet] = useState<number | null>(null);
   return (
-    <div className={`rh ${compact ? 'compact' : ''}`} style={cssVar('--navh', `${navh}px`)}
+    <div className={`rh ${compact ? 'compact' : ''} ${tone === 'cup' ? 'rh-cup' : ''}`} style={cssVar('--navh', `${navh}px`)}
       onClick={(e) => {
         const el = (e.target as HTMLElement).closest('[data-pid]') as HTMLElement | null;
         if (el && !(e.target as HTMLElement).closest('button, a, select, input')) setSheet(Number(el.dataset.pid));
       }}>
-      <nav className="rh-sub" aria-label="Live Matchups">
-        {SECTIONS.map((s) => <Link key={s.href} href={s.href} aria-current={(s.href === '/live' ? path === '/live' : [s.href, ...(s.also ?? [])].some((h) => path.startsWith(h))) ? 'page' : undefined}>{s.label}</Link>)}
-      </nav>
+      {/* The Matchday sections are in the Matchday menu in the header (components/Nav.tsx). */}
+      {top}
       {SIDE_GAMES.some((g) => path.startsWith(g.href)) && (
         <nav className="rh-sub2" aria-label="Side Games">
           {SIDE_GAMES.map((g) => <Link key={g.href} href={g.href} aria-current={path.startsWith(g.href) ? 'page' : undefined}>{g.label}</Link>)}
@@ -138,6 +129,7 @@ export function Shell({ title, sub, right, children, compact }: { title: React.R
       )}
       <header className="rh-head">
         <div style={{ minWidth: 0 }}>
+          {eyebrow && <span className="rh-eyebrow">{eyebrow}</span>}
           <h1 className="rh-title">{title}</h1>
           {sub && <div className="rh-dim" style={{ marginTop: 4 }}>{sub}</div>}
         </div>

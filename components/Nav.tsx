@@ -6,6 +6,7 @@ import { PrefetchKind } from 'next/dist/client/components/router-reducer/router-
 import { NavSearch } from '@/components/NavSearch';
 import { type CommishTodo, NavSettings, type MyLeague } from '@/components/NavSettings';
 import { LeagueSwitch } from '@/components/LeagueSwitch';
+import { useEffect, useRef, useState } from 'react';
 
 // Simple line icons (24px grid, stroked) used for the phone menu.
 const ICONS: Record<string, React.ReactNode> = {
@@ -34,6 +35,49 @@ const LINKS = [
   { href: '/live', label: 'Matchday', short: 'Match', icon: 'live' },
 ];
 
+/** Matchday's sections, opened from the Matchday button (a dropdown on desktop, a sheet on phones). */
+export const MATCHDAY_MENU: { href: string; label: string; sub: string; also?: string[] }[] = [
+  { href: '/live', label: 'Squad Selector', sub: 'Pick your 18, captain and emergencies' },
+  { href: '/live/matchups', label: 'Live Matchups', sub: 'Your game this round, live' },
+  { href: '/live/cup', label: 'Knockout Cup', sub: 'Cup fixtures and results' },
+  { href: '/live/mini', label: 'Mini Games', sub: 'Quick head-to-head games', also: ['/live/games', '/live/new', '/live/g/'] },
+  { href: '/live/comps', label: 'Mini Comps', sub: 'Survivor, Rookie Shield and more' },
+  { href: '/live/scores', label: 'Live Scores', sub: 'Every AFL game, live' },
+];
+const mdOn = (path: string, m: (typeof MATCHDAY_MENU)[number]) => (m.href === '/live' ? path === '/live' : [m.href, ...(m.also ?? [])].some((h) => path.startsWith(h)));
+
+function MatchdayButton({ link, path, warm }: { link: (typeof LINKS)[number]; path: string; warm: (h: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { setOpen(false); }, [path]);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', close); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  const here = path.startsWith('/live');
+  return (
+    <div className="nav-md" ref={ref}>
+      <button type="button" className="nav-md-btn" aria-expanded={open} aria-haspopup="true" aria-current={here ? 'page' : undefined}
+        onClick={() => setOpen((o) => !o)} onMouseEnter={() => warm('/live')} title={link.label}>
+        <Icon name={link.icon} /><span className="nav-label">{link.label} <span aria-hidden="true">▾</span></span><span className="nav-short" aria-hidden="true">{link.short}</span>
+      </button>
+      {open && <>
+        <div className="nav-md-back" onClick={() => setOpen(false)} aria-hidden="true" />
+        <div className="nav-md-menu" role="menu" aria-label="Matchday">
+          {MATCHDAY_MENU.map((m) => (
+            <Link key={m.href} href={m.href} role="menuitem" className={mdOn(path, m) ? 'on' : ''} aria-current={mdOn(path, m) ? 'page' : undefined} onMouseEnter={() => warm(m.href)} onClick={() => setOpen(false)}>
+              <b>{m.label}</b><small>{m.sub}</small>
+            </Link>
+          ))}
+        </div>
+      </>}
+    </div>
+  );
+}
+
 export function Nav({ myTeamId, shortCode, guest = false, logo, leagues = [], leagueId = 1, siteAdmin = false, todo = [] }: { myTeamId: number; shortCode: string; guest?: boolean; logo?: string | null; leagues?: MyLeague[]; leagueId?: number; siteAdmin?: boolean; todo?: CommishTodo[] }) {
   const path = usePathname();
   const router = useRouter();
@@ -48,7 +92,7 @@ export function Nav({ myTeamId, shortCode, guest = false, logo, leagues = [], le
           <KeeperWordmark />
         </Link>
         <div className="nav-links">
-          {LINKS.map((l) => (
+          {LINKS.map((l) => l.href === '/live' ? <MatchdayButton key={l.href} link={l} path={path} warm={warm} /> : (
             <Link key={l.href} href={l.href} aria-label={l.label} title={l.label} aria-current={path.startsWith(l.href) ? 'page' : undefined}
               onMouseEnter={() => warm(l.href)} onFocus={() => warm(l.href)}>
               <Icon name={l.icon} /><span className="nav-label">{l.label}</span><span className="nav-short" aria-hidden="true">{l.short}</span>

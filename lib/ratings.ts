@@ -33,6 +33,8 @@ export interface PlayerRow {
   hist: Hist[] | null;
   games_log?: GameLog[] | null;   // every 2026 game from DFS: [round, fantasy points, TOG %, kick-ins]
   photo_path: string | null;
+  /** AFL shirt number (players.jumper), when known */
+  jumper?: number | null;
   list_status: string | null;   // Retired / Delisted / long-term injury: out of 2027 projections
   lineup: Slot | null;
   lineup_pos?: number | null;   // spot within the line (0 = top), when the coach has ordered it

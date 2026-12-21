@@ -62,7 +62,7 @@ export const toMd = (p: PlayerRow, full = false, teamName?: string, legacy = tru
   const l5s = (p.games_log ?? []).map((g) => g[1]).filter((x): x is number => x != null).slice(-5);
   return {
     id: p.id, name: p.full_name ?? p.name, pos: [...p.positions] as Pos[], club: p.afl_club, proj: Math.round(projected2027(p) || 0),
-    age: ageOn(p.birth_date), rookie: p.is_rookie_keeper, photo: photoUrl(p),
+    age: ageOn(p.birth_date), rookie: p.is_rookie_keeper, photo: photoUrl(p), no: p.jumper ?? null,
     avg: p.average != null ? Math.round(p.average * 10) / 10 : null, form: formOf(p),
     l5: l5s.length ? Math.round(l5s.reduce((a, b) => a + b, 0) / l5s.length) : null,
     rat: seasonRating(p),

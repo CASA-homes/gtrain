@@ -3,6 +3,7 @@
 // or tap to place. Desktop: lineups panel top-left (picks the game), list under it, field across the rest.
 // Phones: the matchup for the picked game and the Knockout Cup sit underneath.
 import { Guernsey } from '@/components/Guernsey';
+import { Portrait } from '@/components/Portrait';
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -26,6 +27,8 @@ const short = (n: string) => { const w = n.split(' '); return w.length > 1 ? `${
 export const shortGame = (g: GameOpt) => `${g.label.replace('Knockout Cup · Round ', 'Cup R').replace(' · Round ', ' R')}${g.opp ? ` · v ${g.opp.name}` : ''}`;
 
 export function Disc({ p, size = 16 }: { p: MdPlayer; size?: number; label?: boolean; ring?: boolean }) {
+  // Big enough for a face: the faceless portrait with his shirt number. Small dots stay as guernsey circles.
+  if (size >= 24) return <Portrait club={p.club} size={size} no={p.no} label={p.club ? CLUBS[p.club]?.name ?? p.club : undefined} />;
   return <Guernsey club={p.club} size={size} name={p.name} title={p.club ? CLUBS[p.club]?.name ?? p.club : undefined} />;
 }
 
@@ -248,6 +251,45 @@ function Selector({ game, games, onGame, rules, squad, initial, used, tied, club
     );
   };
 
+  /** One spot as a row in its line's box: portrait, name and form, fixture, rating, average, last 5, projection. */
+  const boxRow = (s: SlotRule, i: number) => {
+    const k = `${s.key}:${i}`;
+    const id = lineup.slots[s.key]?.[i]; const p = id != null ? byId.get(id) : undefined;
+    const st = spotState(s), isOver = over === k;
+    const tap = () => { if (swap != null) { if (p) doSwap(p.id); else swapTo(s.key, i); return; } if (picked) place(picked.pid, s.key, i); else if (p) setPicked({ pid: p.id, from: s.key }); };
+    const keys = (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } };
+    if (!p) return (
+      <div key={k} className={`bx-row empty ${st} ${isOver ? 'over' : ''} ${swap != null ? (byId.get(swap) && !blocked(swap) && fits(byId.get(swap)!, s, rules) ? 'swap-ok' : 'swap-no') : ''}`} role="button" tabIndex={0} onClick={tap} onKeyDown={keys} {...dropProps(s.key, i)}>
+        <span className="bx-ph" aria-hidden="true">+</span>
+        <span className="bx-who"><b>{s.bench ? 'Pick an emergency' : `Empty ${s.fits === 'any' ? '' : `${s.fits[0]} `}spot`}</b><span>{picked ? 'Tap to put him here' : 'Drag a player here, or tap one in your list'}</span></span>
+      </div>
+    );
+    const capd = !s.bench && rules.captain && lineup.c === p.id, vcd = !s.bench && rules.vc && lineup.vc === p.id;
+    return (
+      <div key={k} className={`bx-row ${capd ? 'row-c' : vcd ? 'row-vc' : ''} ${picked?.pid === p.id ? 'picked' : ''} ${swapCls(p.id)} ${st} ${isOver ? 'over' : ''}`} role="button" tabIndex={0}
+        onClick={tap} onKeyDown={keys} {...dropProps(s.key, i)} {...dragProps(p.id, s.key)}>
+        <Disc p={p} size={34} />
+        <span className="bx-who">
+          <b><button type="button" className="bx-nm" onClick={(e) => { e.stopPropagation(); setSheet(p); }} onKeyDown={(e) => e.stopPropagation()}>{short(p.name)}</button><Form p={p} size={12} />
+            {capd && <i className="bx-cap">C</i>}{vcd && <i className="bx-cap vc">VC</i>}{s.bench && <i className="bx-sub">EMG</i>}</b>
+          <span suppressHydrationWarning>{p.club ?? '–'} · {p.pos.join('/')} · {fixtureOf(p.club)}</span>
+        </span>
+        <span className="bx-rt" title="Average match rating">{p.rat != null ? <i style={{ background: rtCol(p.rat) }}>{p.rat.toFixed(1)}</i> : '–'}</span>
+        <span className="bx-n" title="2026 average">{p.avg != null ? p.avg.toFixed(1) : 'new'}<small>avg</small></span>
+        <span className="bx-n l5" title="Average of his last 5 games">{p.l5 ?? '–'}<small>L5</small></span>
+        {showProj && <span className="bx-n pj" title={capd ? `Projected ${p.proj}, doubled as captain` : 'Projected score'}>{capd ? p.proj * 2 : p.proj}<small>proj</small></span>}
+        <span className="bx-acts">
+          {!s.bench && rules.captain && <>
+            <button type="button" className={`sqc-role c ${lineup.c === p.id ? 'on' : ''}`} aria-label={`Captain ${p.name}`} aria-pressed={lineup.c === p.id} onClick={(e) => { e.stopPropagation(); role(p.id, 'c'); }}>C</button>
+            {rules.vc && <button type="button" className={`sqc-role vc ${lineup.vc === p.id ? 'on' : ''}`} aria-label={`Vice-captain ${p.name}`} aria-pressed={lineup.vc === p.id} onClick={(e) => { e.stopPropagation(); role(p.id, 'vc'); }}>VC</button>}
+          </>}
+          {swapBtn(p.id)}
+          <Info p={p} onInfo={setSheet} />
+        </span>
+      </div>
+    );
+  };
+
   const lines = rules.slots.filter((s) => !s.bench), bench = rules.slots.filter((s) => s.bench);
   const benchSpots = bench.flatMap((s) => Array.from({ length: s.n }, (_, i) => ({ s, i })));
   const lineTotal = (s: SlotRule) => Math.round((lineup.slots[s.key] ?? []).reduce((t, id) => t + proj(id) * (rules.captain && lineup.c === id ? 2 : 1), 0));
@@ -323,11 +365,13 @@ function Selector({ game, games, onGame, rules, squad, initial, used, tied, club
   const mobile = (
     <div className="sqm">
       <div className="sqm-top">
-        <label className="sqm-game">{round != null && <span className="sqm-rnd">R{round}</span>}<span className="sr-only">Game</span>
-          <select className="rh-select" value={game.id} onChange={(e) => onGame(e.target.value)}>
-            {games.map((g) => <option key={g.id} value={g.id}>{round != null ? shortGame(g).replace(new RegExp(` R${round}(?= ·|$)`), '') : shortGame(g)}</option>)}
-          </select>
-        </label>
+        <div className="sqm-lus" role="tablist" aria-label="Lineups">
+          {games.map((g) => (
+            <button key={g.id} type="button" role="tab" aria-selected={g.id === game.id} className={`sqm-lu ${g.id === game.id ? 'on' : ''} ${g.key === 'cup' ? 'cup' : ''}`} onClick={() => onGame(g.id)}>
+              <b>{shortGame(g).split(' · ')[0]}</b><small>{g.id === game.id ? 'Editing' : g.opp ? `v ${g.opp.name}` : g.sub}</small>
+            </button>
+          ))}
+        </div>
         <div className="sqm-stats">
           <span><small>{liveSrc ? 'Live proj' : 'Projected'}</small><b className="rh-mono">{mTotal}</b></span>
           <span><small>On field</small><b className={`rh-mono ${count >= need ? 'rh-up' : ''}`}>{count}/{need}</b></span>
@@ -427,29 +471,32 @@ function Selector({ game, games, onGame, rules, squad, initial, used, tied, club
             </div>
           </div>
           {msg && <div className={`rh-toast sq-desk ${msg.ok ? 'up' : 'down'}`} style={{ margin: 0 }}>{msg.text}</div>}
-          <div className={`sq-field ${rules.key === 'cup' ? 'cup-gold' : ''}`}>
-            {lines.map((s, li) => {
-              let i = 0;
-              return (
-                <div key={s.key} className="sq-lgroup">
-                  {li > 0 && <div className="sq-sep" />}
-                  {rowsFor(s.n).map((n, r) => (
-                    <div key={r} className="sq-line">
-                      <span className="sq-lk">{r === 0 && <><i style={{ background: s.fits === 'any' ? 'var(--rh-dim)' : POS_COL[s.fits[0]] }} />{s.key === 'PICK' ? 'PICK' : s.key}<small>{lineTotal(s)}</small></>}</span>
-                      <div className="sq-spots">{Array.from({ length: n }, () => spot(s, i++))}</div>
-                    </div>
-                  ))}
-                </div>
-              );
-            })}
-            {benchSpots.length > 0 && (
-              <div className="sq-lgroup"><div className="sq-sep" />
-                <div className="sq-line emg"><span className="sq-lk">EMG<small>{bench.length > 1 ? '1/line' : `${benchSpots.length}`}</small></span>
-                  <div className="sq-spots">{benchSpots.map(({ s, i }) => spot(s, i))}</div>
-                </div>
+          {(() => {
+            // Boxes: each line with its own emergency underneath. Defenders and forwards on the left, mids and ruck on the right.
+            const LEFT = ['DEF', 'FWD'];
+            const benchFor = (s: SlotRule) => bench.filter((b) => b.fits !== 'any' && b.fits.length === 1 && s.fits !== 'any' && b.fits[0] === s.fits[0]);
+            const loose = bench.filter((b) => !lines.some((s) => benchFor(s).includes(b)));
+            const boxOf = (s: SlotRule) => (
+              <section key={s.key} className={`bx pos-${s.fits === 'any' ? 'any' : s.fits[0].toLowerCase()}`} aria-label={LINE_TITLE[s.key] ?? s.label}>
+                <header><b>{LINE_TITLE[s.key] ?? s.label}</b><span>{(lineup.slots[s.key] ?? []).length}/{s.n}</span>{showProj && <span className="bx-tot">{lineTotal(s)} proj</span>}</header>
+                {Array.from({ length: s.n }, (_, i) => boxRow(s, i))}
+                {benchFor(s).length > 0 && <><div className="bx-emg">Emergency</div>{benchFor(s).flatMap((b) => Array.from({ length: b.n }, (_, i) => boxRow(b, i)))}</>}
+              </section>
+            );
+            const left = lines.filter((s) => LEFT.includes(s.key)), right = lines.filter((s) => !LEFT.includes(s.key));
+            const benchBox = loose.length > 0 && (
+              <section className="bx pos-any" aria-label="Emergencies">
+                <header><b>Emergencies</b><span>{loose.reduce((t, b) => t + (lineup.slots[b.key] ?? []).length, 0)}/{loose.reduce((t, b) => t + b.n, 0)}</span></header>
+                {loose.flatMap((b) => Array.from({ length: b.n }, (_, i) => boxRow(b, i)))}
+              </section>
+            );
+            return (
+              <div className={`bx-grid ${left.length && right.length ? '' : 'one'}`}>
+                {left.length > 0 && <div className="bx-col">{left.map(boxOf)}</div>}
+                <div className="bx-col">{right.map(boxOf)}{benchBox}</div>
               </div>
-            )}
-          </div>
+            );
+          })()}
           <span className="sq-hint sq-desk">Faded number = projected score{rules.captain ? ' (captain ×2)' : ''} · form arrows: last 5 v average · Rat = average match rating · drag onto a spot, or tap the swap arrows on two players · drag back to the list to remove · {rules.summary}</span>
         </div>
       </div>
@@ -567,7 +614,7 @@ function Lineups({ games, savedIds, locks, current, onPick, minis = [] }: { game
       {games.map((g) => {
         const ok = savedIds.includes(g.id), lock = locks[g.id], locked = lock && now != null && Date.parse(lock) <= now;
         return (
-          <button key={g.id} type="button" className={`sq-lock ${g.id === current ? 'on' : ''}`} onClick={() => onPick(g.id)}>
+          <button key={g.id} type="button" className={`sq-lock ${g.id === current ? 'on' : ''} ${g.key === 'cup' ? 'cup' : ''}`} onClick={() => onPick(g.id)}>
             <i className={`sq-dot ${ok ? 'ok' : ''}`} aria-hidden="true">{ok ? '✓' : ''}</i>
             <span className="md-ellip">{shortGame(g)}</span>
             <em className={locked ? 'locked' : ''} suppressHydrationWarning>{locked ? 'Locked' : lock && now != null ? `Locks ${when(lock)}` : ok ? 'Saved' : 'Not set'}</em>
@@ -614,7 +661,10 @@ export function Matchday({ data, cup, minis = [], liveSrc = null }: { data: Matc
     f(); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f);
   }, []);
   return (
-    <Shell compact title="Squad Selector" sub={<>Round {data.round}, {data.season} · {data.myName}</>} right={<Fixtures round={data.round} games={data.fixtures} />}>
+    <Shell compact tone={game.key === 'cup' ? 'cup' : undefined} top={<Fixtures round={data.round} games={data.fixtures} />}
+      eyebrow={<>Squad Selector · {game.label}</>}
+      title={game.opp ? <>{data.myName} <span className="rh-vs">v</span> {game.opp.name}</> : data.myName}
+      sub={game.opp ? undefined : game.note ?? game.sub}>
       {!data.ready && <div className="rh-card md-warn">Saving teams needs <code>supabase/migrations/0020_matchday_comps_msd_values.sql</code>. You can still build and preview.</div>}
       <div className="sq-grid solo" ref={gridRef} style={fit ? { height: fit } : undefined}>
         <section className="rh-card sq-card" aria-label="Set your team">

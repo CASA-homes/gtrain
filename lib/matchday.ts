@@ -12,7 +12,7 @@ export interface Rules {
   eligible?: (p: MdPlayer) => boolean;
 }
 export interface MdPlayer {
-  id: number; name: string; pos: Pos[]; club: string | null; proj: number; age: number | null; rookie: boolean; photo: string | null;
+  id: number; name: string; pos: Pos[]; club: string | null; proj: number; age: number | null; rookie: boolean; photo: string | null; /** AFL shirt number */ no?: number | null;
   avg?: number | null; form?: 'up' | 'flat' | 'down' | null; l5?: number | null;
   /** average match rating out of 10 across his 2026 games (see lib/match-rating) */
   rat?: number | null; keeper?: 'K' | 'RK' | null;

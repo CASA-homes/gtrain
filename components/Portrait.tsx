@@ -7,7 +7,8 @@ import type { Foil } from '@/lib/holo';
 
 const SIL = 'M100 18c24 0 40 19 40 44 0 18-7 33-18 42l-2 10c0 6 6 10 14 13l34 14c16 7 26 21 28 38l4 31H6l4-31c2-17 12-31 28-38l34-14c8-3 14-7 14-13l-2-10c-11-9-18-24-18-42 0-25 16-44 34-44z';
 
-export function Portrait({ club, size = 36, shape = 'round', ring = true, holo, label }: {
+export function Portrait({ club, size = 36, shape = 'round', ring = true, holo, label, no }: {
+  /** AFL shirt number, shown in white on his chest */ no?: number | null;
   club: string | null | undefined; size?: number | string; shape?: 'round' | 'square'; ring?: boolean; holo?: Foil | null; label?: string;
 }) {
   const g = club ? GUERNSEY[club] : undefined;
@@ -23,6 +24,7 @@ export function Portrait({ club, size = 36, shape = 'round', ring = true, holo, 
         {g ? guernseyBody(g) : <rect width="40" height="40" fill="#d9ddd6" />}
         {g && <path d="M13 0 L20 9 L27 0Z" fill={neck} />}
         <svg x="3" y="5" width="34" height="35" viewBox="0 0 200 210" preserveAspectRatio="xMidYMax meet"><path d={SIL} fill="#0b1210" fillOpacity=".94" /></svg>
+        {no != null && n >= 22 && <text x="20" y="34.5" textAnchor="middle" fontSize={no >= 10 ? 8.5 : 9.5} fontWeight="900" fill="#fff" fontFamily="var(--font), system-ui, sans-serif">{no}</text>}
       </svg>
       {holo && <i className="ptr-foil holo-anim" style={{ borderRadius: radius, background: holo.sweep, backgroundSize: '280% 280%' }} />}
     </span>
