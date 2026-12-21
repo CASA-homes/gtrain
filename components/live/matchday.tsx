@@ -408,18 +408,6 @@ function Selector({ game, games, onGame, rules, squad, initial, used, tied, club
     </div>
   );
 
-  // Swap tips: for each starter, the best player off the field who fits his spot and projects 5+ more. Each tip used once.
-  const tips = new Map<number, MdPlayer>();
-  {
-    const taken = new Set<number>();
-    const off = squad.filter((p) => !slotOf.has(p.id) && !blocked(p.id));
-    const starters = lines.flatMap((s) => (lineup.slots[s.key] ?? []).map((id) => ({ s, p: byId.get(id) }))).filter((x): x is { s: SlotRule; p: MdPlayer } => !!x.p).sort((a, b) => a.p.proj - b.p.proj);
-    for (const { s, p } of starters) {
-      const best = off.filter((c) => !taken.has(c.id) && fits(c, s, rules) && c.proj - p.proj >= 5).sort((a, b) => b.proj - a.proj)[0];
-      if (best) { tips.set(p.id, best); taken.add(best.id); }
-    }
-  }
-  const gain = [...tips.entries()].reduce((t, [id, b]) => t + b.proj - (byId.get(id)?.proj ?? 0), 0);
   const emptyLines = lines.map((s) => ({ s, n: s.n - (lineup.slots[s.key] ?? []).length })).filter((x) => x.n > 0);
   const emptyEmg = benchSpots.filter(({ s, i }) => lineup.slots[s.key]?.[i] == null);
   const cName = lineup.c != null ? byId.get(lineup.c)?.name : null, vName = lineup.vc != null ? byId.get(lineup.vc)?.name : null;
@@ -428,7 +416,6 @@ function Selector({ game, games, onGame, rules, squad, initial, used, tied, club
       <span className="rh-k">Before it locks</span>
       {emptyLines.map(({ s, n }) => <div key={s.key} className="sqk bad">⚠ {n} empty {(LINE_TITLE[s.key] ?? s.label).toLowerCase().replace(/s$/, '')} spot{n > 1 ? 's' : ''}</div>)}
       {emptyEmg.length > 0 && <div className="sqk bad">⚠ {emptyEmg.length === 1 ? `No ${emptyEmg[0].s.fits === 'any' ? '' : `${(LINE_TITLE[emptyEmg[0].s.fits[0]] ?? '').toLowerCase().replace(/s$/, '')} `}emergency` : `${emptyEmg.length} emergencies to pick`}</div>}
-      {tips.size > 0 && <div className="sqk warn">{tips.size} swap{tips.size > 1 ? 's' : ''} could add {gain} points</div>}
       {rules.captain && (lineup.c != null
         ? <div className="sqk ok">✓ Captain {short(cName ?? '')}{rules.vc && vName ? ` · vice ${short(vName)}` : ''}</div>
         : <div className="sqk bad">⚠ No captain picked</div>)}
@@ -463,26 +450,20 @@ function Selector({ game, games, onGame, rules, squad, initial, used, tied, club
               <button type="button" className={`sq-projtog ${showProj ? 'on' : ''}`} aria-pressed={showProj} onClick={toggleProj} title="Show projected scores on the field">
                 <i aria-hidden="true" />Projections
               </button>
-              <div className="sq-acts">
+            </div>
+          </div>
+          <div className="sq-acts sq-acts2">
                 <button className="rh-btn alt" onClick={() => setLineup(autoFill(rules, squad, new Set([...used, ...Object.keys(tied).map(Number)])))}>Auto-pick</button>
                 <button className="rh-btn alt" onClick={() => setLineup(empty(rules))}>Clear</button>
                 <button className="rh-btn go" disabled={pending} onClick={save}>{pending ? 'Saving…' : 'Save team'}</button>
               </div>
-            </div>
-          </div>
-          {msg && <div className={`rh-toast sq-desk ${msg.ok ? 'up' : 'down'}`} style={{ margin: 0 }}>{msg.text}</div>}
+          {msg && <div className={`rh-toast sq-desk sq-msg ${msg.ok ? 'up' : 'down'}`} style={{ margin: 0 }}>{msg.text}</div>}
           <div className="bx-stack">
             {lines.map((s) => (
               <section key={s.key} className={`bx pos-${s.fits === 'any' ? 'any' : s.fits[0].toLowerCase()}`} aria-label={LINE_TITLE[s.key] ?? s.label}>
                 <header><b>{LINE_TITLE[s.key] ?? s.label}</b><span>{(lineup.slots[s.key] ?? []).length}/{s.n}</span>
                   {showProj && <span className="bx-tot"><b className="me">{lineTotal(s)}</b>{oppLines && oppLines[s.key] != null && <> v <b className="th">{oppLines[s.key]}</b></>}{!oppLines && ' proj'}</span>}</header>
-                {Array.from({ length: s.n }, (_, i) => {
-                  const id = lineup.slots[s.key]?.[i]; const t = id != null ? tips.get(id) : undefined; const cur = id != null ? byId.get(id) : undefined;
-                  return [boxRow(s, i), t && cur && (
-                    <div key={`tip${s.key}${i}`} className="bx-hint">↑ <b>{short(t.name)}</b> projects {t.proj} (+{t.proj - cur.proj})
-                      <button type="button" onClick={() => place(t.id, s.key, i)}>Swap in</button></div>
-                  )];
-                })}
+                {Array.from({ length: s.n }, (_, i) => boxRow(s, i))}
               </section>
             ))}
           </div>

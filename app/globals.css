@@ -3442,3 +3442,20 @@ input.im-mini { width: 110px; cursor: text; }
 .bx-emgnote { font-size: 11.5px; color: var(--muted); margin: 0; padding: 6px 12px 10px; }
 @media (max-width: 1400px) { .sq-body.has-lu { grid-template-columns: 230px minmax(0, 1fr) 270px; } .bx-stack .bx-row { grid-template-columns: 30px minmax(0, 1fr) 36px 54px 50px 92px; } .bx-stack .bx-row .l5 { display: none; } }
 @media (max-width: 1180px) { .sq-body.has-lu { grid-template-columns: minmax(0, 1fr); } .sq-body.has-lu .sq-leftcol, .sq-rightcol { position: static; } }
+
+/* v2 layout: buttons sit at the top of the right column; emergencies line up with the Defenders box */
+@media (min-width: 1181px) {
+  .sq-body.has-lu { grid-template-columns: 260px minmax(0, 1fr) 300px; grid-template-rows: auto auto auto 1fr; column-gap: 12px; row-gap: 10px;
+    grid-template-areas: "left mup acts" "left top acts" "left msg right" "left stack right" "left hint right"; }
+  .sq-body.has-lu .sq-fieldcol { display: contents; }
+  .sq-body.has-lu .sq-leftcol { grid-area: left; align-self: start; }
+  .sq-body.has-lu .sq-mup { grid-area: mup; }
+  .sq-body.has-lu .sq-fieldcol > .sq-top { grid-area: top; }
+  .sq-body.has-lu .sq-acts2 { grid-area: acts; align-self: end; display: flex; gap: 8px; }
+  .sq-body.has-lu .sq-acts2 .rh-btn { flex: 1 1 auto; justify-content: center; }
+  .sq-body.has-lu .sq-msg { grid-area: msg; }
+  .sq-body.has-lu .bx-stack { grid-area: stack; }
+  .sq-body.has-lu .sq-hint { grid-area: hint; }
+  .sq-body.has-lu .sq-rightcol { grid-area: right; align-self: start; }
+}
+@media (min-width: 1181px) and (max-width: 1400px) { .sq-body.has-lu { grid-template-columns: 230px minmax(0, 1fr) 270px; } }
