@@ -135,7 +135,7 @@ export function Economy({ d, commish, paid = [] }: { d: EconomyData; commish: bo
             <label key={k} className="ec-field">{PARTS.find((p) => p.k === k)!.n}
               {commish && !d.paid_out
                 ? <select value={picks[k] ?? ''} onChange={(e) => setPicks({ ...picks, [k]: e.target.value ? Number(e.target.value) : null })}><option value="">Not decided yet</option>{clubs.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
-                : <b>{name(picks[k]) ?? 'Not decided yet'}</b>}
+                : <b>{name(d.paid_out ? (paid.find((r) => r.part === k)?.team ?? null) : picks[k]) ?? (d.paid_out ? 'Not paid' : 'Not decided yet')}</b>}
             </label>
           ))}
         </div>
