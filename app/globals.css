@@ -3459,3 +3459,10 @@ input.im-mini { width: 110px; cursor: text; }
   .sq-body.has-lu .sq-rightcol { grid-area: right; align-self: start; }
 }
 @media (min-width: 1181px) and (max-width: 1400px) { .sq-body.has-lu { grid-template-columns: 230px minmax(0, 1fr) 270px; } }
+@media (min-width: 1181px) {
+  .rh-head.rh-head-mob { display: none; }
+  .sq-body.has-lu { grid-template-areas: "left mup acts" "left top ." "left msg right" "left stack right" "left hint right"; }
+  .sq-body.has-lu .sq-acts2 { align-self: center; flex-wrap: nowrap; }
+  .sq-body.has-lu .sq-acts2 .rh-btn { padding-left: 10px; padding-right: 10px; white-space: nowrap; }
+  .sq-body.has-lu .sq-rightcol { margin-top: 0; }
+}

@@ -702,7 +702,7 @@ export function Matchday({ data, cup, minis = [], liveSrc = null }: { data: Matc
     f(); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f);
   }, []);
   return (
-    <Shell compact tone={game.key === 'cup' ? 'cup' : undefined} top={<Fixtures round={data.round} games={data.fixtures} />}
+    <Shell compact deskHead={!game.opp} tone={game.key === 'cup' ? 'cup' : undefined} top={<Fixtures round={data.round} games={data.fixtures} />}
       eyebrow={<>Squad Selector · {game.label}</>}
       title={game.opp ? <>{data.myName} <span className="rh-vs">v</span> {game.opp.name}</> : data.myName}
       sub={game.opp ? undefined : game.note ?? game.sub}>

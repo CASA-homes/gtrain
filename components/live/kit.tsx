@@ -104,7 +104,7 @@ export function totals(l: Lineup | undefined, byId: Map<number, LPlayer>, gameBy
 /* ---------------- shell ---------------- */
 
 const SIDE_GAMES = [{ href: '/live/mini', label: 'Home' }, { href: '/live/games', label: 'Current games' }, { href: '/live/new', label: 'New game' }];
-export function Shell({ title, sub, eyebrow, right, top, children, compact, tone }: { title: React.ReactNode; sub?: React.ReactNode; eyebrow?: React.ReactNode; right?: React.ReactNode; /** full-width strip above the header (the round's AFL fixtures) */ top?: React.ReactNode; children: React.ReactNode; compact?: boolean; tone?: 'cup' }) {
+export function Shell({ title, sub, eyebrow, right, top, children, compact, tone, deskHead = true }: { title: React.ReactNode; sub?: React.ReactNode; eyebrow?: React.ReactNode; right?: React.ReactNode; /** full-width strip above the header (the round's AFL fixtures) */ top?: React.ReactNode; children: React.ReactNode; compact?: boolean; tone?: 'cup'; /** desktop hides the page header (the page shows its own top row) */ deskHead?: boolean }) {
   const path = usePathname();
   const [navh, setNavh] = useState(56);
   useEffect(() => {
@@ -127,7 +127,7 @@ export function Shell({ title, sub, eyebrow, right, top, children, compact, tone
           {SIDE_GAMES.map((g) => <Link key={g.href} href={g.href} aria-current={path.startsWith(g.href) ? 'page' : undefined}>{g.label}</Link>)}
         </nav>
       )}
-      <header className="rh-head">
+      <header className={`rh-head ${deskHead ? '' : 'rh-head-mob'}`}>
         <div style={{ minWidth: 0 }}>
           {eyebrow && <span className="rh-eyebrow">{eyebrow}</span>}
           <h1 className="rh-title">{title}</h1>
