@@ -97,7 +97,9 @@ export function SquadSheet({ p, slot, cap, vc, onClose, clubName, gameName, labe
 type Pick = { pid: number; from: string | null } | null;
 /** Live scores for the mobile list: this round's simulated men's games (same source as Live Matchups). */
 export interface LiveSrc { now: number; games: MGame[]; players: MPlayer[] }
-function Selector({ game, games, onGame, rules, squad, initial, used, tied, clubName, onChange, liveSrc, round, lineups }: {
+function Selector({ game, games, onGame, rules, squad, initial, used, tied, clubName, onChange, liveSrc, round, lineups, matchup, oppLines }: {
+  /** Desktop: the projected matchup bar above the team, and the opponent's projected total per line for the box headers. */
+  matchup?: React.ReactNode; oppLines?: Record<string, number> | null;
   /** Desktop: the lineups panel (pick a game, see what's saved) sits top-left, where the game dropdown used to be. */
   lineups?: React.ReactNode;
   round?: number; liveSrc?: LiveSrc | null; clubName: string | null; game: GameOpt; games: GameOpt[]; onGame: (id: string) => void; rules: Rules; squad: MdPlayer[]; initial: MdLineup | null; used: number[]; tied: Record<number, string>; onChange: (l: MdLineup) => void;
@@ -406,6 +408,35 @@ function Selector({ game, games, onGame, rules, squad, initial, used, tied, club
     </div>
   );
 
+  // Swap tips: for each starter, the best player off the field who fits his spot and projects 5+ more. Each tip used once.
+  const tips = new Map<number, MdPlayer>();
+  {
+    const taken = new Set<number>();
+    const off = squad.filter((p) => !slotOf.has(p.id) && !blocked(p.id));
+    const starters = lines.flatMap((s) => (lineup.slots[s.key] ?? []).map((id) => ({ s, p: byId.get(id) }))).filter((x): x is { s: SlotRule; p: MdPlayer } => !!x.p).sort((a, b) => a.p.proj - b.p.proj);
+    for (const { s, p } of starters) {
+      const best = off.filter((c) => !taken.has(c.id) && fits(c, s, rules) && c.proj - p.proj >= 5).sort((a, b) => b.proj - a.proj)[0];
+      if (best) { tips.set(p.id, best); taken.add(best.id); }
+    }
+  }
+  const gain = [...tips.entries()].reduce((t, [id, b]) => t + b.proj - (byId.get(id)?.proj ?? 0), 0);
+  const emptyLines = lines.map((s) => ({ s, n: s.n - (lineup.slots[s.key] ?? []).length })).filter((x) => x.n > 0);
+  const emptyEmg = benchSpots.filter(({ s, i }) => lineup.slots[s.key]?.[i] == null);
+  const cName = lineup.c != null ? byId.get(lineup.c)?.name : null, vName = lineup.vc != null ? byId.get(lineup.vc)?.name : null;
+  const checklist = (
+    <section className="rh-card sq-check" aria-label="Before it locks">
+      <span className="rh-k">Before it locks</span>
+      {emptyLines.map(({ s, n }) => <div key={s.key} className="sqk bad">⚠ {n} empty {(LINE_TITLE[s.key] ?? s.label).toLowerCase().replace(/s$/, '')} spot{n > 1 ? 's' : ''}</div>)}
+      {emptyEmg.length > 0 && <div className="sqk bad">⚠ {emptyEmg.length === 1 ? `No ${emptyEmg[0].s.fits === 'any' ? '' : `${(LINE_TITLE[emptyEmg[0].s.fits[0]] ?? '').toLowerCase().replace(/s$/, '')} `}emergency` : `${emptyEmg.length} emergencies to pick`}</div>}
+      {tips.size > 0 && <div className="sqk warn">{tips.size} swap{tips.size > 1 ? 's' : ''} could add {gain} points</div>}
+      {rules.captain && (lineup.c != null
+        ? <div className="sqk ok">✓ Captain {short(cName ?? '')}{rules.vc && vName ? ` · vice ${short(vName)}` : ''}</div>
+        : <div className="sqk bad">⚠ No captain picked</div>)}
+      {!emptyLines.length && !emptyEmg.length && <div className="sqk ok">✓ Full team picked</div>}
+      <div className={`sqk ${dirty ? 'warn' : initial ? 'ok' : 'bad'}`}>{dirty ? 'Changes not saved yet' : initial ? '✓ Team saved' : '⚠ Not saved yet'}</div>
+    </section>
+  );
+
   return (
     <>
       {mobile}
@@ -413,6 +444,58 @@ function Selector({ game, games, onGame, rules, squad, initial, used, tied, club
       <div className={`sq-body sq-desk ${lineups ? 'has-lu' : ''}`}>
         <div className="sq-leftcol">
         {lineups}
+        {checklist}
+
+        </div>
+
+        <div className="sq-fieldcol">
+          {matchup}
+          <div className="sq-top sq-desk">
+            {!lineups && <label className="sq-game"><span className="sr-only">Game</span>
+              <select className="rh-select" value={game.id} onChange={(e) => onGame(e.target.value)}>
+                {games.map((g) => <option key={g.id} value={g.id}>{shortGame(g)}</option>)}
+              </select>
+            </label>}
+            <div className="sq-rest">
+              <div className="sq-stat"><span className="rh-k">Projected</span><b className="rh-mono">{total}</b></div>
+              <div className="sq-stat"><span className="rh-k">On field</span><b className={`rh-mono ${count >= need ? 'rh-up' : ''}`}>{count}<small>/{need}</small></b></div>
+              <span className={`sq-state ${dirty ? 'dirty' : initial ? 'saved' : ''}`}>{dirty ? 'Unsaved' : initial ? 'Saved' : 'Not set'}</span>
+              <button type="button" className={`sq-projtog ${showProj ? 'on' : ''}`} aria-pressed={showProj} onClick={toggleProj} title="Show projected scores on the field">
+                <i aria-hidden="true" />Projections
+              </button>
+              <div className="sq-acts">
+                <button className="rh-btn alt" onClick={() => setLineup(autoFill(rules, squad, new Set([...used, ...Object.keys(tied).map(Number)])))}>Auto-pick</button>
+                <button className="rh-btn alt" onClick={() => setLineup(empty(rules))}>Clear</button>
+                <button className="rh-btn go" disabled={pending} onClick={save}>{pending ? 'Saving…' : 'Save team'}</button>
+              </div>
+            </div>
+          </div>
+          {msg && <div className={`rh-toast sq-desk ${msg.ok ? 'up' : 'down'}`} style={{ margin: 0 }}>{msg.text}</div>}
+          <div className="bx-stack">
+            {lines.map((s) => (
+              <section key={s.key} className={`bx pos-${s.fits === 'any' ? 'any' : s.fits[0].toLowerCase()}`} aria-label={LINE_TITLE[s.key] ?? s.label}>
+                <header><b>{LINE_TITLE[s.key] ?? s.label}</b><span>{(lineup.slots[s.key] ?? []).length}/{s.n}</span>
+                  {showProj && <span className="bx-tot"><b className="me">{lineTotal(s)}</b>{oppLines && oppLines[s.key] != null && <> v <b className="th">{oppLines[s.key]}</b></>}{!oppLines && ' proj'}</span>}</header>
+                {Array.from({ length: s.n }, (_, i) => {
+                  const id = lineup.slots[s.key]?.[i]; const t = id != null ? tips.get(id) : undefined; const cur = id != null ? byId.get(id) : undefined;
+                  return [boxRow(s, i), t && cur && (
+                    <div key={`tip${s.key}${i}`} className="bx-hint">↑ <b>{short(t.name)}</b> projects {t.proj} (+{t.proj - cur.proj})
+                      <button type="button" onClick={() => place(t.id, s.key, i)}>Swap in</button></div>
+                  )];
+                })}
+              </section>
+            ))}
+          </div>
+          <span className="sq-hint sq-desk">Faded number = projected score{rules.captain ? ' (captain ×2)' : ''} · form arrows: last 5 v average · Rat = average match rating · drag onto a spot, or tap the swap arrows on two players · drag back to the list to remove · {rules.summary}</span>
+        </div>
+        <div className="sq-rightcol">
+          {benchSpots.length > 0 && (
+            <section className="bx pos-any bx-emgs" aria-label="Emergencies">
+              <header><b>Emergencies</b><span className="bx-tot">{benchSpots.filter(({ s, i }) => lineup.slots[s.key]?.[i] != null).length}/{benchSpots.length}{bench.length > 1 && bench.every((b) => b.n === 1) ? ' · one per line' : ''}</span></header>
+              {benchSpots.map(({ s, i }) => <div key={`${s.key}${i}`} className="bx-emgrow"><span className="bx-emgk">{s.fits === 'any' ? 'Any' : s.fits[0]}</span>{boxRow(s, i)}</div>)}
+              <p className="bx-emgnote">Comes in if a starter on his line is a late out.</p>
+            </section>
+          )}
         <div className={`sq-list ${drag?.from ? 'drop-ok' : ''}`}
           onDragOver={(e) => { if (drag?.from) e.preventDefault(); }}
           onDrop={(e) => { e.preventDefault(); const pid = Number(e.dataTransfer.getData('text/plain')); setDrag(null); setOver(null); if (pid && slotOf.has(pid)) remove(pid); }}>
@@ -447,57 +530,6 @@ function Selector({ game, games, onGame, rules, squad, initial, used, tied, club
           </div>
         </div>
 
-        </div>
-
-        <div className="sq-fieldcol">
-          <div className="sq-top sq-desk">
-            {!lineups && <label className="sq-game"><span className="sr-only">Game</span>
-              <select className="rh-select" value={game.id} onChange={(e) => onGame(e.target.value)}>
-                {games.map((g) => <option key={g.id} value={g.id}>{shortGame(g)}</option>)}
-              </select>
-            </label>}
-            <div className="sq-rest">
-              <div className="sq-stat"><span className="rh-k">Projected</span><b className="rh-mono">{total}</b></div>
-              <div className="sq-stat"><span className="rh-k">On field</span><b className={`rh-mono ${count >= need ? 'rh-up' : ''}`}>{count}<small>/{need}</small></b></div>
-              <span className={`sq-state ${dirty ? 'dirty' : initial ? 'saved' : ''}`}>{dirty ? 'Unsaved' : initial ? 'Saved' : 'Not set'}</span>
-              <button type="button" className={`sq-projtog ${showProj ? 'on' : ''}`} aria-pressed={showProj} onClick={toggleProj} title="Show projected scores on the field">
-                <i aria-hidden="true" />Projections
-              </button>
-              <div className="sq-acts">
-                <button className="rh-btn alt" onClick={() => setLineup(autoFill(rules, squad, new Set([...used, ...Object.keys(tied).map(Number)])))}>Auto-pick</button>
-                <button className="rh-btn alt" onClick={() => setLineup(empty(rules))}>Clear</button>
-                <button className="rh-btn go" disabled={pending} onClick={save}>{pending ? 'Saving…' : 'Save team'}</button>
-              </div>
-            </div>
-          </div>
-          {msg && <div className={`rh-toast sq-desk ${msg.ok ? 'up' : 'down'}`} style={{ margin: 0 }}>{msg.text}</div>}
-          {(() => {
-            // Boxes: each line with its own emergency underneath. Defenders and forwards on the left, mids and ruck on the right.
-            const LEFT = ['DEF', 'FWD'];
-            const benchFor = (s: SlotRule) => bench.filter((b) => b.fits !== 'any' && b.fits.length === 1 && s.fits !== 'any' && b.fits[0] === s.fits[0]);
-            const loose = bench.filter((b) => !lines.some((s) => benchFor(s).includes(b)));
-            const boxOf = (s: SlotRule) => (
-              <section key={s.key} className={`bx pos-${s.fits === 'any' ? 'any' : s.fits[0].toLowerCase()}`} aria-label={LINE_TITLE[s.key] ?? s.label}>
-                <header><b>{LINE_TITLE[s.key] ?? s.label}</b><span>{(lineup.slots[s.key] ?? []).length}/{s.n}</span>{showProj && <span className="bx-tot">{lineTotal(s)} proj</span>}</header>
-                {Array.from({ length: s.n }, (_, i) => boxRow(s, i))}
-                {benchFor(s).length > 0 && <><div className="bx-emg">Emergency</div>{benchFor(s).flatMap((b) => Array.from({ length: b.n }, (_, i) => boxRow(b, i)))}</>}
-              </section>
-            );
-            const left = lines.filter((s) => LEFT.includes(s.key)), right = lines.filter((s) => !LEFT.includes(s.key));
-            const benchBox = loose.length > 0 && (
-              <section className="bx pos-any" aria-label="Emergencies">
-                <header><b>Emergencies</b><span>{loose.reduce((t, b) => t + (lineup.slots[b.key] ?? []).length, 0)}/{loose.reduce((t, b) => t + b.n, 0)}</span></header>
-                {loose.flatMap((b) => Array.from({ length: b.n }, (_, i) => boxRow(b, i)))}
-              </section>
-            );
-            return (
-              <div className={`bx-grid ${left.length && right.length ? '' : 'one'}`}>
-                {left.length > 0 && <div className="bx-col">{left.map(boxOf)}</div>}
-                <div className="bx-col">{right.map(boxOf)}{benchBox}</div>
-              </div>
-            );
-          })()}
-          <span className="sq-hint sq-desk">Faded number = projected score{rules.captain ? ' (captain ×2)' : ''} · form arrows: last 5 v average · Rat = average match rating · drag onto a spot, or tap the swap arrows on two players · drag back to the list to remove · {rules.summary}</span>
         </div>
       </div>
       {sheet && <SquadSheet p={sheet} slot={(() => { const w = where(sheet.id); return w === 'IN' ? rule(slotOf.get(sheet.id)!).key : w; })()} cap={lineup.c === sheet.id} vc={lineup.vc === sheet.id} onClose={() => setSheet(null)} clubName={clubName} gameName={rules.name} />}
@@ -632,6 +664,34 @@ function Lineups({ games, savedIds, locks, current, onPick, minis = [] }: { game
   );
 }
 
+/* ---------------- projected matchup bar (desktop, above the team) ---------------- */
+function lineSum(rules: Rules, l: MdLineup, k: string, look: (id: number) => MdPlayer | undefined) {
+  return Math.round((l.slots[k] ?? []).reduce((t, id) => t + (look(id)?.proj ?? 0) * (rules.captain && l.c === id ? 2 : 1), 0));
+}
+function oppLines(game: GameOpt, rules: Rules, look: (id: number) => MdPlayer | undefined): Record<string, number> | null {
+  if (!game.opp) return null;
+  return Object.fromEntries(rules.slots.filter((s) => !s.bench).map((s) => [s.key, lineSum(rules, game.opp!.lineup, s.key, look)]));
+}
+function MatchupBar({ game, rules, mine, myName, look }: { game: GameOpt; rules: Rules; mine: MdLineup; myName: string; look: (id: number) => MdPlayer | undefined }) {
+  if (!game.opp) return null;
+  const proj = (id: number) => look(id)?.proj ?? 0;
+  const a = projTotal(rules, mine, proj), b = projTotal(rules, game.opp.lineup, proj);
+  const sd = Math.max(1, Math.sqrt(onField(rules)) * 22);
+  const win = 1 / (1 + Math.exp(-1.702 * ((a - b) / (sd * Math.SQRT2))));
+  return (
+    <section className={`sq-mup ${game.key === 'cup' ? 'gold' : ''}`} aria-label="Projected matchup">
+      <div className="sq-mup-side"><small>You</small><b>{myName}</b><span className="rh-mono">{a}</span></div>
+      <div className="sq-mup-mid">
+        <span className="rh-k">{game.label} · projected</span>
+        <span className="sq-mup-bar"><i style={{ width: `${win * 100}%` }} /></span>
+        <span className="sq-mup-wc"><b>{Math.round(win * 100)}%</b> win chance · {a === b ? 'level' : a > b ? `you by ${a - b}` : `they lead by ${b - a}`}</span>
+        <span className="sq-mup-lines">{rules.slots.filter((s) => !s.bench).map((s) => <span key={s.key}>{s.key} <b className="me">{lineSum(rules, mine, s.key, look)}</b>–<b className="th">{lineSum(rules, game.opp!.lineup, s.key, look)}</b></span>)}</span>
+      </div>
+      <div className="sq-mup-side th"><small>{game.opp.saved ? 'Their team' : 'Their best guess'}</small><b>{game.opp.name}</b><span className="rh-mono">{b}</span></div>
+    </section>
+  );
+}
+
 /* ---------------- page ---------------- */
 export function Matchday({ data, cup, minis = [], liveSrc = null }: { data: MatchdayData; cup: CupData; minis?: MiniLink[]; liveSrc?: LiveSrc | null }) {
   const [gid, setGid] = useState(data.games[0]?.id ?? '');
@@ -666,11 +726,12 @@ export function Matchday({ data, cup, minis = [], liveSrc = null }: { data: Matc
       title={game.opp ? <>{data.myName} <span className="rh-vs">v</span> {game.opp.name}</> : data.myName}
       sub={game.opp ? undefined : game.note ?? game.sub}>
       {!data.ready && <div className="rh-card md-warn">Saving teams needs <code>supabase/migrations/0020_matchday_comps_msd_values.sql</code>. You can still build and preview.</div>}
-      <div className="sq-grid solo" ref={gridRef} style={fit ? { height: fit } : undefined}>
+      <div className="sq-grid solo" ref={gridRef}>
         <section className="rh-card sq-card" aria-label="Set your team">
           <Selector key={game.id} round={data.round} game={game} games={data.games} onGame={setGid} rules={rules} squad={squad} initial={data.lineups[game.id] ?? null}
             used={game.key === 'survivor' ? data.survivorUsed : []} tied={tied} clubName={data.myName || null} liveSrc={liveSrc} onChange={(l) => setLive((x) => ({ ...x, [game.id]: l }))}
-            lineups={<Lineups games={data.games} savedIds={data.savedIds} locks={data.locks} current={game.id} onPick={setGid} minis={minis} />} />
+            lineups={<Lineups games={data.games} savedIds={data.savedIds} locks={data.locks} current={game.id} onPick={setGid} minis={minis} />}
+            matchup={<MatchupBar game={game} rules={rules} mine={mine} myName={data.myName} look={look} />} oppLines={oppLines(game, rules, look)} />
         </section>
         {/* Phones only: the matchup and the cup sit under the list. On desktop the field gets the full width. */}
         <div className="sq-right sq-phone">

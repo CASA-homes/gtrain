@@ -3403,3 +3403,42 @@ input.im-mini { width: 110px; cursor: text; }
 @media (max-width: 1400px) { .bx-acts { width: 84px; } }
 .lm-right { margin-left: auto; }
 .cl-bar { justify-content: flex-end; }
+
+/* Squad Selector v2: lineups + checklist | matchup + one column of lines | emergencies + your list */
+.sq-body.has-lu { grid-template-columns: 260px minmax(0, 1fr) 300px; align-items: start; }
+.sq-body.has-lu .sq-leftcol, .sq-rightcol { position: sticky; top: calc(var(--navh, 56px) + 8px); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.sq-leftcol > .sq-locks { max-height: none; }
+.sq-rightcol .sq-list { max-height: calc(100vh - var(--navh, 56px) - 300px); min-height: 280px; overflow: auto; }
+.bx-stack { display: flex; flex-direction: column; gap: 10px; }
+.bx > header .bx-tot b.me { color: #2d6fc2; } .bx > header .bx-tot b.th { color: #c46d14; }
+.bx-stack .bx-row { grid-template-columns: 30px minmax(0, 1fr) 36px 60px 50px 58px 96px; padding: 3px 14px; gap: 10px; }
+.bx-stack .bx-row .ptr { width: 30px !important; height: 30px !important; }
+.bx-stack .bx-who { flex-direction: row; align-items: baseline; gap: 8px; }
+.bx-stack .bx-who > span { font-size: 11.5px; }
+.bx-stack .bx-n { flex-direction: row; align-items: baseline; justify-content: flex-end; gap: 3px; }
+.bx-stack .bx-n small { white-space: nowrap; }
+.bx-stack .bx-ph { width: 28px; height: 28px; }
+.bx-hint { font-size: 12px; color: #1f6b3a; background: #eef8f1; padding: 3px 14px 3px 54px; border-top: 1px dashed #cfe5d6; display: flex; align-items: center; gap: 6px; }
+.bx-hint button { font: 700 11px var(--font); padding: 2px 9px; border-radius: 7px; background: var(--khq-sage, #2f5d46); color: #fff; border: 0; cursor: pointer; }
+.sq-check { display: flex; flex-direction: column; gap: 6px; padding: 12px; box-shadow: none; border: 1px solid var(--rh-line, var(--line)); }
+.sqk { font-size: 13px; padding: 6px 9px; border-radius: 9px; }
+.sqk.bad { background: #fbe6e1; color: #8f2d1c; } .sqk.warn { background: #fff3d6; color: #7a5a10; } .sqk.ok { background: #eef8f1; color: #1f6b3a; }
+.sq-mup { display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 14px; align-items: center; background: #11201a; color: #fff; border-radius: 14px; padding: 8px 18px; }
+.sq-mup.gold { background: linear-gradient(135deg, #5c420c, #8a6414); }
+.sq-mup-side small { display: block; font-size: 11px; color: #9fb2a7; } .sq-mup-side b { font-size: 14px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sq-mup-side .rh-mono { font: 800 32px/1 var(--mono); color: #7fc3ff; }
+.sq-mup-side.th { text-align: right; } .sq-mup-side.th .rh-mono { color: #f0a24a; }
+.sq-mup-mid { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
+.sq-mup-mid .rh-k { color: #9fb2a7; }
+.sq-mup-bar { width: 100%; height: 7px; border-radius: 5px; background: #f0a24a; overflow: hidden; } .sq-mup-bar i { display: block; height: 100%; background: #7fc3ff; }
+.sq-mup-wc { font-size: 13px; }
+.sq-mup-lines { display: flex; gap: 14px; font-size: 12px; color: #9fb2a7; white-space: nowrap; } .sq-mup-lines .me { color: #7fc3ff; } .sq-mup-lines .th { color: #f0a24a; }
+.bx-emgs .bx-emgrow { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; border-top: 1px solid var(--line-soft, #eef1ec); }
+.bx-emgs .bx-emgk { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: var(--muted); padding-left: 10px; }
+.bx-emgs .bx-row { grid-template-columns: 30px minmax(0, 1fr) 40px; padding: 4px 8px 4px 0; border-top: 0; }
+.bx-emgs .bx-row .bx-rt, .bx-emgs .bx-row .bx-n:not(.pj), .bx-emgs .bx-row .bx-acts { display: none; }
+.bx-emgs .bx-row.empty { grid-template-columns: 30px minmax(0, 1fr); }
+.bx-emgs .bx-ph { width: 28px; height: 28px; }
+.bx-emgnote { font-size: 11.5px; color: var(--muted); margin: 0; padding: 6px 12px 10px; }
+@media (max-width: 1400px) { .sq-body.has-lu { grid-template-columns: 230px minmax(0, 1fr) 270px; } .bx-stack .bx-row { grid-template-columns: 30px minmax(0, 1fr) 36px 54px 50px 92px; } .bx-stack .bx-row .l5 { display: none; } }
+@media (max-width: 1180px) { .sq-body.has-lu { grid-template-columns: minmax(0, 1fr); } .sq-body.has-lu .sq-leftcol, .sq-rightcol { position: static; } }
