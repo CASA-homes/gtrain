@@ -55,7 +55,7 @@ function ProfileCard() {
   const attrs: [string, number][] = [['Ball winning', 20], ['Contested ball', 18], ['Clearances', 17], ['Kicking', 16], ['Metres gained', 19], ['Tackling', 14]];
   return (
     <>
-      <div className="kl-pf"><span className="kl-face"><Kit club="GEE" no={3} /></span><div><b>Bailey Smith</b><small>Geelong · MID · 25</small></div><div className="kl-avg"><b>118.2</b><small>2026 avg</small></div></div>
+      <div className="kl-pf"><span className="kl-face"><Kit club="GEE" no={3} /></span><div><b>Bailey Smith</b><small>Geelong · MID · 26</small></div><div className="kl-avg"><b>118.2</b><small>2026 avg</small></div></div>
       <div className="kl-kv"><span>Keeper value</span><span className="kl-stars" aria-label="5 out of 5">★★★★★</span><b>Elite keeper</b></div>
       <div className="kl-body">{attrs.map(([l, v]) => <div key={l} className="kl-attr"><span>{l}</span><Bar20 v={v} /><b>{v}</b></div>)}</div>
     </>
@@ -126,18 +126,18 @@ function RookieCard({ d }: { d: FanData['drever'] }) {
 
 /** The backdrop: a faded slice of a club's contracts page, the deck the cards pop out of. */
 const ROWS: [string, string, string, string, string, string][] = [
-  ['Bailey Smith', 'MID · GEE', '4 yrs → 2030', 'No clause', '—', '$154k'], ['Nick Daicos', 'MID · COL', '5 yrs → 2031', 'High', '40.5k KT', '$162k'],
-  ['Noah Anderson', 'MID · GCS', '4 yrs → 2030', 'No clause', '—', '$113k'], ['Max Hall', 'MID · STK', '3 yrs → 2029', 'Standard', '12.2k KT', '$81k'],
-  ['Hugo Garcia', 'MID · STK', '4 yrs → 2030', 'Extended', '—', '$56k'], ['Lachie Whitfield', 'DEF · CAR', '1 yr → 2027', 'Pending FA', '—', '$69k'],
-  ['Izak Rankine', 'MID · ADE', '4 yrs → 2030', 'Standard', '12.6k KT', '$84k'], ['Darcy Wilmot', 'DEF · BRL', '3 yrs → 2029', 'No clause', '—', '$67k'],
-  ['Tim English', 'RUC · WBD', '2 yrs → 2028', 'Standard', '6.9k KT', '$47k'], ['Darcy Wilson', 'MID · STK', '4 yrs → 2030', 'Rookie', '—', '$14k'],
-  ['Shai Bolton', 'MID · FRE', '2 yrs → 2028', 'High', '12.5k KT', '$50k'], ['Ethan Drever', 'MID · ESS', '1 yr → 2027', 'Draft', '—', '$32k'],
-  ['Jarrod Berry', 'MID · BRL', '1 yr → 2027', 'Final year', '—', '$29k'], ['Tom Sparrow', 'MID · MEL', '2 yrs → 2028', 'No clause', '—', '$86k'],
+  ['Bailey Smith', 'MID · GEE', '3 yrs → 2029', 'High', '4,750 KT', '$91k'], ['Izak Rankine', 'MID · ADE', '4 yrs → 2030', 'No clause', '—', '$70k'],
+  ['Noah Anderson', 'MID · GCS', '4 yrs → 2030', 'High', '3,900 KT', '$70k'], ['Tim English', 'RUC · WBD', '2 yrs → 2028', 'High', '3,450 KT', '$70k'],
+  ['Lachie Whitfield', 'DEF · CAR', '2 yrs → 2028', 'High', '3,350 KT', '$67k'], ['Josh Dunkley', 'MID · BRL', '2 yrs → 2028', 'High', '3,200 KT', '$65k'],
+  ['Max Hall', 'MID · STK', '5 yrs → 2031', 'No clause', '—', '$53k'], ['Tom Sparrow', 'MID · MEL', '2 yrs → 2028', 'High', '2,600 KT', '$53k'],
+  ['Darcy Wilmot', 'DEF · BRL', '4 yrs → 2030', 'No clause', '—', '$49k'], ['Hugo Garcia', 'MID · STK', '5 yrs → 2031', 'No clause', '—', '$49k'],
+  ['Shai Bolton', 'MID · FRE', '1 yr → 2027', 'Final year', '1,275 KT', '$45k'], ['Lawson Humphries', 'DEF · GEE', '5 yrs → 2031', 'No clause', '—', '$43k'],
+  ['Darcy Wilson', 'MID · STK', '5 yrs → 2031', 'No clause', '—', '$41k'], ['Cooper Lord', 'MID · CAR', '1 yr → 2027', 'Final year', '1,500 KT', '$31k'],
 ];
 function Backdrop() {
   return (
     <div className="kl-deck" aria-hidden="true">
-      <div className="kl-deck-head"><b>Bodega Boys · Contracts</b><span>$953k / $1.25M</span></div>
+      <div className="kl-deck-head"><b>Bodega Boys · Contracts</b><span>$947k / $1.15M</span></div>
       <div className="kl-deck-row th"><span>Player</span><span>Length</span><span>Type</span><span>Clause</span><span>Cost</span></div>
       {ROWS.map(([n, m, l, t, c, v]) => (
         <div key={n} className="kl-deck-row"><span><b>{n}</b><small>{m}</small></span><span>{l}</span><span><i className={`t-${t.split(' ')[0].toLowerCase()}`}>{t}</i></span><span>{c}</span><span><b>{v}</b></span></div>

@@ -36,19 +36,17 @@ function fanData(): FanData {
   };
 }
 
-const WIRE = (() => {
-  const [last] = LEAGUE.honour_roll;
-  return [
-    `${last.year} premiers: ${last.premier}`, `${last.year} runners-up: ${last.runner_up}`, last.medal ? `${last.year} league medal: ${last.medal}` : null,
-    `Wooden spoon ${last.year}: ${last.spoon}`, 'Knockout Cup winners take a round 2 pick into next year’s draft', 'Future picks tradeable through 2028',
-    'Ethan Drever went pick 2 to Essendon in the AFL draft', '18 keepers a club, the 18th must be a rookie', 'Every keeper on a contract under a $1.25M cap', 'Deadline day: the mid-season window opens clauses and free agency',
-  ].filter(Boolean) as string[];
-})();
+// Ticker along the bottom: news for every visitor, not one league's results.
+const WIRE = [
+  'Free for 2027: set up your league in about two minutes', 'Biggest riser of 2026: Hugo Garcia, $20k to $54k', 'Max Hall more than doubled in value in 2026',
+  'Ethan Drever went pick 2 to Essendon in the AFL draft', 'Contracts from one to five years, with release clauses', 'Every league sets its own salary cap',
+  'Trade players, picks and KT', 'Knockout Cup, Survivor and weekly games built in', 'Deadline day: the mid-season window opens clauses and free agency',
+];
 
-// Keeper market ribbon: market value and change this season (illustrative).
+// Keeper market ribbon: market value now and the change across the 2026 season (G-Train values, Dec 2026).
 const TAPE: [string, string, string][] = [
-  ['HALL', '$93k', '+38'], ['GARCIA', '$66k', '+843'], ['SMITH', '$145k', '+6'], ['DAICOS', '$162k', '+11'], ['WILSON', '$49k', '+250'],
-  ['ANDERSON', '$97k', '+4'], ['ENGLISH', '$46k', '-8'], ['RANKINE', '$84k', '+9'], ['WHITFIELD', '$65k', '-14'], ['SHEEZEL', '$128k', '+19'],
+  ['GARCIA', '$54k', '+174'], ['HALL', '$59k', '+147'], ['WORNER', '$36k', '+113'], ['SMITH', '$95k', '+8'], ['DAICOS', '$92k', '+6'],
+  ['WILSON', '$44k', '+70'], ['RANKINE', '$74k', '+42'], ['SHEEZEL', '$94k', '+7'], ['ENGLISH', '$65k', '-26'], ['MCCLUGGAGE', '$51k', '-36'],
 ];
 
 export default async function Landing({ searchParams }: { searchParams: Promise<{ error?: string; start?: string }> }) {
