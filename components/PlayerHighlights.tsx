@@ -1,9 +1,9 @@
 // Clubhouse: the club's star player and its best young player (21 and under), each as a feature card with photo,
 // core numbers and a short case for why he's the one.
 import Link from 'next/link';
+import { Portrait } from '@/components/Portrait';
 import type { PlayerRow } from '@/lib/ratings';
 import { age } from '@/lib/ratings';
-import { photoUrl } from '@/lib/photos';
 import { CLUBS } from '@/lib/clubs';
 import { playerSummary } from '@/lib/player-summary';
 
@@ -34,7 +34,6 @@ export function PlayerHighlights({ players, all, clubName }: { players: PlayerRo
       </div>
       {picks.map(({ p, kind }) => {
         const club = p.afl_club ? CLUBS[p.afl_club] : undefined;
-        const img = photoUrl(p);
         const a = age(p.birth_date);
         const r = compRank(p);
         const sorted = [...players].filter((x) => x.average != null && (x.games ?? 0) >= 8).sort((x, y) => (y.average ?? 0) - (x.average ?? 0));
@@ -48,8 +47,7 @@ export function PlayerHighlights({ players, all, clubName }: { players: PlayerRo
           <Link key={p.id} href={`/players/${p.id}`} className={`hl-card ${kind}`}>
             <div className="hl-photo" style={{ ['--c1' as string]: club?.a ?? '#1c3c63', ['--c2' as string]: club?.m ?? club?.b ?? '#2c5236' }}>
               <span className="hl-tag">{kind === 'star' ? 'Star player' : 'Rising star'}</span>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {img ? <img src={img} alt="" loading="lazy" /> : <b className="hl-ini">{(p.full_name ?? p.name).split(' ').map((w) => w[0]).slice(0, 2).join('')}</b>}
+              <Portrait club={p.afl_club} size={150} shape="square" ring={false} />
             </div>
             <dl className="hl-stats">
               <div className="hl-name"><dt className="sr-only">Player</dt><dd>{p.full_name ?? p.name}<small>{club?.name ?? p.afl_club ?? ''}</small></dd></div>

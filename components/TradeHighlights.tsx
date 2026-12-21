@@ -1,25 +1,11 @@
 import Link from 'next/link';
-import { CLUBS } from '@/lib/clubs';
-import { photoUrl } from '@/lib/photos';
+import { Portrait } from '@/components/Portrait';
 import type { PlayerRow } from '@/lib/ratings';
 import type { Trade } from '@/lib/trades-2026';
 
-/** Round headshot with a club-colour ring. Falls back to initials when the player isn't on a G-Train list. */
+/** Round faceless portrait in the club's guernsey. */
 export function Face({ p, label, size = 36 }: { p: Pick<PlayerRow, 'afl_club' | 'photo_path' | 'dfs_id'> | null; label: string; size?: number }) {
-  const club = p?.afl_club ? CLUBS[p.afl_club] : null;
-  const src = p ? photoUrl(p) : null;
-  const ring = club ? (club.m ? `conic-gradient(${club.a} 0 45%, ${club.m} 45% 55%, ${club.b} 55% 100%)` : `conic-gradient(${club.a} 0 50%, ${club.b} 50% 100%)`) : '#d9ddd6';
-  const initials = label.split(' ').map((w) => w[0]).join('').slice(0, 2);
-  return (
-    <span style={{ width: size, height: size, borderRadius: '50%', padding: 2, background: ring, flex: 'none', display: 'inline-block' }}>
-      <span style={{ display: 'grid', placeItems: 'center', width: '100%', height: '100%', borderRadius: '50%', overflow: 'hidden', background: '#e8eee5', font: '600 11px var(--font)', color: 'var(--muted)' }}>
-        {src
-          // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={src} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center' }} />
-          : initials}
-      </span>
-    </span>
-  );
+  return <Portrait club={p?.afl_club} size={size} label={label} />;
 }
 
 /** "Hugo Garcia" → the rostered player named "H. Garcia", preferring one on a team in this trade. */

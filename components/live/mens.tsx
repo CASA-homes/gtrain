@@ -2,6 +2,7 @@
 // Men's matchday TEST view: G-Train round 1, 2027 (mocked). Live ratings vs projection, TOG bars, and a worm
 // graph of the live and projected margin across the AFL round. A time slider replays the round.
 import { Guernsey } from '@/components/Guernsey';
+import { Portrait } from '@/components/Portrait';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CLUBS } from '@/lib/clubs';
 import { ProfileTabs } from './profile-tabs';
@@ -151,14 +152,7 @@ export function Worm({ a, b, round, now, gameByClub, tl, height }: { a: MTeam; b
 
 /* ---------------- bits ---------------- */
 export function MFace({ p, size = 34 }: { p: MPlayer; size?: number }) {
-  const [bad, setBad] = useState(false);
-  const c = CLUBS[p.club];
-  const ring = c ? (c.m ? `conic-gradient(${c.a} 0 45%, ${c.m} 45% 55%, ${c.b} 55% 100%)` : `conic-gradient(${c.a} 0 50%, ${c.b} 50% 100%)`) : '#d6dad3';
-  return (
-    <span className="rh-face" style={{ width: size, height: size, background: ring }} aria-hidden="true">
-      <span>{bad || !p.photo ? p.name.split(' ').map((w) => w[0]).slice(0, 2).join('') : <img src={p.photo} alt="" loading="lazy" onError={() => setBad(true)} />}</span>
-    </span>
-  );
+  return <Portrait club={p.club} size={size} />;
 }
 export const rtCol = (r: number) => (r >= 8.5 ? '#2fae4f' : r >= 7.5 ? '#86cf63' : r >= 6.5 ? '#e1c84f' : r >= 5.5 ? '#f59d4a' : '#e8582a');
 function tip(l: Live) {

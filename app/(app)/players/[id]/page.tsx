@@ -6,10 +6,9 @@ import { getLeague, CURRENT_SEASON } from '@/lib/data';
 import { getRates } from '@/lib/contracts';
 import { age, C, form, played } from '@/lib/ratings';
 import { scoutingReport } from '@/lib/scouting';
-import { photoUrl } from '@/lib/photos';
-import { holoCard } from '@/lib/holo';
+import { clubFoil } from '@/lib/holo';
+import { Portrait } from '@/components/Portrait';
 import { getHoloWeek } from '@/lib/holo-server';
-import { HoloAvatar } from '@/components/HoloAvatar';
 import { careerCurve } from '@/lib/careercurve';
 import { CareerCurveChart } from '@/components/CareerCurveChart';
 import { DraftProfileCard } from '@/components/DraftProfileCard';
@@ -46,7 +45,6 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
   const f = form(p);
   const a = age(p.birth_date);
   const report = scoutingReport(p, r, attrs);
-  const photo = photoUrl(p, 480);
   const b = p.box;
   const cc = careerCurve(p, league.players, (o) => league.ratings.get(o.id)?.line ?? 'MID', r.potential);
   const drafted = DRAFTEES.find((d) => d.id && d.id === p.dfs_id) ?? null;
@@ -79,16 +77,9 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
         {/* One card: who he is and his numbers on the left, the summary on the right. */}
         <div className="phx-main">
           <div className="phx-who">
-            {holoClub ? <div className="phx-holo" title={`Top scorer for ${holoClub} last round`}><HoloAvatar holo={holoCard(p.name, holoClub, photoUrl(p, 360))} alt={p.full_name ?? p.name} size={88} /></div> : (
-              <div className="phx-photo">
-                {photo ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={photo} alt={p.full_name ?? p.name} />
-                ) : (
-                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#9aa79a" strokeWidth="1.4" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
-                )}
-              </div>
-            )}
+            <div className="phx-photo" title={holoClub ? `Top scorer for ${holoClub} last round` : undefined}>
+              <Portrait club={p.afl_club} size={88} shape="square" ring={false} holo={holoClub ? clubFoil(holoClub) : null} label={p.full_name ?? p.name} />
+            </div>
             <div className="phx-id">
               <div className="phx-meta">
                 {p.positions.map((pos) => <span key={pos} className="phx-pos"><i style={{ background: C[pos] }} />{pos}</span>)}

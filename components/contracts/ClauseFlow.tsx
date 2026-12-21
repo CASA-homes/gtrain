@@ -3,6 +3,7 @@
 // On success: a celebration with the player's card. Mirrors kc_buy (salary = the higher of his pay now or his market
 // value for the length you offer; it has to fit under your cap for the season he'd join).
 import Link from 'next/link';
+import { Portrait } from '@/components/Portrait';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { buyClause } from '@/app/(app)/contracts/actions';
@@ -50,7 +51,7 @@ export function ClauseFlow({ contractId, player, owner, contract, rate, price, b
 
   const card = (
     <div className="cf-card">
-      {player.img ? <img src={player.img} alt="" /> : <span className="cf-ini">{player.name.split(' ').map((w) => w[0]).join('').slice(0, 2)}</span>}
+      <Portrait club={player.club} size={56} shape="square" />
       <div>
         <b>{player.name}</b>
         <span>{[player.positions.join('/'), player.club, player.age ? `${player.age} yrs` : null].filter(Boolean).join(' · ')}</span>

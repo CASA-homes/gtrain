@@ -1,6 +1,5 @@
 import Link from 'next/link';
-import { CLUBS } from '@/lib/clubs';
-import { photoUrl } from '@/lib/photos';
+import { Portrait } from '@/components/Portrait';
 import type { Line, PlayerRow } from '@/lib/ratings';
 
 /** Field spots as % of the oval (x across, y down). Forwards attack the top goal. */
@@ -12,20 +11,10 @@ const SPOTS: Record<Line, [number, number][]> = {
 };
 
 function Marker({ p, owner, size = 'var(--chip)' }: { p: PlayerRow; owner: string; size?: string }) {
-  const club = p.afl_club ? CLUBS[p.afl_club] : null;
-  const src = photoUrl(p);
-  const ring = club ? (club.m ? `conic-gradient(${club.a} 0 45%, ${club.m} 45% 55%, ${club.b} 55% 100%)` : `conic-gradient(${club.a} 0 50%, ${club.b} 50% 100%)`) : '#d9ddd6';
   return (
     <Link href={`/players/${p.id}`} title={`${p.full_name ?? p.name} · ${p.average?.toFixed(1)} avg · ${owner}`}
       style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, textDecoration: 'none', color: '#fff', width: 'calc(var(--chip) * 1.9)' }}>
-      <span style={{ width: size, height: size, borderRadius: '50%', padding: 2.5, background: ring, boxShadow: '0 2px 6px rgb(0 0 0 / .35)', flex: 'none' }}>
-        <span style={{ display: 'block', width: '100%', height: '100%', borderRadius: '50%', overflow: 'hidden', background: '#e8eee5' }}>
-          {src && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={src} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center' }} />
-          )}
-        </span>
-      </span>
+      <span style={{ borderRadius: '50%', boxShadow: '0 2px 6px rgb(0 0 0 / .35)', display: 'inline-flex' }}><Portrait club={p.afl_club} size={size} /></span>
       <span style={{ font: '600 9px/1.1 var(--font)', textAlign: 'center', textShadow: '0 1px 2px rgb(0 0 0 / .6)', whiteSpace: 'nowrap' }}>{p.name}</span>
       <span style={{ font: '600 8.5px/1 var(--mono)', background: 'rgb(0 0 0 / .45)', borderRadius: 99, padding: '1px 5px' }}>{p.average?.toFixed(1)}</span>
     </Link>

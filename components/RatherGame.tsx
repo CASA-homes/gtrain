@@ -1,6 +1,7 @@
 'use client';
 // "Who'd you rather": two cards, pick one. Each swipe feeds the league's player values (dynasty or win-now).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Portrait } from '@/components/Portrait';
 import Link from 'next/link';
 import { CLUBS } from '@/lib/clubs';
 import { castVote } from '@/app/(app)/players/rather/actions';
@@ -28,8 +29,7 @@ function Card({ it, value, onPick, side }: { it: VItem; value: number; onPick: (
     <button className={`wr-card ${side}`} onClick={onPick} style={{ ['--ca' as string]: c?.a ?? '#121513', ['--cb' as string]: c?.b ?? '#d6dad3' }}>
       <span className="wr-band" aria-hidden="true" />
       <span className="wr-photo">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {it.photo && !bad ? <img src={it.photo} alt="" onError={() => setBad(true)} /> : <span className="wr-init">{it.kind === 'pick' ? '#' : it.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}</span>}
+        {it.kind !== 'pick' ? <Portrait club={it.club} size={96} shape="square" ring={false} /> : <span className="wr-init">{it.kind === 'pick' ? '#' : it.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}</span>}
       </span>
       <span className="wr-name">{it.name}</span>
       <span className="wr-sub">{it.sub}</span>

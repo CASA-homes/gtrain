@@ -2,6 +2,7 @@
 // The live G-Train Draft Room. Polls draft_room_state every 2 seconds (with the server clock, so every screen counts
 // down together), calls draft_room_tick when the clock hits zero, and plays the pick announcement for every new selection.
 import './draft.css';
+import { Portrait } from '@/components/Portrait';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
@@ -19,16 +20,10 @@ type Anim =
 const LINES: Line[] = ['DEF', 'MID', 'RUC', 'FWD'];
 const ini = (n: string) => n.split(' ').map((w) => w[0]).slice(0, 2).join('');
 
-function Av({ p, size }: { p: { n: string; img: string | null } | null; size: 's' | 'm' | 'l' | 'xl' }) {
-  const [bad, setBad] = useState(false);
+function Av({ p, size }: { p: { n: string; club?: string } | null; size: 's' | 'm' | 'l' | 'xl' }) {
   if (!p) return <span className={`dr-av ${size}`}>?</span>;
-  return (
-    <span className={`dr-av ${size}`}>
-      {ini(p.n)}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {p.img && !bad && <img src={p.img} alt="" loading="lazy" onError={() => setBad(true)} />}
-    </span>
-  );
+  const px = { s: 24, m: 36, l: 46, xl: 124 }[size];
+  return <Portrait club={p.club || null} size={px} label={p.n} />;
 }
 const Chip = ({ club, title = true }: { club: string; title?: boolean }) => {
   const c = CLUB_COLOURS[club];

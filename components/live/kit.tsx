@@ -1,6 +1,7 @@
 'use client';
 // Live Matchups UI kit: dark, minimal, one green for winning and one orange for losing.
 import { Fragment, useCallback, useEffect, useMemo, useState, useTransition } from 'react';
+import { Portrait } from '@/components/Portrait';
 import { plateVars } from '@/lib/top-performer';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -16,17 +17,9 @@ const PERTH = 'Australia/Perth';
 const cssVar = (name: string, value: string) => ({ [name]: value }) as React.CSSProperties;
 // AFLW Fantasy squad codes that differ from the men's codes in lib/clubs
 const SQUAD_CODE: Record<string, string> = { BL: 'BRL', GC: 'GCS', NM: 'NTH', PA: 'PTA', WB: 'WBD' };
-/** Headshot in a small circle with a club-colour ring (same look as the men's side). Falls back to initials. */
+/** Faceless portrait in the club's guernsey (same look as the men's side). */
 export function Face({ p, size = 30 }: { p: { id: number; name: string; squad: string }; size?: number }) {
-  const [bad, setBad] = useState(false);
-  const c = CLUBS[SQUAD_CODE[p.squad] ?? p.squad];
-  const ring = c ? (c.m ? `conic-gradient(${c.a} 0 45%, ${c.m} 45% 55%, ${c.b} 55% 100%)` : `conic-gradient(${c.a} 0 50%, ${c.b} 50% 100%)`) : '#d6dad3';
-  return (
-    <span className="rh-face" style={{ width: size, height: size, background: ring }} aria-hidden="true">
-      <span>{bad ? p.name.split(' ').map((w) => w[0]).slice(0, 2).join('') : <img src={playerPhoto(p.id)} alt="" loading="lazy" onError={() => setBad(true)}
-        ref={(el) => { if (el && el.complete && el.naturalWidth === 0) setBad(true); }} />}</span>
-    </span>
-  );
+  return <Portrait club={SQUAD_CODE[p.squad] ?? p.squad} size={size} />;
 }
 const SLOT_HUE: Record<Slot, string> = { DEF: 'var(--def)', MID: 'var(--mid)', RUC: 'var(--ruc)', FWD: 'var(--fwd)' };
 
