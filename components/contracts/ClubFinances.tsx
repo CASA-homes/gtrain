@@ -23,7 +23,7 @@ type Deposit = { id: number; team_id: number; amount: number; rate_pct: number; 
 type Loan = { id: number; lender: number; borrower: number; amount: number; rate_pct: number; season: number; status: string; created_at: string };
 
 const BUCKETS: [string, RegExp][] = [
-  ['Starting bank', /starting bank/i], ['Sales and fees', /sold|transfer fee|compensation|received/i], ['Refunds', /refund/i],
+  ['Starting bank', /starting bank|season top-up/i], ['Prizes and payouts', /season payout|league prize|prize/i], ['Shares', /^shares:/i], ['Sales and fees', /sold|transfer fee|compensation|received/i], ['Refunds', /refund/i],
   ['Players bought', /clause paid|won auction|offer held|trade: paid|matched/i], ['Deposits', /term deposit/i], ['Loans', /loan/i], ['Fees and fines', /fee|fine/i],
 ];
 const bucket = (r: string) => BUCKETS.find(([, re]) => re.test(r))?.[0] ?? 'Other';

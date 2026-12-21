@@ -78,6 +78,13 @@ export default async function LeagueSettingsPage() {
             {me?.is_commish && <Link href="/league/scores?tab=contracts" className="lg-btn">Contracts →</Link>}
           </div>
         </section>
+        <section className="card ov-card">
+          <h2 className="h2" style={{ fontSize: 18, margin: 0 }}>League economy</h2>
+          <p className="muted" style={{ margin: 0, fontSize: 13 }}>
+            {me?.is_commish ? 'Switch the stock market on or off, set how the league bank pays out at season end, and set the season top-up.' : 'The stock market, the league bank and how it pays out at season end.'}
+          </p>
+          <div className="ov-links"><Link href="/league/economy" className="lg-btn">Open league economy →</Link></div>
+        </section>
         <LeagueBankPanel commish={!!me?.is_commish} />
         {coaches && <LeagueCoaches rows={coaches} clubs={league.teams.map((t) => ({ id: t.id, name: t.name }))} />}
         <span id="coaches" style={{ display: 'block', height: 0, scrollMarginTop: 80 }} aria-hidden="true" />

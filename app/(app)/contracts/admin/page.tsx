@@ -132,7 +132,7 @@ export default async function ContractsAdmin() {
             </section>
             <section className="kc-card warn" aria-labelledby="ro-h">
               <h2 id="ro-h">End of season: roll over to {s.season + 1}</h2>
-              <p className="kc-sub">Every club must be within its keeper cap (or the allowed deficit) and {keeperLabel(s)} keepers. Contracts ending in {s.season} expire; anyone not re-signed becomes an open free agent; everyone agreed to move joins their new club; every club gets its new starting bank. Close the window first. This can’t be undone.</p>
+              <p className="kc-sub">Every club must be within its keeper cap (or the allowed deficit) and {keeperLabel(s)} keepers. Contracts ending in {s.season} expire; anyone not re-signed becomes an open free agent; everyone agreed to move joins their new club; every club gets the season top-up (set on League economy). Pay out the league bank on League economy before you roll over. Close the window first. This can’t be undone.</p>
               <div style={{ marginTop: 12 }}><RunButton run="rollover" label={`Start ${s.season + 1}`} kind="plain" confirmText={`Roll over to ${s.season + 1}? This can't be undone.`} /></div>
             </section>
           </>
