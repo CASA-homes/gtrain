@@ -3393,3 +3393,11 @@ input.im-mini { width: 110px; cursor: text; }
 .sqm-lu.on { border-color: var(--khq-sage, #2f5d46); background: #eef8f1; }
 .sqm-lu.cup.on { border-color: #c9962e; background: linear-gradient(135deg, #fff6d6, #f3dc95); }
 .rh-cup .sqm { background: linear-gradient(160deg, #fbf3dc, #f6e6b8 50%, #fff6dc); border-radius: 14px; }
+.bx-acts { width: 92px; justify-content: flex-end; }
+.bx-acts .sqc-role { border-color: var(--line); color: var(--muted); background: var(--sunk, #eef1ec); height: 20px; min-width: 22px; font-size: 9.5px; }
+.bx-acts .sqc-role:hover { color: var(--ink); border-color: var(--ink); }
+.bx-acts .sqc-role.c.on { background: #d6a92a; border-color: #d6a92a; color: #fff; }
+.bx-acts .sqc-role.vc.on { background: #a3acb6; border-color: #a3acb6; color: #fff; }
+.bx-row .sqc-proj, .bx-row .is-cap { all: unset; }
+.rh.compact .rh-head .rh-title { font-size: 26px; }
+@media (max-width: 1400px) { .bx-acts { width: 84px; } }
