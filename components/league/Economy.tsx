@@ -30,7 +30,7 @@ const PARTS: { k: keyof Split; n: string; d: string; c: string }[] = [
 ];
 const kt = (n: number) => `${Math.round(n).toLocaleString('en-AU')} KT`;
 
-export function Economy({ d, commish }: { d: EconomyData; commish: boolean }) {
+export function Economy({ d, commish, paid = [] }: { d: EconomyData; commish: boolean; paid?: { team: number; part: string; kt: number }[] }) {
   const clubs = d.clubs ?? [];
   const { pending, go, note } = useRun();
   const [split, setSplit] = useState<Split>(d.payout);
@@ -44,15 +44,20 @@ export function Economy({ d, commish }: { d: EconomyData; commish: boolean }) {
   const rows = useMemo(() => {
     const free = d.free, n = clubs.length || 1, pct = (k: keyof Split) => free * (Number(split[k]) || 0) / 100;
     const parts = clubs.reduce((a, c) => a + (c.rank ?? n), 0) || 1;
+    if (d.paid_out) return clubs.map((c) => {
+      const got = (k: string[]) => paid.filter((r) => r.team === c.id && k.includes(r.part)).reduce((a, r) => a + r.kt, 0);
+      const prize = got(['premier', 'runner', 'minor']), even = got(['even']), catchup = got(['catchup']);
+      return { ...c, bank: c.bank - prize - even - catchup, prize, even, catchup, next: c.bank + topup };
+    });
     return clubs.map((c) => {
       const prize = (['premier', 'runner', 'minor'] as const).reduce((a, k) => a + (picks[k] === c.id ? Math.floor(pct(k)) : 0), 0);
       const even = Math.floor(pct('even') / n), catchup = Math.floor(pct('catchup') * (c.rank ?? n) / parts);
       return { ...c, prize, even, catchup, next: c.bank + prize + even + catchup + topup };
     });
-  }, [clubs, split, picks, topup, d.free]);
+  }, [clubs, split, picks, topup, d.free, d.paid_out, paid]);
   const sum = (k: 'bank' | 'prize' | 'even' | 'catchup' | 'next') => rows.reduce((a, r) => a + r[k], 0);
-  const paid = sum('prize') + sum('even') + sum('catchup');
-  const nowKt = sum('bank') + d.bank.balance, nextKt = sum('next') + d.bank.balance - paid;
+  const paidKt = sum('prize') + sum('even') + sum('catchup');
+  const nowKt = clubs.reduce((a, c) => a + c.bank, 0) + d.bank.balance, nextKt = d.paid_out ? nowKt + topup * clubs.length : sum('next') + d.bank.balance - paidKt;
   const grow = nowKt ? (nextKt - nowKt) / nowKt : 0;
   const unnamed = (['premier', 'runner', 'minor'] as const).filter((k) => !picks[k] && Number(split[k]) > 0);
 
@@ -134,10 +139,11 @@ export function Economy({ d, commish }: { d: EconomyData; commish: boolean }) {
             </label>
           ))}
         </div>
-        {unnamed.length > 0 && <p className="muted ec-note">No club named for {unnamed.map((k) => PARTS.find((p) => p.k === k)!.n.toLowerCase()).join(' or ')} yet, so that share stays in the bank.</p>}
+        {d.paid_out && <p className="muted ec-note">Paid out {kt(paidKt)} from the league bank. Anything collected from here on pays out next season.</p>}
+        {!d.paid_out && unnamed.length > 0 && <p className="muted ec-note">No club named for {unnamed.map((k) => PARTS.find((p) => p.k === k)!.n.toLowerCase()).join(' or ')} yet, so that share stays in the bank.</p>}
         <div className="ec-scroll">
           <table className="ec-tb">
-            <thead><tr><th>Club</th><th>Bank now</th><th>Prizes</th><th>Even share</th><th>Catch-up</th><th>Top-up</th><th>New bank</th></tr></thead>
+            <thead><tr><th>Club</th><th>{d.paid_out ? 'Before payout' : 'Bank now'}</th><th>Prizes</th><th>Even share</th><th>Catch-up</th><th>Top-up</th><th>{d.paid_out ? 'After top-up' : 'New bank'}</th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}><td>{r.rank ? `${r.rank}. ` : ''}{r.name}</td><td>{kt(r.bank)}</td><td className={r.prize ? 'g' : ''}>{r.prize ? `+${kt(r.prize)}` : '–'}</td><td>{r.even ? `+${kt(r.even)}` : '–'}</td><td>{r.catchup ? `+${kt(r.catchup)}` : '–'}</td><td>{topup ? `+${kt(topup)}` : '–'}</td><td><b>{kt(r.next)}</b></td></tr>
@@ -149,7 +155,7 @@ export function Economy({ d, commish }: { d: EconomyData; commish: boolean }) {
         {commish && !d.paid_out && (
           <div className="ec-row">
             <p className="muted" style={{ margin: 0 }}>Pay this out once the grand final is done, before you roll the season over. {dirty ? 'Save your changes first.' : ''}</p>
-            <button type="button" className="kc-btn sage" disabled={pending || dirty || paid <= 0} onClick={() => go(() => payOutSeason(picks.premier, picks.runner, picks.minor), `${kt(paid)} leaves the league bank and goes to the clubs as shown. Each club’s token record shows what it got and why. You can only do this once for ${d.season}.`, { title: `Pay out ${d.season}?`, cta: 'Pay it out' })}>Pay out {kt(paid)}</button>
+            <button type="button" className="kc-btn sage" disabled={pending || dirty || paidKt <= 0} onClick={() => go(() => payOutSeason(picks.premier, picks.runner, picks.minor), `${kt(paidKt)} leaves the league bank and goes to the clubs as shown. Each club’s token record shows what it got and why. You can only do this once for ${d.season}.`, { title: `Pay out ${d.season}?`, cta: 'Pay it out' })}>Pay out {kt(paidKt)}</button>
           </div>
         )}
         {!commish && note}
