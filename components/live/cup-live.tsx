@@ -179,11 +179,6 @@ export function CupLive({ game, rules, mine, myName, look, fixtures, onOpen: ope
       </section>
 
       <div className="cl-bar">
-        <div className="mx-views" role="tablist" aria-label="Matchup view">
-          {([['preview', 'Preview'], ['live', 'Live scores'], ['home', 'Run home']] as const).map(([k, label]) => (
-            <button key={k} role="tab" aria-selected={view === k} className={view === k ? 'on' : ''} onClick={() => setView(k)}>{label}</button>
-          ))}
-        </div>
         <label className="cl-test"><input type="checkbox" checked={test} onChange={(e) => setTest(e.target.checked)} /> Test scores</label>
       </div>
 

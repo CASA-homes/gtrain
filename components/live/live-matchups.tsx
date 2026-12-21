@@ -44,7 +44,8 @@ export function LiveMatchups({ mens, md, rounds, sel, history, minis = [] }: { m
       {[...new Set(rounds.map((r) => r.group))].map((g) => <optgroup key={g} label={g}>{rounds.filter((r) => r.group === g).map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}</optgroup>)}
     </select>
   );
-  const rightEl = <div className="lm-right">{roundSel}{!history && <Link href="/live" className="lm-set">Set teams in Squad Selector →</Link>}</div>;
+  // Teams are set in the Squad Selector (Matchday menu); the round picker sits alone at the right.
+  const rightEl = <div className="lm-right">{roundSel}</div>;
   return (
     <Shell compact title={<span className="lm-title"><span className="lm-tt">Live Matchups</span>{history ? <span className="lm-done">Completed</span> : tabsEl}</span>}
       sub={<span className="lm-sub">{history ? <>{history.season} · {history.label} · {md.myName}</> : <>Round {md.round}, {md.season} · {md.myName}</>}</span>} right={rightEl}>

@@ -3401,3 +3401,5 @@ input.im-mini { width: 110px; cursor: text; }
 .bx-row .sqc-proj, .bx-row .is-cap { all: unset; }
 .rh.compact .rh-head .rh-title { font-size: 26px; }
 @media (max-width: 1400px) { .bx-acts { width: 84px; } }
+.lm-right { margin-left: auto; }
+.cl-bar { justify-content: flex-end; }
