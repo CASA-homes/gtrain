@@ -395,6 +395,8 @@ function draftPotential(d: Draftee, a: number): number {
  *     past it, and never drags down one who's already scoring.
  * Prime (24–27): his last two full seasons (70/30), plus half a star for a player still clearly climbing (24–25).
  * 28+: the same level less an age drop (29 −0.5, 30–32 −1, 33+ −1.5); rucks start dropping two years later.
+ * Injuries: games under 50% time on ground are left out of his 2026 average. If a recent season was wrecked (under
+ * 10 games) or 2026 had injury-hit games, his best full season of the last four years is met halfway.
  * Gates, so potential is earned, not imagined:
  *   - 5★ needs a full season (10+ games) already halfway between the 4.5★ and 5★ marks on his line (about 95 for a
  *     defender, 101 for a midfielder).
@@ -417,7 +419,13 @@ export function potential(p: Pick<PlayerRow, 'full_name' | 'birth_date' | 'draft
   const a = age(p.birth_date);
   if (a == null || !cuts.length) return null;
   const ruck = line === 'RUC';
-  const hist = (p.hist ?? []).filter((h) => h[1] > 0);
+  // Injury-hit games (under 50% time on ground) don't count: 2026 is re-averaged from his full games only.
+  const clean = (p.games_log ?? []).filter((g) => g[1] != null && (g[2] ?? 100) >= 50).map((g) => g[1] as number);
+  const hist = (p.hist ?? []).filter((h) => h[1] > 0).map((h): [number, number, number] =>
+    h[0] === SEASON_NOW && clean.length >= 5 ? [h[0], clean.length, clean.reduce((x, y) => x + y, 0) / clean.length] : [h[0], h[1], h[2]]);
+  // Injury-wrecked recent seasons (under 10 games): look further back, to his last full seasons, for what he can do.
+  const wrecked = hist.filter((h) => h[0] >= SEASON_NOW - 2 && h[0] < SEASON_NOW && h[1] < 10).length > 0
+    || (p.games_log ?? []).filter((g) => (g[2] ?? 100) < 50).length >= 2;
   const full = hist.filter((h) => h[1] >= 10);
   const cg = p.career_games ?? 0;
   const stars = (x: number) => lineStars(x, cuts);
@@ -446,7 +454,7 @@ export function potential(p: Pick<PlayerRow, 'full_name' | 'birth_date' | 'draft
     // A short season's best games are a small sample: scale the share down under 20 games.
     const wUp = clamp(0.35 - cg / 400, 0.1, 0.35) * Math.min(1, log26.length / 20);
     // One down year doesn't wipe out what he showed the year before: meet his best recent full season halfway.
-    const bestRecent = Math.max(0, ...full.filter((h) => h[0] >= SEASON_NOW - 1).map((h) => h[2]));
+    const bestRecent = Math.max(0, ...full.filter((h) => h[0] >= SEASON_NOW - (wrecked ? 4 : 1)).map((h) => h[2]));
     // Trend: points gained a season over the last two (or one) seasons. +5 a season earns full growth, flat half.
     const seasons = hist.filter((h) => h[1] >= 10 && h[0] >= SEASON_NOW - 2);
     const d = seasons.length >= 2 ? (seasons[seasons.length - 1][2] - seasons[0][2]) / (seasons[seasons.length - 1][0] - seasons[0][0]) : 0;
@@ -480,7 +488,10 @@ export function potential(p: Pick<PlayerRow, 'full_name' | 'birth_date' | 'draft
   }
   // Prime and beyond: judged on his last two full seasons (70/30), so a breakout year counts.
   const last2 = full.filter((h) => h[0] >= SEASON_NOW - 2).slice(-2);
-  const lvl = last2.length === 2 ? 0.7 * last2[1][2] + 0.3 * last2[0][2] : last2.length ? last2[0][2] : level;
+  const lvl0 = last2.length === 2 ? 0.7 * last2[1][2] + 0.3 * last2[0][2] : last2.length ? last2[0][2] : level;
+  // Back from injury: he's shown more in a full season in the last four years, so meet it halfway.
+  const bestBack = wrecked ? Math.max(0, ...full.filter((h) => h[0] >= SEASON_NOW - 4).map((h) => h[2])) : 0;
+  const lvl = Math.max(lvl0, (lvl0 + bestBack) / 2);
   if (a <= (ruck ? 29 : 27)) {
     const slope = last2.length === 2 ? last2[1][2] - last2[0][2] : 0;
     const climb = a <= 25 && slope >= 5 ? 0.5 : 0;
