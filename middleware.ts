@@ -29,6 +29,7 @@ export async function middleware(request: NextRequest) {
     path === '/start' ||
     path === '/terms' ||
     path === '/privacy' ||
+    path === '/help' ||
     path.startsWith('/auth') ||
     path.startsWith('/join');
 

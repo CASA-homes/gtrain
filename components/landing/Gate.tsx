@@ -8,7 +8,7 @@ type Pane = 'choose' | 'login' | 'signup' | 'start';
 
 const legal = (
   <p className="kl-note" style={{ marginTop: 14, fontSize: 12, opacity: 0.8 }}>
-    <a href="/terms" className="kl-link">Terms</a> · <a href="/privacy" className="kl-link">Privacy</a>
+    <a href="/terms" className="kl-link">Terms</a> · <a href="/privacy" className="kl-link">Privacy</a> · <a href="/help" className="kl-link">Help</a>
   </p>
 );
 

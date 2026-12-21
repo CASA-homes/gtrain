@@ -11,7 +11,7 @@ const SIZES = [6, 8, 10, 12, 14];
 const STD: Omit<LeagueRules, 'clubs'> = {
   rounds: 16, keepers: 18, list_size: 33, lineup: { DEF: 5, MID: 7, RUC: 1, FWD: 5 },
   start_kt: 1000, keeper_cap: 925, season_cap: 1150, deficit_max: 20, home_grown_pct: 20,
-  draft_r1: 30, draft_r2: 25, draft_r3: 20, draft_r4: 15, draft_rest: 10, rookie_pct: 50,
+  draft_r1: 30, draft_r2: 20, draft_r3: 10, draft_r4: 10, draft_rest: 10, rookie_pct: 50,
 };
 const STEPS = ['Name', 'Clubs and rules', 'Squads', 'Invite'];
 /** Perth has no daylight saving: +08:00 all year. */
@@ -111,6 +111,13 @@ export function StartWizard({ defaultCoach }: { defaultCoach: string }) {
           <button type="button" className="st-opt" aria-pressed={!custom} onClick={() => setCustom(false)}>
             <b>Standard keeper</b><span>{STD.keepers} keepers (incl. a rookie) · {STD.list_size}-man lists · ${STD.keeper_cap}k keeper cap · ${STD.season_cap}k soft cap · {STD.start_kt.toLocaleString()} KT each · {STD.rounds}-round draft</span>
           </button>
+          <ul className="st-hint st-terms">
+            <li><b>Keepers:</b> players each club holds onto from last season. The last spot is for a young player (a rookie).</li>
+            <li><b>Keeper cap:</b> the most your keepers&apos; salaries can add up to at the contract deadline (when the draft starts).</li>
+            <li><b>Soft cap:</b> the most your whole list can cost in season, once draftees are added.</li>
+            <li><b>KT:</b> each club&apos;s token bank, for buying players, fees and side games. Not real money.</li>
+          </ul>
+          <p className="st-hint" style={{ marginTop: 0 }}>More in the <a href="/help#glossary" target="_blank" rel="noopener">glossary</a>.</p>
           <button type="button" className="st-opt" aria-pressed={custom} onClick={() => setCustom(true)}>
             <b>Customise</b><span>Set your own caps, keepers and draft rounds</span>
           </button>
@@ -139,8 +146,8 @@ export function StartWizard({ defaultCoach }: { defaultCoach: string }) {
               </fieldset>
               <fieldset><legend>Draftee salaries ($k a year)</legend>
                 <div className="st-grid">
-                  <Num label="Round 1, picks 1 to 10" v={r.draft_r1} min={1} max={200} on={(v) => set('draft_r1', v)} />
-                  <Num label="Round 1 rest and round 2" v={r.draft_r2} min={1} max={200} on={(v) => set('draft_r2', v)} />
+                  <Num label="Round 1" v={r.draft_r1} min={1} max={200} on={(v) => set('draft_r1', v)} />
+                  <Num label="Round 2" v={r.draft_r2} min={1} max={200} on={(v) => set('draft_r2', v)} />
                   <Num label="Round 3" v={r.draft_r3} min={1} max={200} on={(v) => set('draft_r3', v)} />
                   <Num label="Round 4" v={r.draft_r4} min={1} max={200} on={(v) => set('draft_r4', v)} />
                   <Num label="Round 5 onwards" v={r.draft_rest} min={1} max={200} on={(v) => set('draft_rest', v)} />
