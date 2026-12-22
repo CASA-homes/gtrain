@@ -5,6 +5,10 @@ export interface PlayerStory { player: string; tag: 'Trade' | 'Off-field' | 'Inj
 
 export const PLAYER_NEWS: PlayerStory[] = [
   {
+    player: 'L. Neale', tag: 'Trade', date: '2026-12-22', title: 'Neale lifts lid on free agency',
+    body: 'The Collingwood recruit says six clubs came knocking, but Fremantle’s interest fizzled out fast given their stacked midfield, and his dinner with Ross Lyon went so badly the Saints pulled out the next day. He says knocking back West Coast was the hardest call, with his kids living in WA. Bito’s Boys kept him off a 102.2 average, so watch how his centre-bounce share settles next to Nick Daicos at the Pies.',
+  },
+  {
     player: 'A. Roberts', tag: 'Injury', date: '2026-12-19', title: 'Roberts set for full training in January',
     body: 'Roberts had shoulder surgery after the injury that ended his 2026 and has been easing back into the Bombers’ summer program in a green non-contact cap. He says he’ll be straight into full training, no restrictions, when Essendon return from the Christmas break on 9 January. Good news for Muzza’s Murabito’s, who kept him off a 94.7 average.',
   },
@@ -67,10 +71,6 @@ export const PLAYER_NEWS: PlayerStory[] = [
   {
     player: 'C. Rozee', tag: 'Injury', date: '2026-12-04', title: 'Rozee back training at 80 per cent',
     body: 'Port’s skipper is in full training after a UK procedure on the hamstring and nerve damage that cost him all but two games in 2026, but says he’s only around 80 per cent, missing top-end speed and power. He’s been named for SA’s Origin clash on 27 February and says he won’t play unless he’s 100 per cent, after Kane Cornes called it reckless. Serong So’Right kept him, and a clean run to round 1 matters more than Origin.',
-  },
-  {
-    player: 'W. Day', tag: 'Role', date: '2026-12-03', title: 'Day keeping contract talk quiet',
-    body: 'The Hawthorn free agent says he’ll keep negotiations private through 2027 and wants to focus on his body and a full pre-season first, with Adelaide, Port and Tasmania all reported to be circling. He’s also been named in South Australia’s AFL Origin squad. Ram Dawgs kept him on an 81 average, and a clean summer is what he needs after only 13 games in 2026.',
   },
   {
     player: 'Z. Butters', tag: 'Injury', date: '2026-12-01', title: 'Butters back under the knife',
