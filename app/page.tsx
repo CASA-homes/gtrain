@@ -71,7 +71,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
         <div className="kl-lock"><KeeperMark size={36} /><KeeperWordmark /></div>
         <span className="kl-eyebrow">The all-in-one AFL keeper league platform</span>
         <nav className="kl-nav">
-          {me ? <Link href="/live" className="kl-btn sm">Enter Matchday</Link> : joining ? (
+          {me ? <Link href="/clubhouse" className="kl-btn sm">Enter Clubhouse</Link> : joining ? (
             <form action="/auth/signout" method="post"><button type="submit" className="kl-link strong">Sign out</button></form>
           ) : (
             <><GateLink to="login" className="kl-link strong">Log in</GateLink><GateLink to="signup" className="kl-btn sm">Sign up</GateLink></>
@@ -97,8 +97,8 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
         <TourVideo />
         <div className="kl-form">
           {me ? (
-            <Link href="/live" className="kl-enter">
-              Enter Matchday
+            <Link href="/clubhouse" className="kl-enter">
+              Enter Clubhouse
               <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10 H15 M11 6 L15 10 L11 14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </Link>
           ) : joining && myLeagues.length ? (
