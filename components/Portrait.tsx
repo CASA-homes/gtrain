@@ -30,7 +30,7 @@ export function Portrait({ club, size = 36, shape = 'round', ring = true, holo, 
   const backing = holo ? holo.frame : ring ? 'radial-gradient(circle at 35% 25%, #fffbe8 0%, #f6e2a3 30%, #e0b858 70%, #b8862b 100%)' : 'transparent';
   const big = n >= 44;
   if (shape === 'round') {
-    // Lists: a crop of the club's guernsey with a V-neck inside a gold ring (the players-page look). Just the gold border, no fill and no number.
+    // Lists: a crop of the club's guernsey with a V-neck inside a gold ring (the players-page look). Just the gold border, no fill; the shirt number shows only at profile size.
     const neckIn = g ? (g.p === 'yoke' || g.p === 'split' || g.p === 'diag' ? g.a === '#ffffff' ? g.b : g.a : g.a) : '#c9cfc7';
     const neckEdge = g ? (g.p === 'yoke' ? g.c ?? '#ffffff' : g.b) : '#e4e8e1';
     return (
@@ -38,6 +38,8 @@ export function Portrait({ club, size = 36, shape = 'round', ring = true, holo, 
         <svg viewBox="0 0 40 40" width="100%" height="100%" aria-hidden="true">
           {g ? guernseyBody(g) : <rect width="40" height="40" fill="#d9ddd6" />}
           {g && <><path d="M13 0 L20 10 L27 0Z" fill={neckIn} /><path d="M12.5 0 L20 11.5 L27.5 0" fill="none" stroke={neckEdge} strokeWidth="2" /></>}
+          {/* Shirt number: profile size only (lists stay plain). See-through white with a thin dark edge so it reads on white and striped jumpers. */}
+          {no != null && n >= 48 && <text x="20" y="29.5" textAnchor="middle" fontSize={no >= 10 ? 15.8 : 18} fontWeight="900" fill="#fff" fillOpacity=".7" stroke="rgb(0 0 0 / .5)" strokeWidth="1" fontFamily="var(--font), system-ui, sans-serif" style={{ paintOrder: 'stroke' }}>{no}</text>}
         </svg>
         {holo && <i className="gsy-foil holo-anim" style={{ background: holo.sweep, backgroundSize: '280% 280%' }} />}
         {ring && n >= 14 && <i className="gsy-ring" />}
