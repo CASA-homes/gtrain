@@ -48,7 +48,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
     <main className="kl">
       <header className="kl-ribbon">
         <div className="kl-lock"><KeeperMark size={36} /><KeeperWordmark /></div>
-        <span className="kl-eyebrow">Salary cap meets keeper league</span>
+        <span className="kl-eyebrow">The all-in-one AFL keeper league platform</span>
         <nav className="kl-nav">
           {me ? <Link href="/clubhouse" className="kl-btn sm">Enter Clubhouse</Link> : joining ? (
             <form action="/auth/signout" method="post"><button type="submit" className="kl-link strong">Sign out</button></form>
