@@ -45,12 +45,9 @@ export function PlayerHighlights({ players, all, clubName }: { players: PlayerRo
         const note = firstSentences(playerSummary(p, { rank: r })[0] ?? '', 2);
         return (
           <Link key={p.id} href={`/players/${p.id}`} className={`hl-card ${kind}`}>
-            <div className="hl-photo" style={{ ['--c1' as string]: club?.a ?? '#1c3c63', ['--c2' as string]: club?.m ?? club?.b ?? '#2c5236' }}>
-              <span className="hl-tag">{kind === 'star' ? 'Star player' : 'Rising star'}</span>
-              <Portrait club={p.afl_club} size={150} shape="square" />
-            </div>
+            <div className="hl-photo"><Portrait club={p.afl_club} size={64} shape="round" no={p.jumper} /></div>
             <dl className="hl-stats">
-              <div className="hl-name"><dt className="sr-only">Player</dt><dd>{p.full_name ?? p.name}<small>{club?.name ?? p.afl_club ?? ''}</small></dd></div>
+              <div className="hl-name"><dt className="sr-only">Player</dt><dd><span className="hl-nm">{p.full_name ?? p.name}<span className="hl-tag">{kind === 'star' ? 'Star player' : 'Rising star'}</span></span><small>{club?.name ?? p.afl_club ?? ''}</small></dd></div>
               <div className="hl-avg"><dt><span className="hl-dl">2026 average</span><span className="hl-ds">Avg</span></dt><dd>{p.average!.toFixed(1)}</dd></div>
               <div><dt><span className="hl-dl">Games</span><span className="hl-ds">Gms</span></dt><dd>{p.games ?? '–'}</dd></div>
               <div><dt>Age</dt><dd>{a ?? '–'}</dd></div>

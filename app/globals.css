@@ -1904,14 +1904,16 @@ button.md-slot:hover { border-color: #cdd2cb; }
 .ch-pair{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
 @media (max-width:560px){.ch-pair{grid-template-columns:minmax(0,1fr)}}
 .hl-hl{display:flex;flex-direction:column;gap:10px}
-.hl-card{display:grid;grid-template-columns:96px 148px minmax(0,1fr);gap:12px;align-items:stretch;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 14px 8px 8px;color:inherit;text-decoration:none;transition:box-shadow .15s,transform .15s;position:relative;overflow:hidden}
+.hl-card{display:grid;grid-template-columns:64px 168px minmax(0,1fr);gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 14px;color:inherit;text-decoration:none;transition:box-shadow .15s,transform .15s;position:relative;overflow:hidden}
 .hl-card:hover{box-shadow:0 6px 22px rgb(16 24 18/.09);transform:translateY(-1px)}
 .hl-card.star{border-color:#ecd39a;background:linear-gradient(100deg,#fff 40%,#fdf6e2)}
 .hl-card.rising{border-color:#bfe4d0;background:linear-gradient(100deg,#fff 40%,#ebf7f0)}
-.hl-photo{position:relative;border-radius:11px;overflow:hidden;background:radial-gradient(120% 90% at 50% 100%,var(--c2) 0%,var(--c1) 70%);min-height:92px;width:96px;display:grid;place-items:end center}
+.hl-photo{width:64px;height:64px;display:grid}
+.hl-photo > .ptr{width:100% !important;height:100% !important}
 .hl-photo img{width:100%;height:100%;object-fit:cover;object-position:top;position:absolute;inset:0}
 .hl-ini{color:#fff;font:700 28px var(--font);align-self:center}
-.hl-tag{position:absolute;left:6px;top:6px;z-index:1;font:700 9px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:3px 6px;border-radius:99px;background:#f2c94c;color:#2a1d02}
+.hl-nm{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hl-tag{font:700 8.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:99px;background:#f2c94c;color:#2a1d02;white-space:nowrap}
 .hl-card.rising .hl-tag{background:#5be0b0;color:#06281b}
 .hl-stats{margin:0;display:grid;grid-template-columns:auto auto 1fr;gap:3px 10px;align-content:center}
 .hl-stats > div{display:flex;flex-direction:column;min-width:0}
@@ -1921,14 +1923,14 @@ button.md-slot:hover { border-color: #cdd2cb; }
 .hl-stats .hl-name dd{font:700 16px/1.15 var(--font);letter-spacing:-.01em;white-space:normal;display:flex;flex-direction:column}
 .hl-stats .hl-name small{font:500 11.5px var(--font);color:var(--muted,#6c736e);letter-spacing:0}
 .hl-stats .hl-avg{grid-column:1/-1}
-.hl-stats .hl-avg dd{font:700 22px/1 var(--mono);letter-spacing:-.02em}
+.hl-stats .hl-avg dd{font:700 19px/1 var(--mono);letter-spacing:-.02em}
 .hl-card.star .hl-avg dd{color:#9a6f05}
 .hl-card.rising .hl-avg dd{color:#11794c}
 .hl-why{display:flex;flex-direction:column;gap:4px;justify-content:center;min-width:0}
 .hl-k{font:600 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted,#6c736e)}
-.hl-why p{margin:0;font-size:12.5px;line-height:1.5;color:#2d3a32;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.hl-why p{margin:0;font-size:12.5px;line-height:1.5;color:#2d3a32;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .hl-why p b{color:#121513}
-@media (max-width:640px){.hl-card{grid-template-columns:88px minmax(0,1fr)}.hl-why{grid-column:1/-1}}
+@media (max-width:640px){.hl-card{grid-template-columns:54px minmax(0,1fr)}.hl-photo{width:54px;height:54px}.hl-why{grid-column:1/-1}}
 
 /* Header search */
 .nav-search{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 8px 0 11px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--muted);font:500 13px var(--font);cursor:pointer;min-width:190px}
@@ -2284,8 +2286,9 @@ button.md-slot:hover { border-color: #cdd2cb; }
   .hl-hl { gap: 8px; }
   .hl-hl .h2 { font-size: 18px; }
   .hl-card { grid-template-columns: 60px minmax(0, 1fr); gap: 4px 10px; padding: 6px 10px 8px 6px; border-radius: 14px; }
-  .hl-photo { width: 60px; min-height: 60px; height: 60px; border-radius: 10px; }
-  .hl-tag { left: 50%; top: auto; bottom: 3px; transform: translateX(-50%); font-size: 6.5px; letter-spacing: .03em; padding: 2px 4px; white-space: nowrap; }
+  .hl-card { align-items: center; }
+  .hl-photo { width: 54px; height: 54px; }
+  .hl-tag { font-size: 7.5px; padding: 2px 5px; }
   .hl-ini { font-size: 20px; }
   .hl-stats { grid-template-columns: auto auto auto auto 1fr; gap: 0 12px; align-content: center; }
   .hl-stats .hl-name dd { font-size: 15px; flex-direction: row; align-items: baseline; gap: 6px; white-space: nowrap; overflow: hidden; }
