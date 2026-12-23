@@ -327,7 +327,8 @@
   .kl-br2 { grid-template-columns: 24px minmax(0, 1fr) 56px 66px; font-size: 14px; gap: 10px; } .kl-br2 .sp { display: none; } .kl-bh span:last-child { display: none; }
 }
 @media (max-width: 860px) {
-  .kl { grid-template-rows: none; grid-auto-rows: auto; }
+  .kl { height: auto; min-height: 100dvh; grid-template-rows: none; grid-auto-rows: auto; overflow: visible; }
+  .kl-right { overflow: visible; align-items: center; min-height: auto; }
   .kl-tape { order: 0; } .kl-steps { order: 4; padding-top: 22px; } .kl-wire { order: 5; }
   .kl-right { margin-top: 24px !important; }
   .kl-board { padding: 12px 14px; }
