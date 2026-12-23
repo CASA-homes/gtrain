@@ -333,3 +333,15 @@
   .kl-right { margin-top: 24px !important; }
   .kl-board { padding: 12px 14px; }
 }
+/* Market board sized to the right column. */
+@media (min-width: 861px) {
+  .kl-right { align-items: center; justify-content: flex-end; }
+  .kl-board { width: min(680px, 100%); padding: 18px 22px; border-radius: 20px; }
+  .kl-bh { font-size: 11px; padding-bottom: 10px; }
+  .kl-br2 { grid-template-columns: 30px minmax(0, 1fr) 76px 88px 70px; gap: 14px; padding: clamp(8px, 1.3vh, 12px) 0; font-size: clamp(15px, 1.1vw, 17px); }
+  .kl-br2 > .ptr, .kl-br2 > .gsy { width: 30px !important; height: 30px !important; }
+  .kl-br2 .v { font-size: clamp(14px, 1vw, 16px); }
+  .kl-br2 .up, .kl-br2 .dn { font-size: clamp(13px, .95vw, 15px); }
+  .kl-br2 .sp { width: 70px; height: 20px; }
+  .kl-bf { font-size: 13px; padding-top: 12px; }
+}
