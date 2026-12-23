@@ -222,18 +222,13 @@ async function SquadHome({ league, teamId, me, isMine, legacy }: { league: Await
   const highlights = <PlayerHighlights players={a.players} all={league.players} clubName={a.team.name} />;
   return (
     <>
-      {/* Club news is the coach's inbox. Anyone else sees Starting Squad straight away, with Matchups at the top of the right column. */}
-      {isMine && (
-        <div className="ch-top2">
-          <ClubNews teamId={a.team.id} mine scout={scout} listingOffers={listingOffers} />
-          <ClubMatchups league={league} teamId={a.team.id} legacy={legacy} />
-        </div>
-      )}
+      {/* Club news is the coach's inbox, a short panel above Your Squad; Matchups always top the right column. */}
 
       {(show('highlights') || show('lines')) && <div className="ch-mtop">{show('highlights') && highlights}{show('lines') && lineStrength}</div>}
 
-      <ClubhouseSplit players={rows} teamId={a.team.id} editable={isMine} saved={a.lineupSaved} shape={kc0.settings?.lineup}>
-        {!isMine && <ClubMatchups league={league} teamId={a.team.id} legacy={legacy} />}
+      <ClubhouseSplit players={rows} teamId={a.team.id} editable={isMine} saved={a.lineupSaved} shape={kc0.settings?.lineup}
+        top={isMine ? <div className="ch-news"><ClubNews teamId={a.team.id} mine scout={scout} listingOffers={listingOffers} /></div> : undefined}>
+        <ClubMatchups league={league} teamId={a.team.id} legacy={legacy} />
         {show('highlights') && <div className="ch-desk">{highlights}</div>}
 
         {show('lines') && <div className="ch-desk">{lineStrength}</div>}

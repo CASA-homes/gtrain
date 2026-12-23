@@ -36,3 +36,7 @@ a.cn-msg:hover { background: #f7f9f5; }
   .cn-scroll { max-height: none; }
   .cn-scroll .cn-msg:nth-child(n+5) { display: none; }
 }
+/* Club news above Your Squad: a short panel, about two messages, the rest scroll. */
+.ch-news .cn-scroll { max-height: 78px; }
+.ch-news .cn-msg { padding: 5px 14px; }
+@media (max-width: 760px) { .ch-news .cn-scroll { max-height: 120px; } }

@@ -187,7 +187,7 @@ export function SquadTable({ players, teamId, editable, saved, onToggle, shape =
   const count = (s: Slot | 'EXT') => (s === 'EXT' ? board.ext.length : board.cells[s].filter((x) => x != null).length);
   const blocks = [
     {
-      title: 'Starting Squad',
+      title: editable ? 'Your Squad' : 'Squad',
       sub: saved ? 'Set by the coach' : `${shape.DEF} DEF · ${shape.MID} MID · ${shape.RUC} RUC · ${shape.FWD} FWD · ${SLOT_COUNT.BENCH} bench, auto-picked on 2026 average`,
       groups: [
         ...LINES.map((l) => ({ key: l as Slot | 'EXT', name: LINE_NAMES[l], colour: C[l], need: SLOT_COUNT[l] })),
@@ -196,7 +196,7 @@ export function SquadTable({ players, teamId, editable, saved, onToggle, shape =
     },
     { title: 'Extended squad', sub: `${board.ext.length} not selected`, groups: [{ key: 'EXT' as Slot | 'EXT', name: 'Not selected', colour: C.muted, need: 0 }] },
   ];
-  const cols = (open ? 15 : 6) + (editable ? 1 : 0);
+  const cols = (open ? 15 : 9) + (editable ? 1 : 0);
   const SortHead = ({ k, label, title, style, className }: { k: SortKey; label: string; title?: string; style: React.CSSProperties; className?: string }) => (
     <th className={className} style={style} title={title} aria-sort={sortBy === k ? 'descending' : undefined}>
       <button type="button" onClick={() => setSortBy(sortBy === k ? null : k)} title={sortBy === k ? 'Back to the coach’s order' : `Sort each line by ${label}`}
@@ -252,14 +252,14 @@ export function SquadTable({ players, teamId, editable, saved, onToggle, shape =
                   <SortHead k="avg" label="Avg" style={{ width: 62, textAlign: 'center' }} />
                   {!open && <th className="sq-x" style={{ width: 44, textAlign: 'center' }} title="His most recent score">Last</th>}
                   {open && <th style={{ width: 176, textAlign: 'center' }}>Last 5</th>}
-                  {open && <th style={{ width: 40, textAlign: 'center' }}>Age</th>}
+                  <th className={open ? undefined : 'sq-x'} style={{ width: 40, textAlign: 'center' }}>Age</th>
                   {open && <th style={{ width: 48, textAlign: 'center' }} title="Change on last year's average">± ’25</th>}
                   {open && <th style={{ width: 50, textAlign: 'center' }} title="General trend of his average over recent seasons">Trend</th>}
                   {open && <th style={{ width: 40, textAlign: 'center' }}>Form</th>}
                   {open && <SortHead k="apps" label="Apps" style={{ width: 44, textAlign: 'center' }} />}
                   {open && <th style={{ width: 38, textAlign: 'center' }} title="100+ scores in the last 5">100s</th>}
-                  {open && <th style={{ width: 64, textAlign: 'center' }} title="Contracted into next season or longer">Contracted</th>}
-                  {open && <SortHead k="mv" label="Value" style={{ width: 62, textAlign: 'right' }} />}
+                  <th className={open ? undefined : 'sq-x'} style={{ width: 64, textAlign: 'center' }} title="Contracted into next season or longer">Contracted</th>
+                  <SortHead k="mv" label="Value" className={open ? undefined : 'sq-x'} style={{ width: 62, textAlign: 'right' }} />
                   <SortHead k="ability" label="Ability" className="sq-x" style={{ width: 96, textAlign: 'center' }} />
                   <SortHead k="pot" label="Potential" className="sq-x" style={{ width: 96, textAlign: 'center' }} />
                 </tr>
@@ -343,16 +343,16 @@ export function SquadTable({ players, teamId, editable, saved, onToggle, shape =
                             </div>
                           </td>
                         )}
-                        {open && <td className="mono" style={{ textAlign: 'center' }}>{p.age != null ? Math.floor(p.age) : '–'}</td>}
+                        <td className={open ? 'mono' : 'mono sq-x'} style={{ textAlign: 'center' }}>{p.age != null ? Math.floor(p.age) : '–'}</td>
                         {open && <td style={{ textAlign: 'center' }}><Delta p={p} /></td>}
                         {open && <td style={{ textAlign: 'center' }}><TrendArrow trend={p.trend} /></td>}
                         {open && <td style={{ textAlign: 'center' }}><FormArrow form={p.form} /></td>}
                         {open && <td style={{ textAlign: 'center' }}>{p.games ?? '–'}</td>}
                         {open && <td style={{ textAlign: 'center', fontWeight: 600 }}>{p.tons}</td>}
-                        {open && <td style={{ textAlign: 'center' }}>{(p.contracted ?? p.is_keeper)
+                        <td className={open ? undefined : 'sq-x'} style={{ textAlign: 'center' }}>{(p.contracted ?? p.is_keeper)
                           ? <span className="sq-ct" title={p.contract_to ? `Contracted to the end of ${p.contract_to}` : 'Contracted'} aria-label={p.contract_to ? `Contracted to ${p.contract_to}` : 'Contracted'}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
-                          : <span className="muted" aria-label="Not contracted">–</span>}</td>}
-                        {open && <td className="mono" style={{ textAlign: 'right', fontWeight: 600 }} title="Market value">{p.mv != null ? `$${p.mv}k` : '–'}</td>}
+                          : <span className="muted" aria-label="Not contracted">–</span>}</td>
+                        <td className={open ? 'mono' : 'mono sq-x'} style={{ textAlign: 'right', fontWeight: 600 }} title="Market value">{p.mv != null ? `$${p.mv}k` : '–'}</td>
                         <td className="sq-x" style={{ textAlign: 'center' }}><Stars value={p.valueStars} label="Ability" /></td>
                         <td className="sq-x" style={{ textAlign: 'center' }}><Stars value={p.potential} colour={C.green5} label="Potential" /></td>
                       </tr>
