@@ -47,7 +47,7 @@ export function PlayerHighlights({ players, all, clubName }: { players: PlayerRo
           <Link key={p.id} href={`/players/${p.id}`} className={`hl-card ${kind}`}>
             <div className="hl-photo" style={{ ['--c1' as string]: club?.a ?? '#1c3c63', ['--c2' as string]: club?.m ?? club?.b ?? '#2c5236' }}>
               <span className="hl-tag">{kind === 'star' ? 'Star player' : 'Rising star'}</span>
-              <Portrait club={p.afl_club} size={150} shape="square" ring={false} />
+              <Portrait club={p.afl_club} size={150} shape="square" />
             </div>
             <dl className="hl-stats">
               <div className="hl-name"><dt className="sr-only">Player</dt><dd>{p.full_name ?? p.name}<small>{club?.name ?? p.afl_club ?? ''}</small></dd></div>

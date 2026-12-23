@@ -29,7 +29,7 @@ function Card({ it, value, onPick, side }: { it: VItem; value: number; onPick: (
     <button className={`wr-card ${side}`} onClick={onPick} style={{ ['--ca' as string]: c?.a ?? '#121513', ['--cb' as string]: c?.b ?? '#d6dad3' }}>
       <span className="wr-band" aria-hidden="true" />
       <span className="wr-photo">
-        {it.kind !== 'pick' ? <Portrait club={it.club} size={96} shape="square" ring={false} /> : <span className="wr-init">{it.kind === 'pick' ? '#' : it.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}</span>}
+        {it.kind !== 'pick' ? <Portrait club={it.club} size={96} shape="square" /> : <span className="wr-init">{it.kind === 'pick' ? '#' : it.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}</span>}
       </span>
       <span className="wr-name">{it.name}</span>
       <span className="wr-sub">{it.sub}</span>
