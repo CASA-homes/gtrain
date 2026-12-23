@@ -47,7 +47,7 @@ export function PlayerHighlights({ players, all, clubName }: { players: PlayerRo
           <Link key={p.id} href={`/players/${p.id}`} className={`hl-card ${kind}`}>
             <div className="hl-photo"><Portrait club={p.afl_club} size={64} shape="round" no={p.jumper} /></div>
             <dl className="hl-stats">
-              <div className="hl-name"><dt className="sr-only">Player</dt><dd><span className="hl-nm">{p.full_name ?? p.name}<span className="hl-tag">{kind === 'star' ? 'Star player' : 'Rising star'}</span></span><small>{club?.name ?? p.afl_club ?? ''}</small></dd></div>
+              <div className="hl-name"><dt className="sr-only">Player</dt><dd><span className="hl-nm">{p.full_name ?? p.name}</span><small className="hl-nm">{club?.name ?? p.afl_club ?? ''}<span className="hl-tag">{kind === 'star' ? 'Star player' : 'Rising star'}</span></small></dd></div>
               <div className="hl-avg"><dt>Avg</dt><dd>{p.average!.toFixed(1)}</dd></div>
               <div><dt>Gms</dt><dd>{p.games ?? '–'}</dd></div>
               <div><dt>Age</dt><dd>{a ?? '–'}</dd></div>
