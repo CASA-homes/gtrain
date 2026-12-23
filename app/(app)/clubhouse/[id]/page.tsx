@@ -3,6 +3,7 @@ import { getPlan } from '@/lib/plan';
 import { isLegacyLeague } from '@/lib/league-scope';
 import { CLUBHOUSE_SECTIONS } from '@/lib/team-colours';
 import Link from 'next/link';
+import { Portrait } from '@/components/Portrait';
 import { SetupChecklist } from '@/components/league/SetupChecklist';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
@@ -133,7 +134,7 @@ async function SquadHome({ league, teamId, me, isMine, legacy }: { league: Await
   const rows: SquadPlayer[] = a.players.map((p: PlayerRow) => {
     const r = league.ratings.get(p.id)!;
     return {
-      id: p.id, name: p.name, positions: p.positions, afl_club: p.afl_club, average: p.average, last5: p.last5,
+      id: p.id, name: p.name, positions: p.positions, afl_club: p.afl_club, jumper: p.jumper ?? null, average: p.average, last5: p.last5,
       games: p.games, tons: played(p.last5).filter((s) => s >= 100).length, form: form(p),
       valueStars: r.valueStars, mv: rates.get(p.id) ?? null, potential: r.potential, is_keeper: p.is_keeper || p.is_rookie_keeper, status: p.status,
       contract_to: ctTo.get(p.id) ?? null, contracted: kc0.ready ? (ctTo.get(p.id) ?? 0) >= ctSeason : undefined,
@@ -199,8 +200,8 @@ async function SquadHome({ league, teamId, me, isMine, legacy }: { league: Await
 
   const hiddenSet = new Set(a.team.clubhouse_hide ?? []);
   const show = (k: (typeof CLUBHOUSE_SECTIONS)[number]['key']) => !hiddenSet.has(k);
-  const lineStrength = <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <h2 className="h2" style={{ fontSize: 17 }}>Line strength</h2>
+  const lineStrength = <section className="card ch-card">
+          <div className="row-between"><span className="eyebrow">Line strength</span><span className="muted" style={{ fontSize: 12 }}>v the league</span></div>
           {LINES.map((l) => (
             <div key={l} style={{ display: 'grid', gridTemplateColumns: '40px minmax(0, 1fr) 64px', gap: 8, alignItems: 'center' }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, font: '500 11px var(--mono)' }}><span className="dot" style={{ width: 7, height: 7, background: C[l] }} />{l}</span>
@@ -212,6 +213,12 @@ async function SquadHome({ league, teamId, me, isMine, legacy }: { league: Await
   const firstPick = outlook.lines[0];
   const scout = firstPick ? { pick: firstPick.pick, text: firstPick.call === 'rookie' ? `${firstPick.rookie} should be there${firstPick.rookieType ? `, ${firstPick.rookieType}` : ''}. He suits our list.` : `${firstPick.vet} is the win-now play, about ${firstPick.vetProj} projected.` } : null;
   const listingOffers = (listings ?? []).map((l) => ({ id: l.id as number, name: (l.players as unknown as { name: string }).name, offers: (l.offers as unknown as { count: number }[])[0]?.count ?? 0 }));
+  const ending = rows.filter((p) => p.contract_to === ctSeason).sort((x, y) => (y.average ?? 0) - (x.average ?? 0));
+  const endingCard = kc0.ready && ending.length > 0 && <section className="card ch-card">
+    <div className="row-between"><span className="eyebrow">Contracts ending {ctSeason}</span><Link href={`/clubhouse/${a.team.id}?view=contracts`} style={{ fontSize: 12 }}>Contracts</Link></div>
+    {ending.slice(0, 5).map((p) => <Link key={p.id} href={`/players/${p.id}`} className="ch-end"><Portrait club={p.afl_club} size={28} label={p.name} /><b>{p.name}</b><span>{p.average != null ? `${p.average.toFixed(1)} avg · ` : ''}final year</span></Link>)}
+    {ending.length > 5 && <span className="muted" style={{ fontSize: 12 }}>and {ending.length - 5} more</span>}
+  </section>;
   const highlights = <PlayerHighlights players={a.players} all={league.players} clubName={a.team.name} />;
   return (
     <>
@@ -223,17 +230,16 @@ async function SquadHome({ league, teamId, me, isMine, legacy }: { league: Await
         </div>
       )}
 
-      {(show('highlights') || show('lines')) && <div className="ch-mtop">{show('highlights') && highlights}{show('lines') && <div className="card" style={{ padding: 14 }}>{lineStrength}</div>}</div>}
+      {(show('highlights') || show('lines')) && <div className="ch-mtop">{show('highlights') && highlights}{show('lines') && lineStrength}</div>}
 
       <ClubhouseSplit players={rows} teamId={a.team.id} editable={isMine} saved={a.lineupSaved} shape={kc0.settings?.lineup}>
         {!isMine && <ClubMatchups league={league} teamId={a.team.id} legacy={legacy} />}
         {show('highlights') && <div className="ch-desk">{highlights}</div>}
 
-        {(show('lines') || show('ages')) && (<div className="ch-pair">
         {show('lines') && <div className="ch-desk">{lineStrength}</div>}
 
-        {show('ages') && (<section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div className="card" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {show('ages') && (
+          <section className="card ch-card">
             <div className="row-between">
               <span className="eyebrow">Keeper age profile</span>
               <span className="muted" style={{ fontSize: 12 }}>{keepers.length} keepers{avgAge != null ? ` · avg ${avgAge.toFixed(1)}` : ''}</span>
@@ -249,9 +255,10 @@ async function SquadHome({ league, teamId, me, isMine, legacy }: { league: Await
                 {keepers.length ? 'Player ages arrive with the first stats feed.' : 'No keepers set for 2027 yet.'}
               </span>
             )}
-          </div>
-        </section>)}
-        </div>)}
+          </section>
+        )}
+
+        {endingCard}
 
         <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {show('outlook') && (<><VerdictTabs panels={[

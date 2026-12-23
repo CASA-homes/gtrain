@@ -2,13 +2,15 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, useTransition } from 'react';
-import { AvgChip, FormArrow, PosDots, ScoreChip, Stars } from '@/components/bits';
-import { Face } from '@/components/TradeHighlights';
+import { AvgChip, FormArrow, ScoreChip, Stars } from '@/components/bits';
+import { Portrait } from '@/components/Portrait';
+import { CLUBS } from '@/lib/clubs';
 import { C, LINES, type Form, type Line, type Slot } from '@/lib/ratings';
 import { resetLineup, saveLineup } from '@/app/(app)/clubhouse/[id]/lineup-actions';
 
 export interface SquadPlayer {
   id: number; name: string; positions: Line[]; afl_club: string | null; average: number | null;
+  /** AFL shirt number, for the guernsey icon */ jumper?: number | null;
   last5: (number | null)[]; games: number | null; tons: number; form: Form;
   valueStars: number; mv?: number | null; potential: number | null; is_keeper: boolean; status: string | null;
   /** last season of his active contract (null: not contracted); contracted = into the coming season or longer */
@@ -194,7 +196,7 @@ export function SquadTable({ players, teamId, editable, saved, onToggle, shape =
     },
     { title: 'Extended squad', sub: `${board.ext.length} not selected`, groups: [{ key: 'EXT' as Slot | 'EXT', name: 'Not selected', colour: C.muted, need: 0 }] },
   ];
-  const cols = (open ? 15 : 10) + (editable ? 1 : 0);
+  const cols = (open ? 15 : 6) + (editable ? 1 : 0);
   const SortHead = ({ k, label, title, style }: { k: SortKey; label: string; title?: string; style: React.CSSProperties }) => (
     <th style={style} title={title} aria-sort={sortBy === k ? 'descending' : undefined}>
       <button type="button" onClick={() => setSortBy(sortBy === k ? null : k)} title={sortBy === k ? 'Back to the coach’s order' : `Sort each line by ${label}`}
@@ -245,21 +247,21 @@ export function SquadTable({ players, teamId, editable, saved, onToggle, shape =
               <thead>
                 <tr>
                   {editable && <th style={{ width: 34 }}><span className="sr-only">Move</span></th>}
-                  <th style={{ width: 82 }}>Pos</th>
                   <th style={{ width: 40 }}><span className="sr-only">Player photo</span></th>
                   <th>Player</th>
-                  <SortHead k="avg" label="Avg" style={{ width: 54, textAlign: 'center' }} />
+                  <SortHead k="avg" label="Avg" style={{ width: 62, textAlign: 'center' }} />
+                  {!open && <th style={{ width: 44, textAlign: 'center' }} title="His most recent score">Last</th>}
                   {open && <th style={{ width: 176, textAlign: 'center' }}>Last 5</th>}
                   {open && <th style={{ width: 40, textAlign: 'center' }}>Age</th>}
                   {open && <th style={{ width: 48, textAlign: 'center' }} title="Change on last year's average">± ’25</th>}
                   {open && <th style={{ width: 50, textAlign: 'center' }} title="General trend of his average over recent seasons">Trend</th>}
-                  <th style={{ width: 40, textAlign: 'center' }}>Form</th>
-                  <SortHead k="apps" label="Apps" style={{ width: 44, textAlign: 'center' }} />
+                  {open && <th style={{ width: 40, textAlign: 'center' }}>Form</th>}
+                  {open && <SortHead k="apps" label="Apps" style={{ width: 44, textAlign: 'center' }} />}
                   {open && <th style={{ width: 38, textAlign: 'center' }} title="100+ scores in the last 5">100s</th>}
-                  <th style={{ width: 64, textAlign: 'center' }} title="Contracted into next season or longer">Contracted</th>
-                  <SortHead k="mv" label="Value" style={{ width: 62, textAlign: 'right' }} />
-                  <SortHead k="ability" label="Ability" style={{ width: 110 }} />
-                  <SortHead k="pot" label="Pot." style={{ width: 78 }} />
+                  {open && <th style={{ width: 64, textAlign: 'center' }} title="Contracted into next season or longer">Contracted</th>}
+                  {open && <SortHead k="mv" label="Value" style={{ width: 62, textAlign: 'right' }} />}
+                  <SortHead k="ability" label="Ability" style={{ width: 96, textAlign: 'center' }} />
+                  <SortHead k="pot" label="Potential" style={{ width: 96, textAlign: 'center' }} />
                 </tr>
               </thead>
               {b.groups.map((g) => (
@@ -325,14 +327,15 @@ export function SquadTable({ players, teamId, editable, saved, onToggle, shape =
                             </button>
                           </td>
                         )}
-                        <td><PosDots positions={p.positions} /></td>
-                        <td style={{ paddingLeft: 2, paddingRight: 2, paddingTop: 4, paddingBottom: 4 }}><Face p={p} label={p.name} size={32} /></td>
-                        <td style={{ whiteSpace: 'nowrap' }}>
-                          <Link href={`/players/${p.id}`} draggable={false}>{p.name}</Link>
+                        <td style={{ paddingLeft: 2, paddingRight: 2, paddingTop: 4, paddingBottom: 4 }}><Portrait club={p.afl_club} size={32} label={p.name} /></td>
+                        <td className="sq-pl">
+                          <span className="sq-nm"><Link href={`/players/${p.id}`} draggable={false}>{p.name}</Link>
                           {p.clauseAlert && <span className="sq-clause" title={p.clauseAlert}>Clause paid</span>}
-                          {p.status && <span className="pill" style={{ marginLeft: 6, background: '#f3c2b9', color: '#7a1d12' }}>{p.status}</span>}
+                          {p.status && <span className="pill" style={{ marginLeft: 6, background: '#f3c2b9', color: '#7a1d12' }}>{p.status}</span>}</span>
+                          <span className="sq-sub">{(p.afl_club && CLUBS[p.afl_club]?.name) ?? p.afl_club ?? ''} · {p.positions.join('/')}</span>
                         </td>
                         <td style={{ textAlign: 'center' }}><AvgChip value={p.average} /></td>
+                        {!open && <td className="mono" style={{ textAlign: 'center', color: 'var(--muted)' }}>{[...p.last5].reverse().find((s) => s != null) ?? '–'}</td>}
                         {open && (
                           <td>
                             <div style={{ display: 'flex', gap: 3, justifyContent: 'center' }}>
@@ -343,15 +346,15 @@ export function SquadTable({ players, teamId, editable, saved, onToggle, shape =
                         {open && <td className="mono" style={{ textAlign: 'center' }}>{p.age != null ? Math.floor(p.age) : '–'}</td>}
                         {open && <td style={{ textAlign: 'center' }}><Delta p={p} /></td>}
                         {open && <td style={{ textAlign: 'center' }}><TrendArrow trend={p.trend} /></td>}
-                        <td style={{ textAlign: 'center' }}><FormArrow form={p.form} /></td>
-                        <td style={{ textAlign: 'center' }}>{p.games ?? '–'}</td>
+                        {open && <td style={{ textAlign: 'center' }}><FormArrow form={p.form} /></td>}
+                        {open && <td style={{ textAlign: 'center' }}>{p.games ?? '–'}</td>}
                         {open && <td style={{ textAlign: 'center', fontWeight: 600 }}>{p.tons}</td>}
-                        <td style={{ textAlign: 'center' }}>{(p.contracted ?? p.is_keeper)
+                        {open && <td style={{ textAlign: 'center' }}>{(p.contracted ?? p.is_keeper)
                           ? <span className="sq-ct" title={p.contract_to ? `Contracted to the end of ${p.contract_to}` : 'Contracted'} aria-label={p.contract_to ? `Contracted to ${p.contract_to}` : 'Contracted'}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
-                          : <span className="muted" aria-label="Not contracted">–</span>}</td>
-                        <td className="mono" style={{ textAlign: 'right', fontWeight: 600 }} title="Market value">{p.mv != null ? `$${p.mv}k` : '–'}</td>
-                        <td><Stars value={p.valueStars} label="Ability" /></td>
-                        <td><Stars value={p.potential} colour={C.green5} label="Potential" /></td>
+                          : <span className="muted" aria-label="Not contracted">–</span>}</td>}
+                        {open && <td className="mono" style={{ textAlign: 'right', fontWeight: 600 }} title="Market value">{p.mv != null ? `$${p.mv}k` : '–'}</td>}
+                        <td style={{ textAlign: 'center' }}><Stars value={p.valueStars} label="Ability" /></td>
+                        <td style={{ textAlign: 'center' }}><Stars value={p.potential} colour={C.green5} label="Potential" /></td>
                       </tr>
                     );
                   })}

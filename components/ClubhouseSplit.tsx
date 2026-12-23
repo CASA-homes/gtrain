@@ -8,7 +8,7 @@ export function ClubhouseSplit({ players, teamId, editable, saved, children, sha
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="split">
+    <div className="split ch-split">
       <section style={{ flex: open ? '999 1 760px' : '1 1 600px', minWidth: 0 }}>
         <SquadTable players={players} teamId={teamId} editable={editable} saved={saved} onToggle={setOpen} shape={shape} />
       </section>
