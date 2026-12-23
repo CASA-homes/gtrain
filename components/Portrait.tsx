@@ -26,10 +26,11 @@ export function Portrait({ club, size = 36, shape = 'round', ring = true, holo, 
   // Trim: the club's collar colour, else its second colour (or third when the second is white on a light body).
   const trim = g ? g.collar ?? (g.b === '#ffffff' && g.c ? g.c : g.b) : '#9aa39c';
   const ink = g && light(g.a) ? '#111' : '#fff';
-  const backing = holo ? holo.frame : ring ? 'var(--ptr-bg, #eef1ec)' : 'transparent';
+  // Square cards sit on a soft gold glow: pale in the middle, deeper gold at the band.
+  const backing = holo ? holo.frame : ring ? 'radial-gradient(circle at 35% 25%, #fffbe8 0%, #f6e2a3 30%, #e0b858 70%, #b8862b 100%)' : 'transparent';
   const big = n >= 44;
   if (shape === 'round') {
-    // Lists: a crop of the club's guernsey with a V-neck inside a gold ring (the players-page look), number on the chest.
+    // Lists: a crop of the club's guernsey with a V-neck inside a gold ring (the players-page look). Just the gold border, no fill and no number.
     const neckIn = g ? (g.p === 'yoke' || g.p === 'split' || g.p === 'diag' ? g.a === '#ffffff' ? g.b : g.a : g.a) : '#c9cfc7';
     const neckEdge = g ? (g.p === 'yoke' ? g.c ?? '#ffffff' : g.b) : '#e4e8e1';
     return (
@@ -37,7 +38,6 @@ export function Portrait({ club, size = 36, shape = 'round', ring = true, holo, 
         <svg viewBox="0 0 40 40" width="100%" height="100%" aria-hidden="true">
           {g ? guernseyBody(g) : <rect width="40" height="40" fill="#d9ddd6" />}
           {g && <><path d="M13 0 L20 10 L27 0Z" fill={neckIn} /><path d="M12.5 0 L20 11.5 L27.5 0" fill="none" stroke={neckEdge} strokeWidth="2" /></>}
-          {no != null && n >= 24 && <text x="20" y="31" textAnchor="middle" fontSize={no >= 10 ? 13 : 15} fontWeight="900" fill="#fff" fontFamily="var(--font), system-ui, sans-serif" stroke="rgb(0 0 0 / .45)" strokeWidth="1.1" style={{ paintOrder: 'stroke' }}>{no}</text>}
         </svg>
         {holo && <i className="gsy-foil holo-anim" style={{ background: holo.sweep, backgroundSize: '280% 280%' }} />}
         {ring && n >= 14 && <i className="gsy-ring" />}
@@ -45,9 +45,10 @@ export function Portrait({ club, size = 36, shape = 'round', ring = true, holo, 
     );
   }
   return (
-    <span className={`ptr${holo ? ' ptr-holo' : ''}`} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}
+    <span className={`ptr ptr-sq${holo ? ' ptr-holo' : ''}`} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}
       style={{ width: size, height: size, borderRadius: radius, background: backing, display: 'inline-block', flex: 'none', position: 'relative', boxSizing: 'border-box', overflow: 'hidden' }}>
-      <svg viewBox="0 0 40 40" width="100%" height="100%" style={{ display: 'block' }}>
+      {ring && !holo && <i className="ptr-shine" style={{ borderRadius: radius }} />}
+      <svg viewBox="0 0 40 40" width="100%" height="100%" style={{ display: 'block', position: 'relative' }}>
         <defs><clipPath id={`g${id}`}><path d={BODY} /></clipPath></defs>
         <g clipPath={`url(#g${id})`}>{g ? guernseyBody(g) : <rect width="40" height="40" fill="#c9cfc7" />}</g>
         <path d={BODY} fill="none" stroke="rgb(0 0 0 / .28)" strokeWidth=".6" />

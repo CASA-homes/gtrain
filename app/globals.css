@@ -3316,6 +3316,10 @@ input.im-mini { width: 110px; cursor: text; }
 /* Faceless portraits (components/Portrait.tsx) */
 .ptr-foil { position: absolute; inset: 0; mix-blend-mode: color-dodge; opacity: .55; animation: holoSweep 5s ease-in-out infinite; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .ptr-foil { animation: none; } }
+/* Square player card: a slow light sweep across the gold glow. */
+.ptr-shine { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / .6) 45%, transparent 60%); background-size: 250% 250%; animation: ptrShine 4s ease-in-out infinite; }
+@keyframes ptrShine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .ptr-shine { animation: none; } }
 
 /* Nav › Matchday dropdown (sheet on phones) */
 .nav-md { position: relative; display: contents; }
