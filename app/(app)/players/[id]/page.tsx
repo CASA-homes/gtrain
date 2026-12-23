@@ -78,7 +78,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
         <div className="phx-main">
           <div className="phx-who">
             <div className="phx-photo" title={holoClub ? `Top scorer for ${holoClub} last round` : undefined}>
-              <Portrait club={p.afl_club} size={88} shape="square" no={p.jumper} holo={holoClub ? clubFoil(holoClub) : null} label={p.full_name ?? p.name} />
+              <Portrait club={p.afl_club} size={64} shape="round" holo={holoClub ? clubFoil(holoClub) : null} label={p.full_name ?? p.name} />
             </div>
             <div className="phx-id">
               <div className="phx-meta">
