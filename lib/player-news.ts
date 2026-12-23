@@ -5,6 +5,10 @@ export interface PlayerStory { player: string; tag: 'Trade' | 'Off-field' | 'Inj
 
 export const PLAYER_NEWS: PlayerStory[] = [
   {
+    player: 'R. Marshall', tag: 'Off-field', date: '2026-12-23', title: 'Marshall picks up school coaching gig',
+    body: 'The Geelong recruit is one of five new names helping run Geelong College’s senior football program in 2027, alongside ex-Blue Ed Curnow, who takes over the First XVIII. Nothing reported suggests it eats into his own prep at the Cats. Such Is Fyfe kept him off an 83.3 average, so the real watch is how he splits the ruck work in his first summer at Kardinia Park.',
+  },
+  {
     player: 'L. Neale', tag: 'Trade', date: '2026-12-22', title: 'Neale lifts lid on free agency',
     body: 'The Collingwood recruit says six clubs came knocking, but Fremantle’s interest fizzled out fast given their stacked midfield, and his dinner with Ross Lyon went so badly the Saints pulled out the next day. He says knocking back West Coast was the hardest call, with his kids living in WA. Bito’s Boys kept him off a 102.2 average, so watch how his centre-bounce share settles next to Nick Daicos at the Pies.',
   },
@@ -15,10 +19,6 @@ export const PLAYER_NEWS: PlayerStory[] = [
   {
     player: 'N. Wanganeen-Milera', tag: 'Role', date: '2026-12-19', title: 'Tasmania’s reported mega-offer for Nas',
     body: 'Kane Cornes says Tasmania have put roughly $15 million over four or five years on the table for Wanganeen-Milera, with Geelong, Port and Adelaide also keen. Nas says he’s handled the noise before and footy is his escape, while the Saints and Devils haven’t commented. Pato’s Fantasy Team kept him off a 105.4 average, and none of it touches his 2027 at St Kilda.',
-  },
-  {
-    player: 'S. De Koning', tag: 'Role', date: '2026-12-17', title: 'De Koning back with a fresh mindset',
-    body: 'Geelong teammate Mark O’Connor says De Koning has come back with a different mindset after being dropped for the elimination final and linked to a trade. He’s in the last year of his deal, and Jordan Ridley’s arrival makes the Cats’ backline harder to crack. Fo’ Sheezel my Neezel let him go after a 56.9 average, so he’s a late draft flyer at best.',
   },
   {
     player: 'D. Annable', tag: 'Role', date: '2026-12-17', title: 'Annable impressing at Lions training',
