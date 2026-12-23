@@ -48,8 +48,8 @@ export function PlayerHighlights({ players, all, clubName }: { players: PlayerRo
             <div className="hl-photo"><Portrait club={p.afl_club} size={64} shape="round" no={p.jumper} /></div>
             <dl className="hl-stats">
               <div className="hl-name"><dt className="sr-only">Player</dt><dd><span className="hl-nm">{p.full_name ?? p.name}<span className="hl-tag">{kind === 'star' ? 'Star player' : 'Rising star'}</span></span><small>{club?.name ?? p.afl_club ?? ''}</small></dd></div>
-              <div className="hl-avg"><dt><span className="hl-dl">2026 average</span><span className="hl-ds">Avg</span></dt><dd>{p.average!.toFixed(1)}</dd></div>
-              <div><dt><span className="hl-dl">Games</span><span className="hl-ds">Gms</span></dt><dd>{p.games ?? '–'}</dd></div>
+              <div className="hl-avg"><dt>Avg</dt><dd>{p.average!.toFixed(1)}</dd></div>
+              <div><dt>Gms</dt><dd>{p.games ?? '–'}</dd></div>
               <div><dt>Age</dt><dd>{a ?? '–'}</dd></div>
               <div><dt>Pos</dt><dd>{p.positions.join('/')}</dd></div>
             </dl>
