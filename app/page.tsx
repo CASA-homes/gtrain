@@ -2,48 +2,27 @@ import Link from 'next/link';
 import { TourVideo } from '@/components/landing/TourVideo';
 import { Gate, GateLink } from '@/components/landing/Gate';
 import { KeeperMark, KeeperWordmark } from '@/components/KeeperMark';
-import { CardFan, type FanData, type HeatGame } from '@/components/landing/CardFan';
+import { Portrait } from '@/components/Portrait';
 import { getMe } from '@/lib/data';
 import { createClient } from '@/lib/supabase/server';
-import { AFL_LANDING_2026 } from '@/lib/afl-landing-2026';
-import { DRAFT_2026_DONE } from '@/lib/phantom-2026';
-import LEAGUE from '@/data/league.json';
-import GAMES from '@/lib/player-games.json';
-import CRYSTAL from '@/lib/crystal-ball.json';
-import PROFILES from '@/lib/draft-profiles-2026.json';
 import '@/components/landing/landing.css';
 
 export const dynamic = 'force-dynamic';
-
-const ANDERSON = 'CD_I1009199';
-
-function fanData(): FanData {
-  const g = (GAMES as unknown as { players: Record<string, { g: (string | number | null)[][] }> }).players[ANDERSON]?.g ?? [];
-  const games: HeatGame[] = g.map((x) => ({ round: Number(x[0]), opp: String(x[1] ?? ''), score: Number(x[3]), tog: x[4] == null ? null : Number(x[4]), heat: (x[14] as string | null) ?? null }));
-  const reg = games.filter((x) => x.round <= 24);
-  const pros = (CRYSTAL as unknown as { prospects: { name: string; boards: Record<string, number>; height: number; traits: string[]; flags: string[]; chance: number }[] }).prospects.find((p) => p.name === 'Ethan Drever');
-  const prof = (PROFILES as unknown as { name: string; games?: { max: number; seasons: { label: string; avg: number }[] } }[]).find((p) => p.name === 'Ethan Drever');
-  const land = AFL_LANDING_2026['Ethan Drever'];
-  return {
-    anderson: { avg: reg.length ? reg.reduce((a, x) => a + x.score, 0) / reg.length : 0, playerNo: ANDERSON.replace('CD_I', ''), games },
-    honours: LEAGUE.honour_roll.map((h) => ({ year: h.year, premier: h.premier, spoon: h.spoon ?? null, medal: h.medal ?? null })),
-    drever: {
-      height: pros?.height ?? 188, avg: prof?.games?.seasons[0]?.avg ?? 108.6, best: prof?.games?.max ?? 148,
-      boards: [['Twomey', pros?.boards.tw ?? 4], ['Rookie Me', pros?.boards.rm ?? 7], ['Zero Hanger', pros?.boards.zh ?? 3]],
-      traits: ['Contested / inside', 'Athleticism', 'Speed'], flag: 'Kicking', chance: pros?.chance ?? 62,
-      landing: land ? `${DRAFT_2026_DONE ? 'pick' : 'proj. pick'} ${land.pick}${land.club ? `, ${land.club}` : ''}` : 'top-5 prospect',
-    },
-  };
-}
 
 // Ticker along the bottom: news for every visitor, not one league's results.
 const WIRE = [
   'Free for 2027: set up your league in about two minutes', 'Biggest riser of 2026: Hugo Garcia, $20k to $54k', 'Max Hall more than doubled in value in 2026',
   'Ethan Drever went pick 2 to Essendon in the AFL draft', 'Contracts from one to five years, with release clauses', 'Every league sets its own salary cap',
-  'Trade players, picks and KT', 'Knockout Cup, Survivor and weekly games built in', 'Deadline day: the mid-season window opens clauses and free agency',
+  'Trade players and picks', 'Knockout Cup, Survivor and weekly games built in', 'Deadline day: the mid-season window opens clauses and free agency',
 ];
 
 // Keeper market ribbon: market value now and the change across the 2026 season (G-Train values, Dec 2026).
+// The market board: full name and AFL club for each tape entry.
+const BOARD: Record<string, [string, string]> = {
+  GARCIA: ['Hugo Garcia', 'STK'], HALL: ['Max Hall', 'STK'], WORNER: ['Karl Worner', 'FRE'], SMITH: ['Bailey Smith', 'GEE'], DAICOS: ['Nick Daicos', 'COL'],
+  WILSON: ['Darcy Wilson', 'STK'], RANKINE: ['Izak Rankine', 'ADE'], SHEEZEL: ['Harry Sheezel', 'NTH'], ENGLISH: ['Tim English', 'WBD'], MCCLUGGAGE: ['Hugh McCluggage', 'BRL'],
+};
+const BOARD_ROWS = ['GARCIA', 'HALL', 'WORNER', 'WILSON', 'RANKINE', 'SMITH', 'ENGLISH', 'MCCLUGGAGE'];
 const TAPE: [string, string, string][] = [
   ['GARCIA', '$54k', '+174'], ['HALL', '$59k', '+147'], ['WORNER', '$36k', '+113'], ['SMITH', '$95k', '+8'], ['DAICOS', '$92k', '+6'],
   ['WILSON', '$44k', '+70'], ['RANKINE', '$74k', '+42'], ['SHEEZEL', '$94k', '+7'], ['ENGLISH', '$65k', '-26'], ['MCCLUGGAGE', '$51k', '-36'],
@@ -69,7 +48,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
     <main className="kl">
       <header className="kl-ribbon">
         <div className="kl-lock"><KeeperMark size={36} /><KeeperWordmark /></div>
-        <span className="kl-eyebrow">The all-in-one AFL keeper league platform</span>
+        <span className="kl-eyebrow">Salary cap meets keeper league</span>
         <nav className="kl-nav">
           {me ? <Link href="/clubhouse" className="kl-btn sm">Enter Clubhouse</Link> : joining ? (
             <form action="/auth/signout" method="post"><button type="submit" className="kl-link strong">Sign out</button></form>
@@ -83,17 +62,11 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
       ))}</div></div>
       <section className="kl-left">
         <div className="kl-mid">
-        <h1 className="kl-hl">The home of your<br /><b>AFL keeper league.</b></h1>
-        <ul className="kl-sell">
-          <li><b>Own the market</b> buy low, sell high</li>
-          <li><b>Contracts &amp; signings</b> sign, extend, match</li>
-          <li><b>A real salary cap</b> 17 + 1 under it</li>
-          <li><b>Deadline day</b> the mid-season window</li>
-          <li><b>Trade anything</b> players, picks, <i className="kl-kt">KT</i></li>
-        </ul>
+        <span className="kl-kick">Salary cap meets keeper league</span>
+        <h1 className="kl-hl">The keeper league<br /><b>with a market.</b></h1>
+        <p className="kl-sub">Every player in your league has a price. It moves with form, all season. Sign them, keep them, trade them, and watch your list value climb.</p>
         </div>
         <div className="kl-bottom">
-        <p className="kl-slogan">Keep your stars. <b>Build your dynasty.</b></p>
         <TourVideo />
         <div className="kl-form">
           {me ? (
@@ -127,7 +100,24 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
         </div>
       </section>
       <section className="kl-right">
-        <CardFan data={fanData()} />
+        <div className="kl-board" aria-label="Keeper market, 2026 season">
+          <div className="kl-bh"><span>Keeper market</span><span>2026 season · value · change</span></div>
+          {BOARD_ROWS.map((k) => { const t = TAPE.find((x) => x[0] === k)!; const [name, club] = BOARD[k]; const dn = t[2].startsWith('-'); return (
+            <div key={k} className="kl-br2">
+              <Portrait club={club} size={26} label={club} />
+              <span className="nm">{name}</span>
+              <span className="v">{t[1]}</span>
+              <span className={dn ? 'dn' : 'up'}>{dn ? '▼' : '▲'} {t[2].replace(/^[-+]/, '')}%</span>
+              <svg className="sp" viewBox="0 0 60 18" aria-hidden="true"><polyline fill="none" stroke={dn ? '#ff7a5c' : '#4fd08a'} strokeWidth="2" points={dn ? '0,4 12,6 24,5 36,10 48,12 60,15' : '0,15 12,13 24,12 36,8 48,6 60,2'} /></svg>
+            </div>
+          ); })}
+          <div className="kl-bf">Biggest riser: <b>Hugo Garcia</b>, $20k to $54k</div>
+        </div>
+      </section>
+      <section className="kl-steps">
+        <div><b>1</b><h3>Start your league</h3><p>Set your cap, list size and contract rules.</p></div>
+        <div><b>2</b><h3>Draft and sign</h3><p>Draft, then lock players on contracts up to five years.</p></div>
+        <div><b>3</b><h3>Work the market</h3><p>Trade players and picks. Deadline day decides seasons.</p></div>
       </section>
       <div className="kl-wire" aria-hidden="true"><b>League wire</b><div className="kl-tk">{[...WIRE, ...WIRE].map((n, i) => <span key={i}>{n}</span>)}</div></div>
     </main>
