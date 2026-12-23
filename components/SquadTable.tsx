@@ -197,8 +197,8 @@ export function SquadTable({ players, teamId, editable, saved, onToggle, shape =
     { title: 'Extended squad', sub: `${board.ext.length} not selected`, groups: [{ key: 'EXT' as Slot | 'EXT', name: 'Not selected', colour: C.muted, need: 0 }] },
   ];
   const cols = (open ? 15 : 6) + (editable ? 1 : 0);
-  const SortHead = ({ k, label, title, style }: { k: SortKey; label: string; title?: string; style: React.CSSProperties }) => (
-    <th style={style} title={title} aria-sort={sortBy === k ? 'descending' : undefined}>
+  const SortHead = ({ k, label, title, style, className }: { k: SortKey; label: string; title?: string; style: React.CSSProperties; className?: string }) => (
+    <th className={className} style={style} title={title} aria-sort={sortBy === k ? 'descending' : undefined}>
       <button type="button" onClick={() => setSortBy(sortBy === k ? null : k)} title={sortBy === k ? 'Back to the coach’s order' : `Sort each line by ${label}`}
         style={{ all: 'unset', cursor: 'pointer', fontWeight: sortBy === k ? 800 : undefined, textDecoration: sortBy === k ? 'underline' : undefined, textUnderlineOffset: 3 }}>
         {label}{sortBy === k ? ' ↓' : ''}
@@ -243,14 +243,14 @@ export function SquadTable({ players, teamId, editable, saved, onToggle, shape =
             </div>
           )}
           <div className="table-box">
-            <table className="squad" style={{ minWidth: open ? 930 : 610 }}>
+            <table className={open ? 'squad' : 'squad sq-slim'} style={{ minWidth: open ? 930 : undefined }}>
               <thead>
                 <tr>
                   {editable && <th style={{ width: 34 }}><span className="sr-only">Move</span></th>}
                   <th style={{ width: 40 }}><span className="sr-only">Player photo</span></th>
                   <th>Player</th>
                   <SortHead k="avg" label="Avg" style={{ width: 62, textAlign: 'center' }} />
-                  {!open && <th style={{ width: 44, textAlign: 'center' }} title="His most recent score">Last</th>}
+                  {!open && <th className="sq-x" style={{ width: 44, textAlign: 'center' }} title="His most recent score">Last</th>}
                   {open && <th style={{ width: 176, textAlign: 'center' }}>Last 5</th>}
                   {open && <th style={{ width: 40, textAlign: 'center' }}>Age</th>}
                   {open && <th style={{ width: 48, textAlign: 'center' }} title="Change on last year's average">± ’25</th>}
@@ -260,8 +260,8 @@ export function SquadTable({ players, teamId, editable, saved, onToggle, shape =
                   {open && <th style={{ width: 38, textAlign: 'center' }} title="100+ scores in the last 5">100s</th>}
                   {open && <th style={{ width: 64, textAlign: 'center' }} title="Contracted into next season or longer">Contracted</th>}
                   {open && <SortHead k="mv" label="Value" style={{ width: 62, textAlign: 'right' }} />}
-                  <SortHead k="ability" label="Ability" style={{ width: 96, textAlign: 'center' }} />
-                  <SortHead k="pot" label="Potential" style={{ width: 96, textAlign: 'center' }} />
+                  <SortHead k="ability" label="Ability" className="sq-x" style={{ width: 96, textAlign: 'center' }} />
+                  <SortHead k="pot" label="Potential" className="sq-x" style={{ width: 96, textAlign: 'center' }} />
                 </tr>
               </thead>
               {b.groups.map((g) => (
@@ -335,7 +335,7 @@ export function SquadTable({ players, teamId, editable, saved, onToggle, shape =
                           <span className="sq-sub">{(p.afl_club && CLUBS[p.afl_club]?.name) ?? p.afl_club ?? ''} · {p.positions.join('/')}</span>
                         </td>
                         <td style={{ textAlign: 'center' }}><AvgChip value={p.average} /></td>
-                        {!open && <td className="mono" style={{ textAlign: 'center', color: 'var(--muted)' }}>{[...p.last5].reverse().find((s) => s != null) ?? '–'}</td>}
+                        {!open && <td className="mono sq-x" style={{ textAlign: 'center', color: 'var(--muted)' }}>{[...p.last5].reverse().find((s) => s != null) ?? '–'}</td>}
                         {open && (
                           <td>
                             <div style={{ display: 'flex', gap: 3, justifyContent: 'center' }}>
@@ -353,8 +353,8 @@ export function SquadTable({ players, teamId, editable, saved, onToggle, shape =
                           ? <span className="sq-ct" title={p.contract_to ? `Contracted to the end of ${p.contract_to}` : 'Contracted'} aria-label={p.contract_to ? `Contracted to ${p.contract_to}` : 'Contracted'}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
                           : <span className="muted" aria-label="Not contracted">–</span>}</td>}
                         {open && <td className="mono" style={{ textAlign: 'right', fontWeight: 600 }} title="Market value">{p.mv != null ? `$${p.mv}k` : '–'}</td>}
-                        <td style={{ textAlign: 'center' }}><Stars value={p.valueStars} label="Ability" /></td>
-                        <td style={{ textAlign: 'center' }}><Stars value={p.potential} colour={C.green5} label="Potential" /></td>
+                        <td className="sq-x" style={{ textAlign: 'center' }}><Stars value={p.valueStars} label="Ability" /></td>
+                        <td className="sq-x" style={{ textAlign: 'center' }}><Stars value={p.potential} colour={C.green5} label="Potential" /></td>
                       </tr>
                     );
                   })}

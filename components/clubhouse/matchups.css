@@ -50,3 +50,5 @@ a.cm-box:hover { background: #ecf2ea; }
   .ch-split .hl-photo { width: 56px; height: 56px; }
   .ch-split .hl-why { display: none; }
 }
+/* Phones: the slim squad table is photo, name and average; Show detail brings the rest back (scrolling sideways). */
+@media (max-width: 560px) { .squad.sq-slim .sq-x { display: none; } }
