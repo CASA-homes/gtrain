@@ -41,3 +41,12 @@ a.cm-box:hover { background: #ecf2ea; }
 .squad .sq-pl { white-space: nowrap; }
 .sq-nm { display: block; line-height: 1.25; }
 .sq-sub { display: block; font-size: 11px; color: var(--muted); line-height: 1.25; }
+@media (min-width: 1100px) {
+  /* 400px right column: this round across the top, cup and last results side by side under it. */
+  .ch-top2 .cm-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ch-top2 .cm-boxes > :first-child { grid-column: 1 / -1; }
+  /* Highlights in the right column: circle, name and stats; the blurb lives on the player page. */
+  .ch-split .hl-card { grid-template-columns: 56px minmax(0, 1fr); padding: 8px 12px; }
+  .ch-split .hl-photo { width: 56px; height: 56px; }
+  .ch-split .hl-why { display: none; }
+}
