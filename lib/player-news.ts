@@ -5,6 +5,14 @@ export interface PlayerStory { player: string; tag: 'Trade' | 'Off-field' | 'Inj
 
 export const PLAYER_NEWS: PlayerStory[] = [
   {
+    player: "N. O'Driscoll", tag: 'Trade', date: '2026-12-24', title: 'O’Driscoll explains quick Tigers switch',
+    body: 'The ex-Docker says Richmond only came in late and the move was sorted within three days, after Fremantle let him explore options despite a three-year offer on the table. He wanted a fresh start in Melbourne and a clearer role, having felt in and out of the Freo side. Ram Dawgs let him go after a 64.1 average, so he’s a late flier if the Tigers give him real midfield minutes.',
+  },
+  {
+    player: 'S. Pendlebury', tag: 'Role', date: '2026-12-24', title: 'Pendles tutoring the young Suns',
+    body: 'John Noble says Pendlebury has been coaching Gold Coast’s kids on positioning at training, with the 38-year-old expected to float between half-back, the midfield, the wing and up forward under Damien Hardwick. A Brayshaw Thing released him after a 79.2 average, and a roaming role at a new club makes him a cheap late-round punt rather than a lock.',
+  },
+  {
     player: 'R. Marshall', tag: 'Off-field', date: '2026-12-23', title: 'Marshall picks up school coaching gig',
     body: 'The Geelong recruit is one of five new names helping run Geelong College’s senior football program in 2027, alongside ex-Blue Ed Curnow, who takes over the First XVIII. Nothing reported suggests it eats into his own prep at the Cats. Such Is Fyfe kept him off an 83.3 average, so the real watch is how he splits the ruck work in his first summer at Kardinia Park.',
   },
@@ -67,13 +75,5 @@ export const PLAYER_NEWS: PlayerStory[] = [
   {
     player: 'N. Madden', tag: 'Role', date: '2026-12-07', title: 'Giants back Madden as No.1 ruck',
     body: 'After missing out on Tim English and Rowan Marshall, GWS have added ex-Blue Alex Mirkov as ruck support for Madden rather than a big-name rival. That leaves the job squarely with Madden heading into 2027. Fo’ Sheezel my Neezel kept him off a 68 average in nine games, and a full season as the main man is where the upside is.',
-  },
-  {
-    player: 'C. Rozee', tag: 'Injury', date: '2026-12-04', title: 'Rozee back training at 80 per cent',
-    body: 'Port’s skipper is in full training after a UK procedure on the hamstring and nerve damage that cost him all but two games in 2026, but says he’s only around 80 per cent, missing top-end speed and power. He’s been named for SA’s Origin clash on 27 February and says he won’t play unless he’s 100 per cent, after Kane Cornes called it reckless. Serong So’Right kept him, and a clean run to round 1 matters more than Origin.',
-  },
-  {
-    player: 'Z. Butters', tag: 'Injury', date: '2026-12-01', title: 'Butters back under the knife',
-    body: 'The Bulldogs’ mega-recruit had more surgery on his ankle last week after ongoing complications from the syndesmosis injury that ended his 2026 at Port in round 18. The club will build up his running after Christmas before he gets into a block of football training. Ram Dawgs’ 104-average keeper is losing a big chunk of his first summer at Whitten Oval, so round 1 isn’t a lock yet.',
   },
 ];
