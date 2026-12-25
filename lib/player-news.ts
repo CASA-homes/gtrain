@@ -5,6 +5,10 @@ export interface PlayerStory { player: string; tag: 'Trade' | 'Off-field' | 'Inj
 
 export const PLAYER_NEWS: PlayerStory[] = [
   {
+    player: 'N. Wanganeen-Milera', tag: 'Role', date: '2026-12-25', title: 'Crows join the Nas chase',
+    body: 'Adelaide are now reported to see the South Aussie as a possible priority target ahead of 2027, pitching their new $100 million Thebarton headquarters as a lure, though there’s no formal approach on record. That adds to Tasmania’s reported mega-offer and interest from Geelong and Port. Pato’s Fantasy Team kept him off a 105.4 average, and none of it changes his 2027 at St Kilda.',
+  },
+  {
     player: "N. O'Driscoll", tag: 'Trade', date: '2026-12-24', title: 'O’Driscoll explains quick Tigers switch',
     body: 'The ex-Docker says Richmond only came in late and the move was sorted within three days, after Fremantle let him explore options despite a three-year offer on the table. He wanted a fresh start in Melbourne and a clearer role, having felt in and out of the Freo side. Ram Dawgs let him go after a 64.1 average, so he’s a late flier if the Tigers give him real midfield minutes.',
   },
@@ -23,10 +27,6 @@ export const PLAYER_NEWS: PlayerStory[] = [
   {
     player: 'A. Roberts', tag: 'Injury', date: '2026-12-19', title: 'Roberts set for full training in January',
     body: 'Roberts had shoulder surgery after the injury that ended his 2026 and has been easing back into the Bombers’ summer program in a green non-contact cap. He says he’ll be straight into full training, no restrictions, when Essendon return from the Christmas break on 9 January. Good news for Muzza’s Murabito’s, who kept him off a 94.7 average.',
-  },
-  {
-    player: 'N. Wanganeen-Milera', tag: 'Role', date: '2026-12-19', title: 'Tasmania’s reported mega-offer for Nas',
-    body: 'Kane Cornes says Tasmania have put roughly $15 million over four or five years on the table for Wanganeen-Milera, with Geelong, Port and Adelaide also keen. Nas says he’s handled the noise before and footy is his escape, while the Saints and Devils haven’t commented. Pato’s Fantasy Team kept him off a 105.4 average, and none of it touches his 2027 at St Kilda.',
   },
   {
     player: 'D. Annable', tag: 'Role', date: '2026-12-17', title: 'Annable impressing at Lions training',
