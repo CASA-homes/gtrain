@@ -1,8 +1,8 @@
-/* Homepage (app/page.tsx): sage top with the logo's goalposts standing on an example squad, then steps, league wire
+/* Homepage (app/page.tsx): sage top with an example squad on a tilted tablet, then steps, league wire
    and footer on the light ground. landing.css still styles the sign-in forms and the join pages. */
 .hp { min-height: 100dvh; background: #f7f8f5; color: #1b2a22; font-family: var(--font); font-variant-numeric: tabular-nums; overflow-x: clip; }
 .hp-in { max-width: 1248px; margin: 0 auto; padding-inline: max(24px, env(safe-area-inset-left, 0px)) max(24px, env(safe-area-inset-right, 0px)); }
-.hp-top { background: #2f5d46; color: #f4f6f1; padding-top: env(safe-area-inset-top, 0px); }
+.hp-top { background: #2f5d46; color: #f4f6f1; padding-top: env(safe-area-inset-top, 0px); overflow: clip; }
 .hp .phone { display: none; }
 .hp button { font-family: inherit; }
 .hp :is(a, button):focus-visible { outline: 3px solid #d9b566; outline-offset: 2px; }
@@ -18,17 +18,19 @@
 .hp-btn.sm { min-height: 44px; padding: 0 20px; font-size: 15px; }
 .hp-btn.line { background: transparent; color: #f4f6f1; box-shadow: inset 0 0 0 1px #8fb09c; } .hp-btn.line:hover { background: #38684f; color: #fff; }
 
-.hp-hero { display: flex; gap: 48px; }
-.hp-copy { flex: 1 1 640px; max-width: 690px; padding: 68px 0 72px; display: flex; flex-direction: column; align-items: flex-start; gap: 28px; min-width: 0; }
-.hp-copy h1 { margin: 0; font: 800 clamp(60px, 9.4vw, 136px)/.9 var(--display); text-transform: uppercase; }
-.hp-copy > p { margin: 0; max-width: 34rem; font-size: 20px; line-height: 1.55; color: #e3ece5; }
-.hp-posts { position: relative; flex: 1 1 300px; margin-top: 24px; } .hp-posts svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hp-hero { display: flex; align-items: center; gap: 24px; min-height: min(calc(100dvh - 82px), 820px); }
+.hp-copy { flex: 0 0 min(430px, 36%); position: relative; z-index: 2; padding: 40px 0 72px; display: flex; flex-direction: column; align-items: flex-start; gap: 24px; min-width: 0; }
+.hp-copy h1 { margin: 0; font: 800 clamp(56px, 6.3vw, 90px)/.92 var(--display); text-transform: uppercase; }
+.hp-copy > p { margin: 0; max-width: 30rem; font-size: 19px; line-height: 1.5; color: #e3ece5; }
+/* The tablet: leans back and away to the left, like the banner on X, and fades out at the bottom. */
+.hp-stage { flex: 1 1 0; min-width: 0; align-self: stretch; position: relative; perspective: 1700px; perspective-origin: 40% 40%; -webkit-mask-image: linear-gradient(#000 62%, transparent 94%); mask-image: linear-gradient(#000 62%, transparent 94%); margin: 0 -160px 0 -110px; }
+.hp-tab { position: absolute; left: 196px; top: 128px; width: 880px; padding: 14px; border-radius: 34px; background: #0f1713; box-shadow: 0 0 0 2px #4b5f54, -24px 40px 70px rgb(0 0 0 / .38); transform: rotateX(26deg) rotateY(-17deg) rotateZ(6deg) scale(.83); transform-origin: 0 0; }
 /* Sign-in: two buttons on the sage, or a white card once a form or message is showing. */
 .hp-gate { width: 100%; }
 .hp-gate .kl-gate { max-width: 460px; padding: 22px; border-radius: 14px; background: #fff; color: #1b2a22; }
 .hp-gate .kl-gate.choose { display: flex; flex-wrap: wrap; gap: 12px; max-width: none; padding: 0; background: none; }
 
-.hp-squad { background: #fff; color: #1b2a22; border-radius: 16px 16px 0 0; overflow: hidden; }
+.hp-squad { background: #fff; color: #1b2a22; border-radius: 20px; overflow: hidden; }
 .hp-club { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 48px; padding: 20px 28px; background: #1f4231; color: #f4f6f1; }
 .hp-club h2 { margin: 0 auto 0 0; font: 800 44px/1 var(--display); text-transform: uppercase; }
 .hp-club dl { margin: 0; display: flex; flex-wrap: wrap; gap: 12px 48px; } .hp-club dt { font-size: 14px; color: #d5e2d9; } .hp-club dd { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 600; }
@@ -37,10 +39,10 @@
 .hp-squad td { height: 68px; padding: 0 12px; border-top: 1px solid #dde2da; }
 .hp-squad tr > :first-child { padding-left: 28px; } .hp-squad tr > :last-child { padding-right: 28px; }
 .hp-squad .pic { width: 40px; } .hp-squad .pic .gsy { display: block; }
-.hp-squad .who b { display: block; font-size: 19px; line-height: 1.25; font-weight: 600; white-space: nowrap; } .hp-squad .who small { font-size: 14px; color: #56635b; }
+.hp-squad .who b { display: block; font-size: 19px; line-height: 1.25; font-weight: 600; white-space: nowrap; } .hp-squad .who small { font-size: 14px; color: #56635b; white-space: nowrap; }
 .hp-squad i { display: flex; align-items: center; justify-content: center; border-radius: 6px; font-style: normal; font-weight: 600; }
 .hp-squad .avg { width: 80px; } .hp-squad .avg i { height: 36px; border-radius: 8px; font-size: 18px; }
-.hp-squad .l5 { width: 260px; } .hp-squad .l5 div { display: flex; gap: 5px; } .hp-squad .l5 i { width: 48px; height: 32px; font-size: 15px; }
+.hp-squad .l5 { width: 214px; } .hp-squad .l5 div { display: flex; gap: 4px; } .hp-squad .l5 i { width: 39px; height: 30px; font-size: 14px; }
 .hp-squad .t4 { background: #1f6b3a; color: #fff; } .hp-squad .t3 { background: #38794a; color: #fff; } .hp-squad .t2 { background: #9ccb84; color: #16311f; } .hp-squad .t1 { background: #f0e6a6; color: #3b3410; }
 .hp-squad .pl { width: 136px; } .hp-squad .pl svg { display: block; width: 136px; height: 40px; }
 .hp-squad .up { color: #2f7d4f; } .hp-squad .dn { color: #b3402e; }
@@ -53,23 +55,26 @@
 .hp-wire h2 { flex: 0 0 140px; margin: 0; font-size: 16px; font-weight: 600; } .hp-wire ul { flex: 1; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 48px; color: #56635b; }
 .hp-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; padding: 12px 0 calc(32px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid #dde2da; font-size: 14px; color: #56635b; }
 .hp-foot p { margin: 0; } .hp-foot nav { display: flex; gap: 24px; margin-left: auto; } .hp-foot nav a { display: flex; align-items: center; min-height: 44px; color: inherit; }
+.hp-foot nav button.phone { min-height: 44px; }
 .hp-foot button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 
-@media (max-width: 1080px) { .hp .l5 { display: none; } }
+@media (max-width: 1340px) { .hp .l5 { display: none; } .hp-tab { width: 660px; } }
 @media (max-width: 860px) {
-  .hp-hero { flex-direction: column; gap: 0; }
-  .hp-copy { flex: none; padding: 40px 0 0; gap: 24px; } .hp-copy > p { font-size: 18px; }
-  .hp-posts { flex: none; width: min(100%, 400px); height: 220px; margin: 32px auto 0; }
+  .hp-hero { flex-direction: column; align-items: stretch; gap: 0; min-height: 0; }
+  .hp-copy { flex: none; padding: 24px 0 0; } .hp-copy h1 { font-size: clamp(44px, 12.6vw, 92px); }
+  .hp-stage { flex: none; height: 640px; -webkit-mask-image: linear-gradient(#000 72%, transparent 99%); mask-image: linear-gradient(#000 72%, transparent 99%); margin: 20px -24px 0; } .hp-tab { left: 50%; top: 40px; margin-left: -290px; }
   .hp-steps { grid-template-columns: 1fr; padding: 48px 0; }
   .hp-wire { flex-direction: column; } .hp-wire h2 { flex: none; } .hp-wire ul { grid-template-columns: 1fr; }
   .hp-foot nav { margin-left: 0; }
 }
 @media (max-width: 600px) {
-  .hp .wide { display: none; } .hp .phone { display: block; } .hp-link.phone { min-height: 44px; margin-top: -12px; }
+  .hp .wide { display: none; } .hp .phone { display: block; } 
   .hp-in { padding-inline: 18px; } .hp-nav { gap: 18px; } .hp-lock { gap: 8px; } .hp-lock .khq-wm { font-size: 24px; }
-  .hp-gate .kl-gate.choose .hp-btn { flex: 1 1 100%; } .hp-gate .kl-gate { padding: 18px; }
-  .hp-club { padding: 18px 16px; } .hp-club h2 { font-size: 38px; } .hp-club dl { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 10px 16px; } .hp-club dd { font-size: 21px; }
-  .hp-squad th { height: 40px; font-size: 13px; } .hp-squad th, .hp-squad td { padding: 0 5px; }
+  .hp-bar { padding: 12px 0; } .hp-copy { padding-top: 14px; gap: 16px; } .hp-copy > p { font-size: 16.5px; line-height: 1.45; }
+  .hp-gate .kl-gate.choose { gap: 10px; flex-wrap: nowrap; } .hp-gate .kl-gate.choose .hp-btn { flex: 1 1 0; min-height: 48px; padding: 0 8px; font-size: 15.5px; } .hp-gate .kl-gate { padding: 18px; }
+  .hp-stage { height: 540px; margin: 8px -18px 0; perspective: 1000px; perspective-origin: 50% 30%; } .hp-tab { left: 40px; top: 34px; margin: 0; width: 372px; padding: 8px; border-radius: 26px; transform: rotateX(24deg) rotateY(-12deg) rotateZ(5deg) scale(.9); } .hp-squad { border-radius: 19px; }
+  .hp-club { padding: 12px 14px; gap: 8px; flex-wrap: nowrap; } .hp-club h2 { font-size: 30px; white-space: nowrap; } .hp-club dl { gap: 14px; flex-wrap: nowrap; } .hp-club dt { font-size: 11.5px; white-space: nowrap; } .hp-club dd { font-size: 17px; }
+  .hp-squad th { height: 34px; font-size: 13px; } .hp-squad td { height: 60px; } .hp-squad th, .hp-squad td { padding: 0 5px; }
   .hp-squad tr > :first-child { padding-left: 14px; } .hp-squad tr > .num:not(.wide) { width: 48px; padding-right: 14px; }
   .hp-squad .pic { width: 34px; } .hp-squad .pic .gsy { width: 34px !important; height: 34px !important; }
   .hp-squad .who b { font-size: 16px; } .hp-squad .who small { font-size: 12.5px; }
@@ -78,3 +83,6 @@
   .hp-squad th.pl { font-size: 0; } .hp-squad th.pl::after { content: '2026'; font-size: 13px; }
   .hp-squad .val b { display: block; font-size: 17px; line-height: 1.2; } .hp-squad .val small { font-size: 13px; font-weight: 500; }
 }
+/* Keep the value and change columns on screen at the tight widths. */
+@media (min-width: 861px) and (max-width: 1100px) { .hp-tab { left: 160px; transform: rotateX(26deg) rotateY(-17deg) rotateZ(6deg) scale(.72); } }
+@media (max-width: 375px) { .hp-tab { left: 36px; transform: rotateX(24deg) rotateY(-12deg) rotateZ(5deg) scale(.82); } .hp-gate .kl-gate.choose .hp-btn { font-size: 14.5px; } }

@@ -74,7 +74,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
           <div className="hp-hero">
             <div className="hp-copy">
               <h1>The keeper league with a market</h1>
-              <p>Salary cap meets keeper league. Every player in your league has a price that moves with form, all season. Sign them, keep them, trade them.</p>
+              <p><span className="wide">Salary cap meets keeper league. </span>Every player has a price that moves with form, all season. Sign them, keep them, trade them.</p>
               <div id="sign-in" className="hp-gate">
                 {me ? (
                   <Link href="/clubhouse" className="hp-btn">Enter Clubhouse</Link>
@@ -101,15 +101,11 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
                   </div>
                 ) : <Gate linkError={sp.error === 'link'} start={sp.start === '1'} />}
               </div>
-              <TourVideo className="hp-link phone" />
             </div>
-            {/* The goalposts from the logo, standing on the squad table. */}
-            <div className="hp-posts" aria-hidden="true">
-              <svg viewBox="0 0 480 680" preserveAspectRatio="xMidYMin slice"><g fill="#f4f6f1"><rect x="10" y="200" width="52" height="700" /><rect x="128" width="52" height="900" /><rect x="300" width="52" height="900" /><rect x="418" y="200" width="52" height="700" /></g><circle cx="240" cy="80" r="34" fill="#d9b566" /></svg>
-            </div>
-          </div>
+            {/* The example squad on a tilted tablet, fading into the sage. */}
+            <div className="hp-stage"><div className="hp-tab">
           <section className="hp-squad" aria-label="An example club">
-            <div className="hp-club"><h2>Your club</h2><dl>{CLUB_STATS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+            <div className="hp-club"><h2>Your club</h2><dl>{CLUB_STATS.map(([k, v], i) => <div key={k} className={i === 0 || i === 2 ? 'wide' : undefined}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
             <table>
               <thead><tr><th colSpan={2}>Player</th><th className="avg">Average</th><th className="wide l5">Last five</th><th className="pl">Price in {market.season}</th><th className="num">Value</th><th className="num wide">Change</th></tr></thead>
               <tbody>{market.players.map((p) => {
@@ -128,6 +124,8 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
               })}</tbody>
             </table>
           </section>
+            </div></div>
+          </div>
         </div>
       </div>
       <div className="hp-in">
@@ -135,7 +133,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
         <section className="hp-wire"><h2>League wire</h2><ul>{WIRE.map((n) => <li key={n}>{n}</li>)}</ul></section>
         <footer className="hp-foot">
           {!me && !joining && <p>Got an invite from your commish? <GateLink to="signup">Sign up</GateLink> with that email to set your password</p>}
-          <nav><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><Link href="/help">Help</Link></nav>
+          <nav><TourVideo className="phone" /><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><Link href="/help">Help</Link></nav>
         </footer>
       </div>
     </main>
