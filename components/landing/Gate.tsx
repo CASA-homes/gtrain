@@ -1,10 +1,10 @@
 'use client';
 // Homepage actions for someone who isn't signed in: Start your league / Try the demo, or the sign-in forms.
-// "Start your league" makes an account (no invite needed) and goes on to /start.
+// "Sign up" asks first: start a new league, or join one with a code. Starting makes an account (no invite needed) and goes on to /start.
 import { useEffect, useState } from 'react';
 import { LoginForm } from '@/components/LoginForm';
 
-type Pane = 'choose' | 'login' | 'signup' | 'start';
+type Pane = 'choose' | 'login' | 'signup' | 'join' | 'start';
 
 const legal = (
   <p className="kl-note" style={{ marginTop: 14, fontSize: 12, opacity: 0.8 }}>
@@ -21,7 +21,27 @@ export function Gate({ linkError, start = false }: { linkError: boolean; start?:
     return () => window.removeEventListener('kl-gate', on);
   }, []);
   const back = <button type="button" className="kl-link" onClick={() => setPane('choose')}>← Back</button>;
-  if (pane === 'login' || pane === 'signup') return <div className="kl-gate"><LoginForm key={pane} linkError={linkError} initialMode={pane === 'signup' ? 'signup' : 'login'} /><p className="kl-note">{back}</p>{legal}</div>;
+  if (pane === 'signup') return (
+    <div className="kl-gate">
+      <h2 className="kl-ask">What are you here to do?</h2>
+      <button type="button" className="kl-opt" onClick={() => setPane('start')}>
+        <span><b>Start a new league</b><small>You’re the commish. Name it, set the rules, invite your coaches.</small></span><i aria-hidden="true">›</i>
+      </button>
+      <button type="button" className="kl-opt" onClick={() => setPane('join')}>
+        <span><b>Join a league</b><small>Your commish sent you a league code, or added your email.</small></span><i aria-hidden="true">›</i>
+      </button>
+      <p className="kl-note">Already have an account? <button type="button" className="kl-link" onClick={() => setPane('login')}>Log in</button></p>
+      <p className="kl-note">{back}</p>
+    </div>
+  );
+  if (pane === 'login' || pane === 'join') return (
+    <div className="kl-gate">
+      <LoginForm key={pane} linkError={linkError && pane === 'login'} initialMode={pane === 'join' ? 'signup' : 'login'} onSignup={pane === 'login' ? () => setPane('signup') : undefined} />
+      {pane === 'join' && <p className="kl-note">No code? <button type="button" className="kl-link" onClick={() => setPane('start')}>Start a new league</button></p>}
+      <p className="kl-note">{pane === 'join' ? <button type="button" className="kl-link" onClick={() => setPane('signup')}>← Back</button> : back}</p>
+      {legal}
+    </div>
+  );
   if (pane === 'start') return (
     <div className="kl-gate">
       <p className="kl-note" style={{ margin: '0 0 10px' }}><b>Start your league.</b> Make an account, name your league and clubs, then invite your coaches. It takes about two minutes.</p>

@@ -11,8 +11,9 @@ type State =
   | { kind: 'sent'; email: string; codeError?: string; checking?: boolean }
   | { kind: 'error'; message: string };
 
-/** founder: someone starting their own league. No league code or invite needed; after signing in they go to `next`. */
-export function LoginForm({ linkError, initialMode = 'login', founder = false, next = '/clubhouse' }: { linkError?: boolean; initialMode?: Mode; founder?: boolean; next?: string }) {
+/** onSignup: what the Sign up tab does, when the page asks a question first (start or join a league).
+ *  founder: someone starting their own league. No league code or invite needed; after signing in they go to `next`. */
+export function LoginForm({ linkError, initialMode = 'login', founder = false, next = '/clubhouse', onSignup }: { onSignup?: () => void; linkError?: boolean; initialMode?: Mode; founder?: boolean; next?: string }) {
   const [mode, setMode] = useState<Mode>(initialMode);
   const [usePw, setUsePw] = useState(true);
   const [email, setEmail] = useState('');
@@ -45,7 +46,7 @@ export function LoginForm({ linkError, initialMode = 'login', founder = false, n
     } else {
       const { data: allowed, error: checkErr } = await supabase.rpc('email_is_allowed', { check_email: clean });
       if (checkErr) return setState({ kind: 'error', message: 'Could not reach the league server. Try again in a minute.' });
-      if (!allowed) return setState({ kind: 'error', message: mode === 'reset' ? 'That email isn’t in a league. Check the spelling, or tap Sign up.' : mode === 'signup' ? 'Enter the league code your commish sent you.' : 'That email isn’t in a league yet. Tap Sign up and enter your league code.' });
+      if (!allowed) return setState({ kind: 'error', message: mode === 'reset' ? 'That email isn’t in a league. Check the spelling, or tap Sign up.' : mode === 'signup' ? 'Enter the league code your commish sent you. No code? Tap Start a new league below.' : 'That email isn’t in a league yet. Tap Sign up and enter your league code.' });
     }
     if (mode === 'login' && usePw) {
       const { error } = await supabase.auth.signInWithPassword({ email: clean, password: pw });
@@ -79,7 +80,7 @@ export function LoginForm({ linkError, initialMode = 'login', founder = false, n
   const tabs = (
     <div className="lg-tabs" role="tablist" aria-label="Log in or sign up">
       <button type="button" role="tab" aria-selected={mode === 'login' || mode === 'reset'} onClick={() => switchMode('login')}>Log in</button>
-      <button type="button" role="tab" aria-selected={mode === 'signup'} onClick={() => switchMode('signup')}>Sign up</button>
+      <button type="button" role="tab" aria-selected={mode === 'signup'} onClick={() => (onSignup ? onSignup() : switchMode('signup'))}>Sign up</button>
     </div>
   );
 

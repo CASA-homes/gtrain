@@ -132,7 +132,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
         <section className="hp-steps">{STEPS.map(([h, t], i) => <div key={h}><b aria-hidden="true">{i + 1}</b><div><h2>{h}</h2><p>{t}</p></div></div>)}</section>
         <section className="hp-wire"><h2>League wire</h2><ul>{WIRE.map((n) => <li key={n}>{n}</li>)}</ul></section>
         <footer className="hp-foot">
-          {!me && !joining && <p>Got an invite from your commish? <GateLink to="signup">Sign up</GateLink> with that email to set your password</p>}
+          {!me && !joining && <p>Got an invite from your commish? <GateLink to="join">Sign up</GateLink> with that email to set your password</p>}
           <nav><TourVideo className="phone" /><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><Link href="/help">Help</Link></nav>
         </footer>
       </div>

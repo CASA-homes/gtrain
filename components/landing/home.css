@@ -86,3 +86,9 @@
 /* Keep the value and change columns on screen at the tight widths. */
 @media (min-width: 861px) and (max-width: 1100px) { .hp-tab { left: 160px; transform: rotateX(26deg) rotateY(-17deg) rotateZ(6deg) scale(.72); } }
 @media (max-width: 375px) { .hp-tab { left: 36px; transform: rotateX(24deg) rotateY(-12deg) rotateZ(5deg) scale(.82); } .hp-gate .kl-gate.choose .hp-btn { font-size: 14.5px; } }
+
+/* Sign up: start a league or join one */
+.kl-ask { margin: 0 0 2px; font: 600 20px var(--font); letter-spacing: -.01em; color: #1b2a22; }
+.kl-opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; padding: 14px 16px; border: 1.5px solid #cfd8cc; border-radius: 12px; background: #fff; color: #1b2a22; text-align: left; cursor: pointer; font: 400 14px/1.4 var(--font); }
+.kl-opt:hover { border-color: var(--khq-sage); background: #f3f7f2; } .kl-opt:focus-visible { outline: 3px solid var(--khq-brass); outline-offset: 2px; }
+.kl-opt span { flex: 1; } .kl-opt b { display: block; font-size: 16px; font-weight: 600; } .kl-opt small { font-size: 13.5px; color: var(--muted); } .kl-opt i { font-style: normal; font-size: 24px; color: var(--khq-sage); }
