@@ -6,7 +6,7 @@ import { AvgChip, FormArrow, ScoreChip, Stars } from '@/components/bits';
 import { Portrait } from '@/components/Portrait';
 import { CLUBS } from '@/lib/clubs';
 import { C, LINES, type Form, type Line, type Slot } from '@/lib/ratings';
-import { resetLineup, saveLineup } from '@/app/(app)/clubhouse/[id]/lineup-actions';
+import { saveLineup } from '@/app/(app)/clubhouse/[id]/lineup-actions';
 
 export interface SquadPlayer {
   id: number; name: string; positions: Line[]; afl_club: string | null; average: number | null;
@@ -165,13 +165,6 @@ export function SquadTable({ players, teamId, editable, saved, onToggle, shape =
       else { setMsg({ text: 'Lineup saved' }); router.refresh(); }
     });
   }
-  function reset() {
-    start(async () => {
-      const res = await resetLineup(teamId);
-      if ('error' in res && res.error) setMsg({ text: res.error, bad: true });
-      else { setMsg({ text: 'Back to the auto-picked Best 22' }); router.refresh(); }
-    });
-  }
 
   type Row = { id: number | null; loc: Loc; spare?: boolean };
   /** Rows for a group, in the coach's order (gaps where he left them) or sorted with gaps at the bottom. */
@@ -188,7 +181,7 @@ export function SquadTable({ players, teamId, editable, saved, onToggle, shape =
   const blocks = [
     {
       title: editable ? 'Your Squad' : 'Squad',
-      sub: saved ? 'Set by the coach' : `${shape.DEF} DEF · ${shape.MID} MID · ${shape.RUC} RUC · ${shape.FWD} FWD · ${SLOT_COUNT.BENCH} bench, auto-picked on 2026 average`,
+      sub: saved ? 'Set by the coach' : `${shape.DEF} DEF · ${shape.MID} MID · ${shape.RUC} RUC · ${shape.FWD} FWD · ${SLOT_COUNT.BENCH} bench, by 2026 average`,
       groups: [
         ...LINES.map((l) => ({ key: l as Slot | 'EXT', name: LINE_NAMES[l], colour: C[l], need: SLOT_COUNT[l] })),
         { key: 'BENCH' as Slot | 'EXT', name: 'Bench', colour: C.muted, need: SLOT_COUNT.BENCH },
@@ -220,7 +213,6 @@ export function SquadTable({ players, teamId, editable, saved, onToggle, shape =
           <span className="muted sq-headsub" style={{ fontSize: 13 }}>{blocks[0].sub}</span>
           {msg && <span role="status" style={{ fontSize: 13, color: msg.bad ? C.redFg : C.muted }}>{msg.text}</span>}
         </div>
-        {editable && saved && !dirty && <button type="button" className="btn" onClick={reset} disabled={pending}>Auto-pick</button>}
         {editable && dirty && (
           <>
             <button type="button" className="btn" onClick={() => { setBoard(start0); setPicked(null); setMsg(null); }} disabled={pending}>Undo</button>

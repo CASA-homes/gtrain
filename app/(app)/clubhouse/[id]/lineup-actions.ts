@@ -48,16 +48,6 @@ export async function saveLineup(teamId: number, entries: { id: number; slot: Sl
   return { ok: true };
 }
 
-export async function resetLineup(teamId: number) {
-  const me = await getCoach();
-  if (!me || me.team_id !== teamId) return { error: 'You can only set the lineup for your own club.' };
-  const supabase = await createClient();
-  const r = await supabase.from('squad').update({ lineup: null }).eq('team_id', teamId);
-  if (r.error) return { error: r.error.message };
-  revalidatePath(`/clubhouse/${teamId}`);
-  return { ok: true };
-}
-
 export async function setStatusOverride(teamId: number, status: string | null) {
   const me = await getCoach();
   if (!me?.is_commish) return { error: 'Only the commissioner can set a team’s status.' };
