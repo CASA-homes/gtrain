@@ -19,6 +19,7 @@ import { CUP_NAME, CUP_SEASON } from '@/lib/cup';
 import { MarketMovers } from '@/components/MarketMovers';
 import { NextUp, SeasonSchedule, type Milestones } from '@/components/SeasonSchedule';
 import { getLeagueRules } from '@/lib/league-rules-server';
+import { FillLeague, type JoinAdmin } from '@/components/league/InviteSheet';
 
 export default async function LeaguePage() {
   const legacy = await isLegacyLeague();
@@ -30,6 +31,8 @@ export default async function LeaguePage() {
   const ownTrades = (tq ?? []) as { id: string; team_a: number; team_b: number; a_gives: string; b_gives: string; created_at: string; decided_at: string | null }[];
   const profile = await getLeagueProfile();
   const [league, me, leagueName, rules] = await Promise.all([getLeague(), getMe(), getLeagueName(), getLeagueRules()]);
+  // Commish: the Fill your league panel, until every club has a coach and nobody is waiting.
+  const join = me?.is_commish ? ((await sbT.rpc('join_admin')).data as JoinAdmin | null) : null;
   const cup = await buildCup(league, me?.team_id ?? 0);
   const supabase = await createClient();
   const { data: ks } = await supabase.from('kc_settings').select('rookie_lock_at, setup_until, draft_r1_k, draft_r2_k, draft_r3_k, rookie_pct, home_grown_pct, season_cap_k').maybeSingle();
@@ -80,6 +83,10 @@ export default async function LeaguePage() {
           </nav>
         </div>
       </header>
+
+      {join && (join.open.length > 0 || join.requests.length > 0) && (
+        <FillLeague admin={join} league={leagueTitle(leagueName)} clubs={league.teams.map((t) => ({ id: t.id, name: t.name, short_code: t.short_code }))} />
+      )}
 
       <div className="lg-top card">
         <section className="lg-col" aria-labelledby="lad-h">

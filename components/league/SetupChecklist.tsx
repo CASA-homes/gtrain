@@ -27,7 +27,7 @@ export async function SetupChecklist({ teamId }: { teamId: number }) {
   const steps: Step[] = s.is_commish ? [
     { done: true, title: 'Create your league', sub: `${s.league} · ${s.clubs} clubs` },
     { done: !!s.mode, title: 'Choose how squads get filled', sub: s.mode === 'picks' ? 'Coaches pick their own players' : s.mode === 'draft' ? 'Everyone drafts from scratch' : s.mode === 'import' ? 'From a spreadsheet' : 'Pick your own players, draft from scratch or upload a spreadsheet', href: '/league/setup', cta: 'Choose' },
-    { done: s.coached >= s.clubs, title: 'Invite your coaches', sub: `${s.coached} of ${s.clubs} clubs have a coach${s.waiting ? ` · ${s.waiting} waiting for you to approve` : ''}`, href: '/league/settings#coaches', cta: s.waiting ? `Approve ${s.waiting}` : 'Invite' },
+    { done: s.coached >= s.clubs, title: 'Invite your coaches', sub: `${s.coached} of ${s.clubs} clubs have a coach${s.waiting ? ` · ${s.waiting} waiting for you to approve` : ''}`, href: '/league/settings?g=coaches', cta: s.waiting ? `Approve ${s.waiting}` : 'Invite' },
     s.mode === 'draft'
       ? { done: false, title: 'Set your draft order', sub: 'Pick the order, timer and rounds in the draft centre', href: '/draft/centre', cta: 'Draft centre' }
       : s.mode === 'import'

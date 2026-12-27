@@ -164,7 +164,6 @@ export function TeamStructurePanel({ commish, listSize, lineup, keepers, rules }
   const [emg, setEmg] = useState(rules.emergencies);
   const [mode, setMode] = useState(rules.emergency_mode);
   const [util, setUtil] = useState(rules.utility);
-  const [rookie, setRookie] = useState(rules.rookie);
   const starters = POS.reduce((a, p) => a + lineup[p], 0);
   const bench = Math.max(0, listSize - starters - rules.emergencies);
   return (
@@ -174,7 +173,6 @@ export function TeamStructurePanel({ commish, listSize, lineup, keepers, rules }
         ['On field', POS.map((p) => `${lineup[p]} ${p}`).join(' · ')],
         ['Emergencies', rules.emergency_mode === 'line' ? `${rules.emergencies}: one per line (DEF, MID, RUC, FWD)${rules.utility ? ' plus a utility' : ''}` : `${rules.emergencies}: any position`],
         ['Utility', rules.utility ? 'On: covers only the positions he holds, as the last-chance cover' : 'Off'],
-        ['Rookie spot', rules.rookie ? `On: keep ${keepers - 1} plus a rookie (10 career games or fewer)` : 'Off'],
         ['Injury / rookie / veteran lists', 'None'],
       ]}
       form={<>
@@ -183,9 +181,8 @@ export function TeamStructurePanel({ commish, listSize, lineup, keepers, rules }
         <Num label="Emergencies" value={emg} set={setEmg} min={0} max={10} />
         <Sel label="Emergency cover" value={mode} set={setMode} options={[['line', 'One per line'], ['any', 'Any position']]} />
         <Tog label="Utility" value={util} set={setUtil} help="Last-chance cover for any position he holds" />
-        <Tog label="Rookie spot" value={rookie} set={setRookie} help="An extra keeper slot for a player with 10 or fewer games" />
       </>}
-      onSave={() => saveTeamStructure({ list_size: list, lineup: lu, emergencies: emg, emergency_mode: mode, utility: util, rookie, keepers: keepers - (rules.rookie ? 1 : 0) })}
+      onSave={() => saveTeamStructure({ list_size: list, lineup: lu, emergencies: emg, emergency_mode: mode, utility: util, rookie: rules.rookie, keepers: keepers - (rules.rookie ? 1 : 0) })}
     />
   );
 }

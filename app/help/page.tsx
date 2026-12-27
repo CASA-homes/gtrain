@@ -15,7 +15,7 @@ const FAQ: { group: string; items: [string, React.ReactNode][] }[] = [
     group: 'Setting up a league',
     items: [
       ['How do I start a league?', <>Tap <b>Start your league</b> on the home page, make an account with your email, then name your league and your club, pick how many clubs and your draft day, and choose standard rules or your own. It takes about two minutes. You become the league&rsquo;s commish.</>],
-      ['How do I add my league mates?', <>At the end of setup you get a <b>league code</b> and an invite link. Send the link to your coaches. Each one signs up, picks a club, and you approve them. You can find the link again any time in <b>League settings › Invite coaches</b>, and anyone waiting for approval shows as a dot on the settings menu (the gear, top right).</>],
+      ['How do I add my league mates?', <>At the end of setup you get a <b>league code</b> and an invite link. Send the link to your coaches. Each one signs up, picks a club, and you approve them. You can find the link again any time in <b>League › Invite a coach</b>, and anyone waiting for approval shows as a dot on the settings menu (the gear, top right).</>],
       ['Can I change how many clubs are in the league?', <>Yes, until the draft starts. Go to <b>League settings › Clubs</b> to add a club or remove an empty one (no coach and no players yet). Leagues can have 4 to 16 clubs, and draft picks are renumbered for you. Once the draft starts, the clubs are locked in.</>],
       ['Can I change the rules after setup?', <>Yes. Caps, list sizes, keepers, scoring, draft prices, fines and the league economy are all in <b>League settings</b>. Scoring can only be changed in the pre-season.</>],
       ['How do squads get filled?', <>Three ways, chosen at setup: coaches tick their current squad off the AFL list and you sign each one off; everyone drafts from scratch in the draft room; or you upload a spreadsheet with every club&rsquo;s list.</>],
@@ -25,7 +25,7 @@ const FAQ: { group: string; items: [string, React.ReactNode][] }[] = [
   {
     group: 'Dates and deadlines',
     items: [
-      ['Where do I see and change the league’s dates?', <>All the key dates are in <b>League settings › Milestones</b>: the pre-season window, draft day, the mid-season window and Free Agent Day. Draft day can also be moved in the <b>Draft centre</b>.</>],
+      ['Where do I see and change the league’s dates?', <>All the key dates are in <b>League settings › Season and scoring</b>: the pre-season window, draft day, the mid-season window and Free Agent Day. Draft day can also be moved in the <b>Draft centre</b>.</>],
       ['What happens at the contract deadline?', <>The <a href="#contract-deadline">contract deadline</a> is when the draft starts. By then every club must be under its <a href="#keeper-cap">keeper cap</a> with no more than its keeper limit signed. Players nobody signed go into the draft pool.</>],
       ['What is the mid-season window?', <>A spell during the season when <a href="#release-clause">release clauses</a> and <a href="#free-agent">free agent</a> signings move players straight away. Players in their <a href="#final-year">final year</a> who aren&rsquo;t re-signed by the time it closes become pending free agents.</>],
       ['When do lineups lock?', <>Rolling lockout: each player locks when his AFL game starts. Until then you can move him, captain him or bench him.</>],
