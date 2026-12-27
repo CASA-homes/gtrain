@@ -18,7 +18,7 @@ export function LeagueCoaches({ rows, clubs }: { rows: Row[]; clubs: { id: numbe
     <section className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10, gridColumn: '1 / -1' }}>
       <div className="row-between" style={{ gap: 8, flexWrap: 'wrap' }}>
         <h2 className="h2" style={{ fontSize: 18 }}>Coaches</h2>
-        <span className="muted" style={{ fontSize: 12 }}>{coached.size} of {clubs.length} clubs have a coach signed in{open.length ? ` · open: ${open.map((c) => c.name).join(', ')}` : ''}</span>
+        <span className="muted" style={{ fontSize: 12 }}>{clubs.length - open.length} of {clubs.length} clubs have a coach signed in{open.length ? ` · open: ${open.map((c) => c.name).join(', ')}` : ''}</span>
       </div>
       <div style={{ overflowX: 'auto' }}>
         <table className="lc-table">
