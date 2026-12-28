@@ -77,3 +77,10 @@ export const PLAYER_NEWS: PlayerStory[] = [
     body: 'After missing out on Tim English and Rowan Marshall, GWS have added ex-Blue Alex Mirkov as ruck support for Madden rather than a big-name rival. That leaves the job squarely with Madden heading into 2027. Fo’ Sheezel my Neezel kept him off a 68 average in nine games, and a full season as the main man is where the upside is.',
   },
 ];
+
+/** The news is written for G-Train, so its lines name G-Train clubs. Every other league gets it without those sentences. */
+const GTRAIN = /Murabito|Such Is Fyfe|Bodega|Serong So|Brayshaw Thing|Sheezel my|Bito.s Boys|Ram Dawgs|Pato.s|NSW-ACT Academy|G-Train/;
+export const newsFor = (legacy: boolean) => legacy ? PLAYER_NEWS : PLAYER_NEWS
+  .filter((n) => !GTRAIN.test(n.title))
+  .map((n) => ({ ...n, body: n.body.split(/(?<=[.!?])\s+(?=[A-Z‘“])/).filter((x) => !GTRAIN.test(x)).join(' ') }))
+  .filter((n) => n.body);

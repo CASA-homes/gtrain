@@ -112,14 +112,15 @@ export default async function RankingsPage({ searchParams }: { searchParams: Pro
   const season = league.seasons.find((x) => x.year === 2026);
   const ladderRank = (id: number) => league.ladder.find((l) => l.season === 2026 && l.team_id === id)?.rank ?? 99;
   const finishOrder = (id: number) => (id === season?.premier_id ? 0 : id === season?.runner_up_id ? 1 : 1 + ladderRank(id));
-  const rows = teams.sort((a, b) => finishOrder(a.team.id) - finishOrder(b.team.id));
+  const rows = teams.sort((a, b) => finishOrder(a.team.id) - finishOrder(b.team.id) || a.projection.rank - b.projection.rank);
   const ord = (n: number) => n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th');
-  const finishLabel = (id: number) => (id === season?.premier_id ? 'Premiers' : id === season?.runner_up_id ? 'Runners-up' : `${ord(ladderRank(id))} on ladder`);
+  const finishLabel = (id: number) => (id === season?.premier_id ? 'Premiers' : id === season?.runner_up_id ? 'Runners-up' : ladderRank(id) === 99 ? 'New club' : `${ord(ladderRank(id))} on ladder`);
+  const played = league.ladder.some((l) => l.season === 2026);
   return (
     <div className="wrap">
       <div className="row-between" style={{ alignItems: 'flex-end', flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <span className="eyebrow">In 2026 finishing order, with each team’s 2027 outlook</span>
+          <span className="eyebrow">{played ? 'In 2026 finishing order, with each team’s 2027 outlook' : 'Each club’s 2027 outlook, strongest first'}</span>
           <h1 style={{ font: '600 34px var(--font)', letterSpacing: '-.03em' }}>Power rankings</h1>
         </div>
         {tabs}

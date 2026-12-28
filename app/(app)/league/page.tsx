@@ -5,7 +5,7 @@ import { Cup } from '@/components/bits';
 import { AllTeamField } from '@/components/AllTeamField';
 import { Face, TradeHighlights } from '@/components/TradeHighlights';
 import { TRADES_2026 } from '@/lib/trades-2026';
-import { PLAYER_NEWS } from '@/lib/player-news';
+import { newsFor } from '@/lib/player-news';
 import { best22, LINES } from '@/lib/ratings';
 import { getLeague, getMe, CURRENT_SEASON } from '@/lib/data';
 import { createClient, currentLeagueId } from '@/lib/supabase/server';
@@ -54,6 +54,10 @@ export default async function LeaguePage() {
     .filter((x) => x.years.length)
     .sort((a, b) => b.years.length - a.years.length);
   const ladder = league.ladder.filter((l) => l.season === CURRENT_SEASON);
+  // Before round 1 there's no ladder: list every club on zero, clubs with a coach first, so coaches can see who's in.
+  const needsCoach = new Set((join?.open ?? []).map((o) => o.id));
+  const starters = ladder.length ? [] : league.teams.filter((t) => !(t as { is_guest?: boolean }).is_guest)
+    .sort((a, b) => Number(needsCoach.has(a.id)) - Number(needsCoach.has(b.id)) || a.name.localeCompare(b.name, 'en-AU', { numeric: true }));
 
   // All-G-Train team: best 2026 averages per line (min. 10 games), 5/7/1/5 + 4 bench.
   const allTeam = best22(league.players.filter((p) => (p.games ?? 0) >= 10 && p.average != null));
@@ -108,7 +112,13 @@ export default async function LeaguePage() {
                   </tr>
                 );
               })}
-              {!ladder.length && <tr><td colSpan={6} className="muted">No games yet.</td></tr>}
+              {starters.map((t) => (
+                <tr key={t.id} className={t.id === me?.team_id ? 'me' : undefined}>
+                  <td>–</td>
+                  <td><Link href={`/clubhouse/${t.id}`}>{t.name}</Link>{needsCoach.has(t.id) && <span className="muted" style={{ marginLeft: 6, fontSize: 11, fontWeight: 400 }}>needs a coach</span>}</td>
+                  <td>0</td><td>0</td><td>0</td><td className="pp">0</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </section>
@@ -161,7 +171,7 @@ export default async function LeaguePage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <span className="eyebrow">Player news</span>
           <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingBottom: 6, scrollSnapType: 'x mandatory' }}>
-            {PLAYER_NEWS.map((n) => {
+            {newsFor(legacy).map((n) => {
               const p = league.players.find((x) => x.name === n.player) ?? null;
               return (
                 <article key={n.player} className="card" style={{ flex: '0 0 260px', scrollSnapAlign: 'start', padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
