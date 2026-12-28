@@ -23,6 +23,7 @@ a.sp-club:hover span { text-decoration: underline; }
 .sp-lad th { font: 500 12.5px var(--font); color: var(--muted); text-align: right; padding: 6px; white-space: nowrap; }
 .sp-lad td { padding: 8px 6px; border-top: 1px solid var(--line-soft); text-align: right; font-variant-numeric: tabular-nums; }
 .sp-lad th:first-child, .sp-lad td:first-child { text-align: left; width: 26px; } .sp-lad th:nth-child(2), .sp-lad td:nth-child(2) { text-align: left; width: 100%; }
+.sp-lad td, .sp-lad .sp-club { vertical-align: middle; } .sp-club img { display: block; }
 .sp-lad small { display: inline-block; margin-left: 8px; font-size: 12px; }
 .sp-lad tr.me td { background: #eef5ea; } .sp-lad tr.me .sp-club { font-weight: 700; }
 .sp-lad tr.cut td { border-top: 2px solid var(--khq-sage); }

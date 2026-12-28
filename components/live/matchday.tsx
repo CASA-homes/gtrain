@@ -127,7 +127,7 @@ function Selector({ game, games, onGame, rules, squad, initial, used, tied, club
     const g = club ? gamesIn(currentRound()).find((x) => x.home === club || x.away === club) : undefined;
     if (!g) return 'No game this round';
     const opp = g.home === club ? g.away : `@ ${g.home}`;
-    const when = mounted ? new Date(g.start).toLocaleString('en-AU', { weekday: 'short', hour: 'numeric', minute: '2-digit' }).replace(',', '').replace(/\s?([ap])m/, '$1m') : '';
+    const when = mounted && g.timeSet ? new Date(g.start).toLocaleString('en-AU', { weekday: 'short', hour: 'numeric', minute: '2-digit' }).replace(',', '').replace(/\s?([ap])m/, '$1m') : '';
     return `${g.home === club ? 'v ' : ''}${opp}${when ? ` · ${when}` : ''}`;
   };
   const [pending, start] = useTransition();

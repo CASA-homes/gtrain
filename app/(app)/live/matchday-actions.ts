@@ -16,7 +16,7 @@ const needMigration = (m: string) => (/game_lineups|comp_entries|relation/.test(
 
 /** A round's lock-outs. Rolling: a player locks at his club's first bounce. Fixed: everyone locks at the round's first bounce. */
 function lockedClubs(round: number, lockout: 'rolling' | 'fixed' = 'rolling', now = Date.now()) {
-  const games = gamesIn(round), started = games.filter((g) => Date.parse(g.start) <= now);
+  const games = gamesIn(round).filter((g) => g.timeSet), started = games.filter((g) => Date.parse(g.start) <= now);
   return new Set((lockout === 'fixed' && started.length ? games : started).flatMap((g) => [g.home, g.away]));
 }
 

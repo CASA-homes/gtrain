@@ -69,7 +69,7 @@ export function SeasonPanel({ seasons, clubs, me, commish }: { seasons: ViewSeas
                 return (
                   <tr key={x.team} className={[x.team === me ? 'me' : '', s.played && s.cut > 0 && k === s.cut ? 'cut' : ''].join(' ').trim() || undefined}>
                     <td className="muted">{s.played ? k + 1 : ''}</td>
-                    <td><Link href={`/clubhouse/${x.team}`} className="sp-club"><TeamBadge code={c.short} logo={c.logo} size={26} /><span>{c.name}</span></Link>{c.open && <small className="muted">needs a coach</small>}</td>
+                    <td><Link href={`/clubhouse/${x.team}`} className="sp-club"><TeamBadge code={c.short} logo={c.logo} size={26} /><span>{c.name}</span></Link>{c.open && !s.played && <small className="muted">needs a coach</small>}</td>
                     <td>{x.w}</td><td>{x.l}</td>{draws && <td>{x.d}</td>}<td className="wide">{n(x.pf)}</td><td className="wide">{n(x.pa)}</td>
                     {hasForm && <td className="wide"><span className="sp-form" role="img" aria-label={x.form.join(' ')}>{x.form.map((f, q) => <i key={q} className={f} />)}</span></td>}
                     <td><b>{x.pts}</b></td>

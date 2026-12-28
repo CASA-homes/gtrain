@@ -27,7 +27,7 @@ export default async function LeaguePage() {
   const legacy = await isLegacyLeague();
   // New leagues: trade highlights come from this league's own approved trades, once squads are locked.
   const sbT = await createClient();
-  const { data: lgRow } = legacy ? { data: null } : await sbT.from('leagues').select('setup_mode, squads_locked_at').eq('id', await currentLeagueId()).maybeSingle();
+  const { data: lgRow } = legacy ? { data: null } : await sbT.from('leagues').select('setup_mode, squads_locked_at, settings').eq('id', await currentLeagueId()).maybeSingle();
   const settingUp = !legacy && (lgRow as { setup_mode?: string | null; squads_locked_at?: string | null } | null)?.setup_mode === 'picks' && !(lgRow as { squads_locked_at?: string | null } | null)?.squads_locked_at;
   const { data: tq } = legacy || settingUp ? { data: null } : await sbT.from('trades').select('id, team_a, team_b, a_gives, b_gives, created_at, decided_at').eq('league_id', await currentLeagueId()).eq('status', 'approved').order('decided_at', { ascending: false }).limit(20);
   const ownTrades = (tq ?? []) as { id: string; team_a: number; team_b: number; a_gives: string; b_gives: string; created_at: string; decided_at: string | null }[];
@@ -55,7 +55,9 @@ export default async function LeaguePage() {
     .map((t) => ({ t, years: league.seasons.filter((s) => s.premier_id === t.id).map((s) => s.year).sort() }))
     .filter((x) => x.years.length)
     .sort((a, b) => b.years.length - a.years.length);
-  const needsCoach = new Set((join?.open ?? []).map((o) => o.id));
+  // Demo leagues are filled with bots, so nobody there needs a coach.
+  const isDemo = !!(lgRow as { settings?: { demo?: unknown } | null } | null)?.settings?.demo;
+  const needsCoach = new Set((isDemo ? [] : join?.open ?? []).map((o) => o.id));
   const season = await seasonViews();
 
   // All-G-Train team: best 2026 averages per line (min. 10 games), 5/7/1/5 + 4 bench.
