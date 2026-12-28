@@ -1,4 +1,5 @@
 'use client';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 
@@ -22,7 +23,8 @@ async function registration() {
   return existing ?? navigator.serviceWorker.register('/sw.js');
 }
 
-export function PushToggle() {
+/** This device's notifications: where they're at, and turning them on, off or testing them. */
+function usePush() {
   const [state, setState] = useState<State>('loading');
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -82,6 +84,11 @@ export function PushToggle() {
     setMsg(error ? error.message : 'Test sent. It should arrive in a few seconds.');
   };
 
+  return { state, msg, busy, turnOn, turnOff, test };
+}
+
+export function PushToggle() {
+  const { state, msg, busy, turnOn, turnOff, test } = usePush();
   return (
     <div className="nset-sec">
       <span className="nset-h">Notifications</span>
@@ -89,12 +96,35 @@ export function PushToggle() {
       {state === 'unsupported' && <span className="nset-note">This browser can’t receive notifications.</span>}
       {state === 'ios-install' && <span className="nset-note">On iPhone, add Keeper HQ to your home screen first (Share → Add to Home Screen), then open it from there.</span>}
       {state === 'blocked' && <span className="nset-note">Notifications are blocked for this site. Allow them in your browser’s site settings, then come back.</span>}
-      {state === 'off' && <button type="button" className="nset-row" onClick={turnOn} disabled={busy}><b>Turn on notifications</b><span>Release clauses, offers and deadlines</span></button>}
+      {state === 'off' && <button type="button" className="nset-row" onClick={turnOn} disabled={busy}><b>Turn on notifications</b><span>Trades, release clauses and deadlines</span></button>}
       {state === 'on' && <>
         <button type="button" className="nset-row" onClick={test} disabled={busy}><b>Send me a test</b><span>Check this device gets them</span></button>
         <button type="button" className="nset-row" onClick={turnOff} disabled={busy}><b>Turn off on this device</b><span /></button>
       </>}
       {msg && <span className="nset-note" role="status">{msg}</span>}
     </div>
+  );
+}
+
+const ASKED = 'khq_push_asked';
+/** Asks once per device, on the Clubhouse and the Trademarket, until it's answered. */
+export function PushPrompt() {
+  const { state, msg, busy, turnOn } = usePush();
+  const path = usePathname();
+  const [hide, setHide] = useState(true);
+  useEffect(() => { try { setHide(localStorage.getItem(ASKED) === '1'); } catch { setHide(false); } }, []);
+  const done = () => { setHide(true); try { localStorage.setItem(ASKED, '1'); } catch { /* private mode */ } };
+  if (hide || !(path.startsWith('/clubhouse') || path.startsWith('/market')) || !(state === 'off' || state === 'ios-install' || (state === 'on' && msg))) return null;
+  return (
+    <section className="push-ask" aria-label="Notifications">
+      <span><b>{state === 'on' ? 'You’re all set' : 'Don’t miss a trade'}</b>
+        {state === 'on' ? 'We’ll tell you when a club makes you an offer.' : state === 'ios-install'
+          ? 'To get trade offers on your iPhone, tap Share, then Add to Home Screen, and open Keeper HQ from there.'
+          : msg ?? 'Get a notification when another club makes you an offer or pays a release clause.'}</span>
+      <span className="push-ask-a">
+        {state === 'off' && <button type="button" className="btn green" disabled={busy} onClick={turnOn}>{busy ? 'One moment…' : 'Turn on'}</button>}
+        <button type="button" className="btn" onClick={done}>{state === 'off' ? 'Not now' : 'Got it'}</button>
+      </span>
+    </section>
   );
 }

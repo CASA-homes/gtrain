@@ -5,6 +5,7 @@
 import { getContracts, kt, moneyK } from '@/lib/contracts';
 import { keeperSpots } from '@/lib/keepers';
 import { createClient } from '@/lib/supabase/server';
+import { getTradeInbox } from '@/lib/trade-inbox';
 import { ClubInbox, type InboxMsg } from './ClubInbox';
 import './news.css';
 
@@ -27,6 +28,9 @@ export async function ClubNews({ teamId, mine, scout, listingOffers }: {
   const name = (pid: number | null) => (pid ? d.players.get(pid)?.name ?? 'A player' : '');
   const team = (id: number | null) => d.teams.find((t) => t.id === id)?.short_code ?? '—';
 
+  // An offer or counter waiting on our answer tops the inbox.
+  if (mine) for (const w of (await getTradeInbox(teamId)).waiting)
+    msgs.push({ from: 'td', text: `${d.teams.find((t) => t.id === w.from)?.name ?? 'Another club'} ${w.kind === 'countered' ? 'countered our trade' : 'offered us a trade'}. Have a look and answer them.`, href: `/market/desk/${w.id}`, ago: ago(w.at), unread: true, urgent: true });
   if (mine && s && d.ready && club) {
     // Trade desk: a clause paid on one of ours is the most urgent thing in the inbox.
     for (const c of d.claims.filter((x) => x.status === 'pending' && x.seller_team === teamId))

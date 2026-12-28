@@ -79,7 +79,7 @@ const isOn = (path: string, view: string | null, m: MenuItem) => {
   return (exact ? path === base : path.startsWith(base)) || (m.also ?? []).some((h) => path.startsWith(h));
 };
 
-function MenuButton({ link, items, path, view, warm }: { link: (typeof LINKS)[number]; items: MenuItem[]; path: string; view: string | null; warm: (h: string) => void }) {
+function MenuButton({ link, items, path, view, warm, dot = 0 }: { dot?: number; link: (typeof LINKS)[number]; items: MenuItem[]; path: string; view: string | null; warm: (h: string) => void }) {
   const [open, setOpen] = useState(false);
   const [phone, setPhone] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -100,7 +100,7 @@ function MenuButton({ link, items, path, view, warm }: { link: (typeof LINKS)[nu
     <div className="nav-md" ref={ref}>
       <button type="button" className="nav-md-btn" aria-expanded={open} aria-haspopup="true" aria-current={here ? 'page' : undefined}
         onClick={() => setOpen((o) => !o)} onMouseEnter={() => warm(items[0].href)} title={link.label}>
-        <Icon name={link.icon} /><span className="nav-label">{link.label} <span aria-hidden="true">▾</span></span><span className="nav-short" aria-hidden="true">{link.short}</span>
+        <Icon name={link.icon} />{dot > 0 && <span className="nav-dot"><span aria-hidden="true">{dot > 9 ? '9+' : dot}</span><span className="sr-only">{dot} trade{dot === 1 ? '' : 's'} waiting on you</span></span>}<span className="nav-label">{link.label} <span aria-hidden="true">▾</span></span><span className="nav-short" aria-hidden="true">{link.short}</span>
       </button>
       {open && (() => {
         const menu = (
@@ -123,7 +123,7 @@ function MenuButton({ link, items, path, view, warm }: { link: (typeof LINKS)[nu
   );
 }
 
-export function Nav({ myTeamId, shortCode, guest = false, logo, leagues = [], leagueId = 1, siteAdmin = false, todo = [] }: { myTeamId: number; shortCode: string; guest?: boolean; logo?: string | null; leagues?: MyLeague[]; leagueId?: number; siteAdmin?: boolean; todo?: CommishTodo[] }) {
+export function Nav({ myTeamId, shortCode, guest = false, logo, leagues = [], leagueId = 1, siteAdmin = false, todo = [], trades = 0 }: { trades?: number; myTeamId: number; shortCode: string; guest?: boolean; logo?: string | null; leagues?: MyLeague[]; leagueId?: number; siteAdmin?: boolean; todo?: CommishTodo[] }) {
   const path = usePathname();
   const view = useSearchParams().get('view');
   const router = useRouter();
@@ -138,7 +138,7 @@ export function Nav({ myTeamId, shortCode, guest = false, logo, leagues = [], le
           <KeeperWordmark />
         </Link>
         <div className="nav-links">
-          {LINKS.map((l) => MENUS[l.href] && !(guest && l.href === '/clubhouse') ? <MenuButton key={l.href} link={l} items={MENUS[l.href](myTeamId)} path={path} view={view} warm={warm} /> : (
+          {LINKS.map((l) => MENUS[l.href] && !(guest && l.href === '/clubhouse') ? <MenuButton key={l.href} link={l} items={MENUS[l.href](myTeamId)} path={path} view={view} warm={warm} dot={l.href === '/market' ? trades : 0} /> : (
             <Link key={l.href} href={l.href} aria-label={l.label} title={l.label} aria-current={path.startsWith(l.href) ? 'page' : undefined}
               onMouseEnter={() => warm(l.href)} onFocus={() => warm(l.href)}>
               <Icon name={l.icon} /><span className="nav-label">{l.label}</span><span className="nav-short" aria-hidden="true">{l.short}</span>

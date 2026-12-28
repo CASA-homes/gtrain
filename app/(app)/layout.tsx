@@ -8,6 +8,9 @@ import { createClient, currentLeagueId } from '@/lib/supabase/server';
 import { getPlan, isSiteAdmin } from '@/lib/plan';
 import { PlanProvider } from '@/components/PlanContext';
 import { getHoloWeek } from '@/lib/holo-server';
+import { getTradeInbox } from '@/lib/trade-inbox';
+import { TradeWatch } from '@/components/TradeWatch';
+import { PushPrompt } from '@/components/PushToggle';
 import { DemoGuide } from '@/components/demo/DemoGuide';
 import { getDemoGuide, type DemoSettings } from '@/lib/demo';
 
@@ -19,10 +22,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const supabase = await createClient();
   const lid = await currentLeagueId();
   // While a new league's coaches pick their squads, every page points them (and the commish) at squad setup.
-  const [{ teams }, { data: lq }, lgQ, siteAdmin, todoQ] = await Promise.all([getLeague(), supabase.rpc('my_leagues'),
+  const [{ teams }, { data: lq }, lgQ, siteAdmin, todoQ, trades] = await Promise.all([getLeague(), supabase.rpc('my_leagues'),
     lid !== 1 && !me.is_guest ? supabase.from('leagues').select('setup_mode, squads_locked_at, settings').eq('id', lid).maybeSingle() : Promise.resolve({ data: null }), isSiteAdmin(),
-    me.is_commish ? supabase.rpc('commish_todo') : Promise.resolve({ data: [] })]);
-  const todo = ((todoQ.data ?? []) as { kind: string; n: number; label: string; href: string }[]);
+    me.is_commish ? supabase.rpc('commish_todo') : Promise.resolve({ data: [] }), me.is_guest ? null : getTradeInbox(me.team_id)]);
+  // The red dot: offers waiting on this club first, then (commish) deals to approve and everything in commish_todo.
+  const waiting = trades?.waiting ?? [];
+  const agreed = me.is_commish ? trades?.agreed ?? [] : [];
+  const todo = [
+    ...waiting.map((w) => ({ kind: `trade-${w.id}`, n: 1, label: `${teams.find((t) => t.id === w.from)?.name ?? 'A club'} ${w.kind === 'countered' ? 'countered your trade' : 'offered you a trade'}`, href: `/market/desk/${w.id}` })),
+    ...(agreed.length ? [{ kind: 'agreed', n: agreed.length, label: `${agreed.length} trade${agreed.length === 1 ? '' : 's'} to approve`, href: agreed.length === 1 ? `/market/desk/${agreed[0]}` : '/market/desk' }] : []),
+    ...((todoQ.data ?? []) as { kind: string; n: number; label: string; href: string }[]),
+  ];
   const lg = lgQ.data as { setup_mode?: string | null; squads_locked_at?: string | null; settings?: { demo?: DemoSettings } | null } | null;
   // A demo league: the guide walks the visitor through a clause sale and a buy.
   const demo = lg?.settings?.demo && me.team_id ? await getDemoGuide(me.team_id, lg.settings.demo) : null;
@@ -38,7 +48,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const [plan, holo] = await Promise.all([getPlan(), getHoloWeek()]);
   return (
     <PlanProvider premium={plan.isPro} holo={holo.map}>
-      <Nav myTeamId={me.team_id} shortCode={me.is_guest ? 'G' : mine?.short_code ?? '?'} guest={!!me.is_guest} logo={mine?.logo_url ?? null} leagues={leagues} leagueId={lid} siteAdmin={siteAdmin} todo={todo} />
+      <Nav myTeamId={me.team_id} shortCode={me.is_guest ? 'G' : mine?.short_code ?? '?'} guest={!!me.is_guest} logo={mine?.logo_url ?? null} leagues={leagues} leagueId={lid} siteAdmin={siteAdmin} todo={todo} trades={waiting.length + agreed.length} />
+      {!me.is_guest && <TradeWatch leagueId={lid} />}
       <InfoAutoClose />
       <main className="page">
         {picking && (
@@ -47,6 +58,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <Link href="/league/setup">{me.is_commish ? 'Squad board →' : myStatus === 'picking' ? 'Pick your squad →' : 'View your squad →'}</Link>
           </p>
         )}
+        {!demo && !me.is_guest && <PushPrompt />}
         {children}
       </main>
       {demo && <span hidden data-demo-league />}
