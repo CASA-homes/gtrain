@@ -3540,6 +3540,6 @@ html.theme-dark body > .nav-md-menu { background: #fff; }
 /* Trades waiting on you: a count on the Trademarket tab, and the one-time ask to turn notifications on */
 .nav-md-btn { position: relative; }
 .nav-dot { position: absolute; top: -2px; right: -1px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px; background: #d4442a; color: #fff; font: 700 10.5px/17px var(--font); text-align: center; z-index: 1; }
-.push-ask { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 14px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 14px; }
+.push-ask { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; max-width: 1360px; margin: 0 auto 14px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 14px; }
 .push-ask b { display: block; font-size: 15px; } .push-ask > span:first-child { flex: 1 1 260px; color: var(--muted); } .push-ask b { color: var(--ink); }
 .push-ask-a { display: flex; gap: 8px; } .push-ask-a .btn { min-height: 44px; }

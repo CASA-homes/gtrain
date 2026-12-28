@@ -7,19 +7,17 @@ import { CUP_SEASON } from '@/lib/cup';
 import { COMP_SEASON } from '@/lib/comps';
 import { RULES, clean, rulesFor, type GameKey, type LineupShape, type MdLineup } from '@/lib/matchday';
 import { toMd } from '@/lib/matchday-data';
-import { R1_2027 } from '@/lib/mens-round';
+import { gamesIn } from '@/lib/afl-fixture';
 import { cupTiedError } from './cup-actions';
 import { getLeagueRules } from '@/lib/league-rules-server';
 
 type Res = { ok: boolean; error?: string };
 const needMigration = (m: string) => (/game_lineups|comp_entries|relation/.test(m) ? 'Matchday needs supabase/migrations/0020_matchday_comps_msd_values.sql run in Supabase first.' : m);
 
-/** Round 1 2027 lock-outs. Rolling: a player locks at his club's first bounce. Fixed: everyone locks at the round's
- *  first bounce. Later rounds lock once the live fixture is wired in. */
+/** A round's lock-outs. Rolling: a player locks at his club's first bounce. Fixed: everyone locks at the round's first bounce. */
 function lockedClubs(round: number, lockout: 'rolling' | 'fixed' = 'rolling', now = Date.now()) {
-  if (round !== 1) return new Set<string>();
-  const started = R1_2027.filter((g) => Date.parse(g.start) <= now);
-  return new Set((lockout === 'fixed' && started.length ? R1_2027 : started).flatMap((g) => [g.home, g.away]));
+  const games = gamesIn(round), started = games.filter((g) => Date.parse(g.start) <= now);
+  return new Set((lockout === 'fixed' && started.length ? games : started).flatMap((g) => [g.home, g.away]));
 }
 
 export async function saveGameLineup(key: GameKey, round: number, lineup: MdLineup): Promise<Res> {

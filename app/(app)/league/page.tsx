@@ -19,6 +19,8 @@ import { CUP_NAME, CUP_SEASON } from '@/lib/cup';
 import { MarketMovers } from '@/components/MarketMovers';
 import { NextUp, SeasonSchedule, type Milestones } from '@/components/SeasonSchedule';
 import { getLeagueRules } from '@/lib/league-rules-server';
+import { SeasonPanel } from '@/components/league/SeasonPanel';
+import { seasonViews } from '@/lib/season-server';
 import { FillLeague, type JoinAdmin } from '@/components/league/InviteSheet';
 
 export default async function LeaguePage() {
@@ -53,11 +55,8 @@ export default async function LeaguePage() {
     .map((t) => ({ t, years: league.seasons.filter((s) => s.premier_id === t.id).map((s) => s.year).sort() }))
     .filter((x) => x.years.length)
     .sort((a, b) => b.years.length - a.years.length);
-  const ladder = league.ladder.filter((l) => l.season === CURRENT_SEASON);
-  // Before round 1 there's no ladder: list every club on zero, clubs with a coach first, so coaches can see who's in.
   const needsCoach = new Set((join?.open ?? []).map((o) => o.id));
-  const starters = ladder.length ? [] : league.teams.filter((t) => !(t as { is_guest?: boolean }).is_guest)
-    .sort((a, b) => Number(needsCoach.has(a.id)) - Number(needsCoach.has(b.id)) || a.name.localeCompare(b.name, 'en-AU', { numeric: true }));
+  const season = await seasonViews();
 
   // All-G-Train team: best 2026 averages per line (min. 10 games), 5/7/1/5 + 4 bench.
   const allTeam = best22(league.players.filter((p) => (p.games ?? 0) >= 10 && p.average != null));
@@ -92,36 +91,9 @@ export default async function LeaguePage() {
         <FillLeague admin={join} commish={!!me?.is_commish} league={leagueTitle(leagueName)} clubs={league.teams.map((t) => ({ id: t.id, name: t.name, short_code: t.short_code }))} />
       )}
 
-      <div className="lg-top card">
-        <section className="lg-col" aria-labelledby="lad-h">
-          <div className="card-h"><div><span className="mm-eyebrow">{CURRENT_SEASON} season</span><h2 id="lad-h">League table</h2></div><span className="muted" style={{ fontSize: 12 }}>Home and away</span></div>
-          <table className="lg-ladder">
-            <thead><tr><th>#</th><th>Team</th><th>W</th><th>L</th><th>Points</th><th>Prem pts</th></tr></thead>
-            <tbody>
-              {[...ladder].sort((a, b) => b.points - a.points || b.pts_for - a.pts_for).map((l, i) => {
-                const t = league.teams.find((x) => x.id === l.team_id);
-                if (!t) return null;
-                return (
-                  <tr key={l.team_id} className={t.id === me?.team_id ? 'me' : undefined}>
-                    <td>{i + 1}</td>
-                    <td><Link href={`/clubhouse/${t.id}`}>{t.name}</Link>{latest?.premier_id === t.id && <span style={{ marginLeft: 4, verticalAlign: -3 }}><Cup size={13} /></span>}</td>
-                    <td>{l.wins}</td>
-                    <td>{l.losses}</td>
-                    <td>{Math.round(l.pts_for).toLocaleString()}</td>
-                    <td className="pp">{l.points}</td>
-                  </tr>
-                );
-              })}
-              {starters.map((t) => (
-                <tr key={t.id} className={t.id === me?.team_id ? 'me' : undefined}>
-                  <td>–</td>
-                  <td><Link href={`/clubhouse/${t.id}`}>{t.name}</Link>{needsCoach.has(t.id) && <span className="muted" style={{ marginLeft: 6, fontSize: 11, fontWeight: 400 }}>needs a coach</span>}</td>
-                  <td>0</td><td>0</td><td>0</td><td className="pp">0</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
+      <SeasonPanel seasons={season} me={me?.team_id ?? null} commish={!!me?.is_commish}
+        clubs={league.teams.map((t) => ({ id: t.id, name: t.name, short: t.short_code, logo: t.logo_url ?? null, open: needsCoach.has(t.id) }))} />
+      <div className="lg-top card two">
         <section className="lg-col lg-fit" aria-labelledby="cup-h">
           <div className="card-h"><div><span className="mm-eyebrow">Group stage · rounds 5 to 8</span><h2 id="cup-h">{CUP_NAME} {CUP_SEASON}</h2></div><Link href="/live/cup" className="muted" style={{ fontSize: 12 }}>Full cup →</Link></div>
           <CupTables data={cup} />

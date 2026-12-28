@@ -7,6 +7,8 @@ import { getMe } from '@/lib/data';
 import { COMP } from '@/lib/scores';
 import { liveRound, loadScoreState } from '@/lib/scores/server';
 import { applyRoundFines } from '@/lib/fines';
+import { clearRoundResults, saveRoundResults } from '@/lib/season-server';
+import { FEED } from '@/lib/scores';
 import { settleMiniPots } from '@/lib/kt-pots';
 
 type Res = { ok: boolean; error?: string };
@@ -72,6 +74,11 @@ export async function lockRound(round: number): Promise<Res> {
   const supabase = await createClient();
   const r = await supabase.from('score_rounds').upsert({ comp: COMP, round, locked_at: new Date().toISOString(), locked_by: me.user_id, snapshot, updated_at: new Date().toISOString() }, { onConflict: 'league_id,comp,round' });
   if (r.error) return { ok: false, error: friendly(r.error.message) };
+  // The men's season: final scores for every match go on the ladder (the AFLW feed has no league matches).
+  if (FEED.key === 'afl') {
+    const m = await saveRoundResults(round, snapshot);
+    if (m.error) return { ok: false, error: `The round is locked, but its results didn’t save: ${m.error}. Unlock it and try again.` };
+  }
   const f = await applyRoundFines(round, snapshot);
   await settleMiniPots();
   await log(round, me.display_name ?? 'Commish', [`${data.name} locked`, ...(f.ok && f.count ? [`${f.count} automatic fine${f.count === 1 ? '' : 's'} posted`] : [])]);
@@ -85,6 +92,7 @@ export async function unlockRound(round: number): Promise<Res> {
   const supabase = await createClient();
   const r = await supabase.from('score_rounds').update({ locked_at: null, locked_by: null, snapshot: null, updated_at: new Date().toISOString() }).eq('comp', COMP).eq('round', round);
   if (r.error) return { ok: false, error: friendly(r.error.message) };
+  if (FEED.key === 'afl') await clearRoundResults(round);
   await log(round, me.display_name ?? 'Commish', ['Round unlocked: scores follow the feed and overrides again']);
   done();
   return { ok: true };

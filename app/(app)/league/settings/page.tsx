@@ -16,7 +16,8 @@ import { LeagueClubs } from '@/components/league/LeagueClubs';
 import { createClient } from '@/lib/supabase/server';
 import { getPlan, isSiteAdmin, PRO_PER_COACH } from '@/lib/plan';
 import { LeagueBankPanel } from '@/components/league/LeagueBankPanel';
-import { ClausePanel, SalaryCapPanel, FinesPanel, KeepersDraftPanel, MilestonesPanel, ScoringPanel, TeamStructurePanel } from '@/components/league/settings/RulesPanels';
+import { ClausePanel, SalaryCapPanel, FinesPanel, KeepersDraftPanel, MilestonesPanel, ScoringPanel, SeasonFormatPanel, TeamStructurePanel } from '@/components/league/settings/RulesPanels';
+import { getSeason, seasonStarted } from '@/lib/season-server';
 import { formulaOpen, getLeagueRules } from '@/lib/league-rules-server';
 import '@/components/league/league-bank.css';
 
@@ -100,12 +101,7 @@ export default async function LeagueSettingsPage({ searchParams }: { searchParam
           <div className="ls-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: 14 }}>
         <MilestonesPanel commish={commish} release={dropDay} dates={rules.dates} midWindow={rules.mid_window} window={{ open: !!kc.settings?.window_open && (!kc.settings?.window_closes_at || new Date(kc.settings.window_closes_at).getTime() > Date.now()), kind: kc.settings?.window_kind ?? null, closes: kc.settings?.window_closes_at ?? null }} />
         <ScoringPanel commish={commish} rules={rules.scoring} formulaOpen={formulaOpen(rules)} />
-        <Group title="Season" rows={[
-          ['Mid-season byes', 'No scoring adjustments'],
-          ['Ladder tiebreak', 'Total points'],
-          ['Finals', '6 teams over 3 weeks · no wildcard, no consolation finals'],
-          ['League medal', `${leagueName} Medal: 3 votes, weighted voting`],
-        ]} />
+        <SeasonFormatPanel commish={commish} format={(await getSeason()).format} clubs={league.teams.filter((t) => !(t as { is_guest?: boolean }).is_guest).length} locked={seasonStarted()} />
         <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <h2 className="h2" style={{ fontSize: 18 }}>{CUP_NAME}</h2>
           <CupPrizes variant="settings" settings={prizes} isCommish={!!me?.is_commish} teams={teams} />

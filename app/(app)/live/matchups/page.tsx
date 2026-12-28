@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { LiveMatchups } from '@/components/live/live-matchups';
 import { getLeague, getMe } from '@/lib/data';
 import { buildMensRound } from '@/lib/mens-round';
+import { currentPairs } from '@/lib/season-server';
 import { buildCup } from '@/lib/cup-data';
 import { buildMatchday } from '@/lib/matchday-data';
 import { myMinis } from '@/lib/minis';
@@ -27,7 +28,7 @@ export default async function MatchupsPage({ searchParams }: { searchParams: Pro
   const m = /^(\d{4})-(\d{1,2})$/.exec(r ?? '');
   const hist = legacy && m && Number(m[1]) === HISTORY_SEASON && HISTORY_ROUNDS.includes(Number(m[2])) ? buildHistoryRound(Number(m[2]), league, me.team_id, g ?? null) : null;
   const sel = hist ? `${HISTORY_SEASON}-${hist.round}` : rounds[0].value;
-  const mens = buildMensRound(league);
+  const mens = buildMensRound(league, await currentPairs());
   mens.previews = buildPreviews(league, mens.teams.map((t) => ({ id: t.id, starters: t.players.filter((p) => p.line !== 'BENCH').map((p) => p.id) })));
   return <LiveMatchups mens={mens} md={md} rounds={rounds} sel={sel} history={hist} minis={minis} />;
 }

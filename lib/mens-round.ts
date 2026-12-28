@@ -5,6 +5,7 @@ import { topFromLogs, type TopPerformer } from '@/lib/top-performer';
 import type { League } from '@/lib/data';
 import { best22, type PlayerRow } from '@/lib/ratings';
 import { projected2027 } from '@/lib/projection';
+import { gamesIn } from '@/lib/afl-fixture';
 import { photoUrl } from '@/lib/photos';
 import { baseAverage, positionPars, ratingBasis, ratingPos, type PosPars, type RatingBasis } from '@/lib/match-rating';
 
@@ -41,18 +42,10 @@ export interface MRound { round: number; season: number; now: string; start: str
   /** each club's form coming in (Live Matchups preview tab), filled in server-side */
   previews?: Record<number, import('@/lib/mens-preview').TeamPreview> }
 
-// Round One 2027 (afl.com.au, 27 Oct 2026). Start times carry the venue's UTC offset.
-export const R1_2027: MGame[] = [
-  { id: 1, home: 'SYD', away: 'GEE', start: '2027-03-17T19:30:00+11:00', venue: 'SCG' },
-  { id: 2, home: 'FRE', away: 'WBD', start: '2027-03-18T17:10:00+08:00', venue: 'Optus Stadium' },
-  { id: 3, home: 'HAW', away: 'BRL', start: '2027-03-19T19:40:00+11:00', venue: 'MCG' },
-  { id: 4, home: 'RIC', away: 'CAR', start: '2027-03-20T12:35:00+11:00', venue: 'MCG' },
-  { id: 5, home: 'ADE', away: 'GWS', start: '2027-03-20T15:45:00+10:30', venue: 'Adelaide Oval' },
-  { id: 6, home: 'STK', away: 'COL', start: '2027-03-20T19:40:00+11:00', venue: 'MCG' },
-  { id: 7, home: 'NTH', away: 'PTA', start: '2027-03-21T13:10:00+11:00', venue: 'Marvel Stadium' },
-  { id: 8, home: 'MEL', away: 'ESS', start: '2027-03-21T15:15:00+11:00', venue: 'MCG' },
-  { id: 9, home: 'WCE', away: 'GCS', start: '2027-03-21T15:10:00+08:00', venue: 'Optus Stadium' },
-];
+/** A round's AFL games. Start times carry the venue's UTC offset. */
+export const aflGames = (round: number): MGame[] => gamesIn(round).map((g, i) => ({ id: i + 1, home: g.home, away: g.away, start: g.start, venue: g.venue }));
+/** Round one: the season's first games. */
+export const R1_2027: MGame[] = aflGames(1);
 export const GAME_MINUTES = 165;   // first bounce to final siren, breaks included
 
 function rng(seed: number) {
@@ -90,10 +83,12 @@ function simPlayer(p: PlayerRow, line: MPlayer['line'], cap: MPlayer['cap'], pro
     rb: ratingBasis(baseAverage({ prevAvg: p.average, prevGames: p.games, proj }), ratingPos(line, p.positions, pars), pars) };
 }
 
-export function buildMensRound(league: League): MRound {
+/** pairs: who plays who, from the league's draw (lib/season-server.ts currentPairs). */
+export function buildMensRound(league: League, on: { round: number; pairs: [number, number][] }): MRound {
+  const GAMES = aflGames(on.round);
   const pool = new Map<number, PlayerRow>([...league.players, ...league.freeAgents].map((p) => [p.id, p]));
   const pars = positionPars([...pool.values()]);
-  const clubs = new Set(R1_2027.flatMap((g) => [g.home, g.away]));
+  const clubs = new Set(GAMES.flatMap((g) => [g.home, g.away]));
   const teams: MTeam[] = [];
   for (const [id, t] of league.byTeam) {
     // The 2027 list: keepers plus the simulated redraft.
@@ -110,15 +105,11 @@ export function buildMensRound(league: League): MRound {
     ];
     teams.push({ id, name: t.team.name, short: t.team.short_code, coach: t.team.coach_name, logo: t.team.logo_url ?? null, colour: t.team.colour ?? null, players });
   }
-  // Randomised G-Train fixture for the week (seeded so it doesn't change on refresh).
-  const r = rng(20270317);
-  const order = teams.map((t) => t.id);
-  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-  const matchups: [number, number][] = [];
-  for (let i = 0; i + 1 < order.length; i += 2) matchups.push([order[i], order[i + 1]]);
-  const start = R1_2027[0].start;
-  const lastStart = Math.max(...R1_2027.map((g) => Date.parse(g.start)));
+  const has = new Set(teams.map((x) => x.id));
+  const matchups = on.pairs.filter(([a, b]) => has.has(a) && has.has(b));
+  const start = GAMES[0].start;
+  const lastStart = Math.max(...GAMES.map((g) => Date.parse(g.start)));
   // Last week's top performer: for this test round, the top scorer of the last 2026 round.
   const top = topFromLogs([...pool.values()], 2026);
-  return { round: 1, season: 2027, now: '2027-03-20T21:05:00+11:00', start, end: new Date(lastStart + GAME_MINUTES * 60e3).toISOString(), games: R1_2027, teams, matchups, top, pars };
+  return { round: on.round, season: 2027, now: new Date(Date.parse(start) + 73.6 * 3600e3).toISOString(), start, end: new Date(lastStart + GAME_MINUTES * 60e3).toISOString(), games: GAMES, teams, matchups, top, pars };
 }
