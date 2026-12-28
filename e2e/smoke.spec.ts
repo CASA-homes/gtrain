@@ -83,7 +83,7 @@ test('demo league: every main page loads and the obvious clicks work', async ({ 
     await page.goto('/live');
     await settle(page);
     await page.getByRole('button', { name: 'Auto-pick' }).click();
-    await page.locator('.sqc-n').first().click();
+    await page.locator('.bx-nm').first().click();
     await expect(page.getByRole('dialog').getByText('Open full profile')).toBeVisible();
   });
 

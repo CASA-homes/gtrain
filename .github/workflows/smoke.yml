@@ -6,6 +6,10 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '17 22 * * *' # 6:17am Perth
+# One run at a time: Vercel can report a deploy more than once, and every run builds a demo league on the live database.
+concurrency:
+  group: smoke-${{ github.event_name == 'status' && github.event.context == 'Vercel' && github.event.state == 'success' && contains(github.event.branches.*.name, 'main') && 'live' || github.run_id }}
+  cancel-in-progress: true
 jobs:
   smoke:
     if: >-

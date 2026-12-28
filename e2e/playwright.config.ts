@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: '.',
   timeout: 240_000,
-  retries: 1,
+  retries: 0, // each try builds a fresh demo league on the live database
   workers: 1,
   reporter: process.env.CI ? [['list'], ['github']] : 'list',
   use: {
