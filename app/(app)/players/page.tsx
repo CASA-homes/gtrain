@@ -214,8 +214,10 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
         {(y25 || y27) && <input type="hidden" name="yr" value={yearSel} />}
         {line && <input type="hidden" name="line" value={line} />}
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <input name="q" defaultValue={sp.q} placeholder="Search a player" className="input" style={{ flex: 1, minWidth: 0 }} aria-label="Search a player" />
-          <button type="submit" className="btn dark pf-go">Go</button>
+          <input name="q" enterKeyHint="search" defaultValue={sp.q} placeholder="Search a player" className="input" style={{ flex: 1, minWidth: 0 }} aria-label="Search a player" />
+          <button type="submit" className="btn dark pf-go" aria-label="Search">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.9-3.9" /></svg>
+          </button>
         </div>
         <input type="checkbox" id="pf-open" className="pf-tg" defaultChecked={activeFilters > 0} aria-label="Show filters" />
           <div className="pf-qrow">
