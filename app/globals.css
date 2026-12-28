@@ -2540,7 +2540,7 @@ button.md-slot:hover { border-color: #cdd2cb; }
 .dr-sq a { display: grid; place-items: center; width: 52px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: #fff; font: 600 12.5px var(--mono); color: var(--ink); text-decoration: none; }
 .pf-n { font: 600 10.5px var(--mono); padding: 1px 6px; border-radius: 99px; background: var(--ink); color: #fff; }
 @media (max-width: 760px) {
-  .d-txt, .pl-eyebrow, .pl-rather-btn, .pl-note, .pf-year-d, .pf-go, .dr-eyebrow, .dr-note { display: none !important; }
+  .d-txt, .pl-eyebrow, .pl-rather-btn, .pl-note, .pf-year-d, .dr-eyebrow, .dr-note { display: none !important; }
   .m-txt { display: inline; }
 
   /* Player search */
@@ -3209,6 +3209,7 @@ input.im-mini { width: 110px; cursor: text; }
 .cpz-kt-in{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
 .cpz-kt-in input{width:96px;height:32px;border:1px solid #d6dbd2;border-radius:8px;padding:0 8px;font:600 14px var(--font)}
 /* Players page: Season / Show / Position dropdowns, outside the Filters panel */
+.pf-go { flex: none; width: 46px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 .pf-qrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .pf-qs { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .pf-qs > span { font: 500 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -3540,6 +3541,6 @@ html.theme-dark body > .nav-md-menu { background: #fff; }
 /* Trades waiting on you: a count on the Trademarket tab, and the one-time ask to turn notifications on */
 .nav-md-btn { position: relative; }
 .nav-dot { position: absolute; top: -2px; right: -1px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px; background: #d4442a; color: #fff; font: 700 10.5px/17px var(--font); text-align: center; z-index: 1; }
-.push-ask { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 14px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 14px; }
+.push-ask { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; max-width: 1360px; margin: 0 auto 14px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 14px; }
 .push-ask b { display: block; font-size: 15px; } .push-ask > span:first-child { flex: 1 1 260px; color: var(--muted); } .push-ask b { color: var(--ink); }
 .push-ask-a { display: flex; gap: 8px; } .push-ask-a .btn { min-height: 44px; }

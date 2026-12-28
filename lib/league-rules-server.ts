@@ -2,7 +2,7 @@
 import { cache } from 'react';
 import { createClient, currentLeagueId } from '@/lib/supabase/server';
 import { mergeRules, type LeagueRules } from '@/lib/league-rules';
-import { R1_2027 } from '@/lib/mens-round';
+import { firstBounce } from '@/lib/afl-fixture';
 import { inPreseason } from '@/lib/league-scoring';
 
 export const getLeagueRules = cache(async (): Promise<LeagueRules> => {
@@ -12,6 +12,6 @@ export const getLeagueRules = cache(async (): Promise<LeagueRules> => {
 });
 
 /** The season's first bounce (round 1 of the current fixture). */
-export const seasonStart = () => [...R1_2027].sort((a, b) => Date.parse(a.start) - Date.parse(b.start))[0]?.start ?? null;
+export const seasonStart = () => firstBounce(1);
 /** The scoring formula can only change in the preseason: before the first bounce, or once next preseason opens. */
 export const formulaOpen = (rules: LeagueRules, now = Date.now()) => inPreseason(seasonStart(), rules.dates.preseason_open, now);

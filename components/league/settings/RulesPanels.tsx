@@ -3,8 +3,9 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition, type ReactNode } from 'react';
-import { saveClauseRules, saveSalaryCap, saveFines, saveKeepersDraft, saveMilestones, saveScoring, saveTeamStructure, type Res } from '@/app/(app)/league/settings/actions';
+import { saveClauseRules, saveSalaryCap, saveFines, saveKeepersDraft, saveMilestones, saveScoring, saveSeason, saveTeamStructure, type Res } from '@/app/(app)/league/settings/actions';
 import { DRAFT_ORDERS, FORMULA_KEYS, draftRounds, type LeagueRules, type Pos4 } from '@/lib/league-rules';
+import { FINALS_WEEKS, type SeasonFormat } from '@/lib/season';
 import './rules.css';
 
 const POS: Pos4[] = ['DEF', 'MID', 'RUC', 'FWD'];
@@ -316,6 +317,33 @@ export function SalaryCapPanel({ commish, caps }: { commish: boolean; caps: { ke
         <Num label="Deficit fee" value={c.deficit_fee_kt} set={(n) => setC({ ...c, deficit_fee_kt: n })} min={0} max={100000} suffix="KT" />
       </>}
       onSave={() => saveSalaryCap(c)}
+    />
+  );
+}
+
+/** Finals, the ladder tiebreak and the draw. */
+export function SeasonFormatPanel({ commish, format, clubs, locked }: { commish: boolean; format: SeasonFormat; clubs: number; locked: boolean }) {
+  const [f, setF] = useState(format);
+  const [shuffle, setShuffle] = useState(false);
+  const weeks = FINALS_WEEKS[format.finals], ha = format.lastRound - weeks;
+  const fin = (n: number) => (n ? `Top ${n} over ${FINALS_WEEKS[n as SeasonFormat['finals']]} ${n === 2 ? 'week' : 'weeks'}` : 'No finals: top of the ladder wins');
+  return (
+    <Card title={<span id="season">Season</span>} commish={commish && !locked}
+      note={locked ? 'The season has started, so these are locked.' : 'The draw is made for you. Everyone meets once before anyone meets twice.'}
+      rows={[
+        ['Home and away', `Rounds 1 to ${ha}`],
+        ['Finals', fin(format.finals)],
+        ['Grand final', format.finals ? `Round ${format.lastRound}` : 'None'],
+        ['Clubs level on points', format.tiebreak === 'points_for' ? 'Most points scored' : 'Percentage'],
+        ['AFL bye rounds', 'No adjustment'],
+      ]}
+      form={<>
+        <label className="rp-f"><span>Finals</span><select value={f.finals} onChange={(e) => setF({ ...f, finals: Number(e.target.value) as SeasonFormat['finals'] })}>{([0, 2, 4, 6, 8] as const).filter((n) => n <= clubs).map((n) => <option key={n} value={n}>{fin(n)}</option>)}</select></label>
+        <label className="rp-f"><span>{f.finals ? 'Grand final' : 'Last round'}</span><select value={f.lastRound} onChange={(e) => setF({ ...f, lastRound: Number(e.target.value) })}>{[24, 23, 22, 21, 20, 19, 18].map((n) => <option key={n} value={n}>Round {n}</option>)}</select></label>
+        <label className="rp-f"><span>Clubs level on points</span><select value={f.tiebreak} onChange={(e) => setF({ ...f, tiebreak: e.target.value as SeasonFormat['tiebreak'] })}><option value="percentage">Percentage</option><option value="points_for">Most points scored</option></select></label>
+        <label className="rp-f rp-tog"><span>Shuffle the draw when I save</span><input type="checkbox" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} /><i aria-hidden="true" /></label>
+      </>}
+      onSave={async () => { const r = await saveSeason({ ...f, shuffle }); if (r.ok) setShuffle(false); return r; }}
     />
   );
 }

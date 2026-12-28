@@ -1,9 +1,9 @@
 // Clubhouse home: "Matchups". Three boxes: this club's next game (projected), its next Knockout Cup game, and its
-// last three results. Before the 2027 fixture is loaded, the next game is the Matchday test draw for round 1; the last
-// results are its final games of 2026.
+// last three results (its final games of 2026 until 2027 results come in). The next game comes from the league's draw.
 import Link from 'next/link';
 import type { League } from '@/lib/data';
 import { buildMensRound } from '@/lib/mens-round';
+import { currentPairs } from '@/lib/season-server';
 import { conferences, cupFixture, resolveKnockouts, roundWeek, CUP_NAME, CUP_SEASON, STAGE_NAME, type CupResult } from '@/lib/cup';
 import { createClient } from '@/lib/supabase/server';
 import RESULTS from '@/lib/results-2026.json';
@@ -18,7 +18,7 @@ export async function ClubMatchups({ league, teamId, legacy }: { league: League;
   const club = team(teamId)?.name ?? 'Club';
 
   // Next game: the round's draw, projected from each club's best 22.
-  const round = buildMensRound(league);
+  const round = buildMensRound(league, await currentPairs());
   const proj = new Map(round.teams.map((t) => [t.id, t.players.filter((p) => p.line !== 'BENCH').reduce((s, p) => s + p.proj * (p.cap === 'C' ? 2 : 1), 0)]));
   const mine = round.matchups.find((m) => m.includes(teamId));
   const opp = mine ? (mine[0] === teamId ? mine[1] : mine[0]) : null;

@@ -2,8 +2,9 @@
 // League settings: the commish saves rules. Squad size, lineup, keepers and Player Release Day go to kc_settings
 // (contracts, the cap and matchday read them there); everything else to leagues.settings.rules.
 import { revalidatePath } from 'next/cache';
-import { getMe } from '@/lib/data';
+import { getLeague, getMe } from '@/lib/data';
 import { createClient, currentLeagueId } from '@/lib/supabase/server';
+import { seasonStarted } from '@/lib/season-server';
 import { formulaOpen } from '@/lib/league-rules-server';
 import { DRAFT_ORDERS, FORMULA_KEYS, mergeRules, type LeagueRules, type Pos4 } from '@/lib/league-rules';
 
@@ -147,4 +148,15 @@ export async function setLeagueName(raw: string): Promise<{ ok: boolean; error?:
   if (!data?.length) return { ok: false, error: 'Could not save the league name.' };
   revalidatePath('/', 'layout');
   return { ok: true };
+}
+
+/** Finals, grand final round, ladder tiebreak and a fresh shuffle of the draw. Locked once round 1 starts. */
+export async function saveSeason(v: { finals: number; lastRound: number; tiebreak: string; shuffle: boolean }): Promise<Res> {
+  if (!(await commish())) return { ok: false, message: 'Only the commish can change the season.' };
+  if (seasonStarted()) return { ok: false, message: 'The season has started, so the draw and finals are locked.' };
+  const finals = [0, 2, 4, 6, 8].find((x) => x === Number(v.finals)), lastRound = int(v.lastRound, 18, 24);
+  if (finals == null || lastRound == null) return { ok: false, message: 'Choose how many clubs play finals and the grand final round.' };
+  const clubs = (await getLeague()).teams.filter((t) => !(t as { is_guest?: boolean }).is_guest).length;
+  if (finals > clubs) return { ok: false, message: `You have ${clubs} clubs, so finals can’t have ${finals}.` };
+  return done(await saveRules({ season: { finals, lastRound, tiebreak: v.tiebreak === 'points_for' ? 'points_for' : 'percentage', ...(v.shuffle ? { seed: Math.floor(Math.random() * 1e9) } : {}) } as LeagueRules['season'] }), v.shuffle ? 'Season saved, with a new draw.' : 'Season saved.');
 }

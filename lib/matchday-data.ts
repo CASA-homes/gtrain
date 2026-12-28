@@ -7,7 +7,9 @@ import type { PlayerRow } from '@/lib/ratings';
 import { projected2027 } from '@/lib/projection';
 import { photoUrl } from '@/lib/photos';
 import { createClient } from '@/lib/supabase/server';
-import { R1_2027, buildMensRound, profileOf } from '@/lib/mens-round';
+import { currentRound, firstBounce, gamesIn } from '@/lib/afl-fixture';
+import { buildMensRound, profileOf } from '@/lib/mens-round';
+import { currentPairs } from '@/lib/season-server';
 import { form as formOf } from '@/lib/ratings';
 import { clubRows } from '@/lib/club-rounds';
 import { DEFAULT_PARS, baseAverage, matchRating, ratingBasis, ratingPos } from '@/lib/match-rating';
@@ -18,8 +20,6 @@ import type { CupData } from '@/components/live/cup';
 import { getLeagueRules } from '@/lib/league-rules-server';
 import type { MdLeague } from '@/lib/league-scoring';
 
-/** G-Train round on Matchday. Pre-season this is round 1 of 2027 against the test draw. */
-export const MATCHDAY_ROUND = 1;
 export const PLATE_ROUNDS = [13, 15, 17, 19];
 
 export interface Side { teamId: number; name: string; short: string; lineup: MdLineup; saved: boolean }
@@ -79,7 +79,7 @@ export async function buildMatchday(league: League, myTeamId: number, cup: CupDa
   const listOf = (team: number) => league.players.filter((p) => p.team_id === team && !p.list_status).map((p) => toMd(p));
   const team = (id: number) => league.teams.find((t) => t.id === id);
   const squad = league.players.filter((p) => p.team_id === myTeamId && !p.list_status).map((p) => toMd(p, true, team(myTeamId)?.name, legacy)).sort((a, b) => (b.avg ?? 0) - (a.avg ?? 0));
-  const round = MATCHDAY_ROUND;
+  const round = currentRound();
 
   const [gl, ce, cl, ks] = await Promise.all([
     supabase.from('game_lineups').select('comp, round, team_id, lineup').eq('season', COMP_SEASON),
@@ -108,12 +108,12 @@ export async function buildMatchday(league: League, myTeamId: number, cup: CupDa
   const games: GameOpt[] = [];
   const lineups: Record<string, MdLineup | null> = {};
 
-  // G-Train: the test draw for round 1 (seeded, same as the men's matchday test) until the 2027 fixture is loaded.
-  const mens = buildMensRound(league);
+  // This week's opponent, from the league's draw (or finals).
+  const mens = buildMensRound(league, await currentPairs());
   const mu = mens.matchups.find((m) => m.includes(myTeamId));
   const gOpp = mu ? (mu[0] === myTeamId ? mu[1] : mu[0]) : null;
   games.push({ id: `gtrain:${round}`, key: 'gtrain', round, label: `${leagueName} · Round ${round}`, sub: gOpp ? `v ${team(gOpp)?.name}` : 'No game',
-    opp: gOpp ? side('gtrain', round, gOpp) : null, note: 'Round 1 opponent is from the test draw until the 2027 fixture is set.',
+    opp: gOpp ? side('gtrain', round, gOpp) : null,
     pairs: mens.matchups.filter((m) => !m.includes(myTeamId)).map(([a, b]) => [side('gtrain', round, a), side('gtrain', round, b)] as [Side, Side]) });
   lineups[`gtrain:${round}`] = saved.get(`gtrain:${round}:${myTeamId}`) ?? null;
 
@@ -158,9 +158,9 @@ export async function buildMatchday(league: League, myTeamId: number, cup: CupDa
   }
 
   const savedIds = games.filter((g) => saved.has(`${g.key}:${g.round}:${myTeamId}`)).map((g) => g.id);
-  const firstBounce = [...R1_2027].sort((a, b) => Date.parse(a.start) - Date.parse(b.start))[0]?.start ?? null;
-  const locks = Object.fromEntries(games.map((g) => [g.id, g.round === round ? firstBounce : null]));
-  const fixtures = R1_2027.map((g) => ({ home: g.home, away: g.away, start: g.start }));
+  const bounce = firstBounce(round);
+  const locks = Object.fromEntries(games.map((g) => [g.id, g.round === round ? bounce : null]));
+  const fixtures = gamesIn(round).map((g) => ({ home: g.home, away: g.away, start: g.start }));
   const cupTied: Record<number, string> = {};
   for (const p of squad) { const t = cup.ties[p.id]; if (t != null && t !== myTeamId) cupTied[p.id] = team(t)?.name ?? 'another club'; }
   return { season: COMP_SEASON, round, myTeamId, myName: team(myTeamId)?.name ?? '', ready, squad, pool, others, games, lineups, lineupShape, league: mdLeague, survivorUsed, entered, savedIds, fixtures, locks, cupTied };

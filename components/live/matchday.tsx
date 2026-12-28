@@ -16,7 +16,7 @@ import { saveGameLineup } from '@/app/(app)/live/matchday-actions';
 import { CupPanel, type CupData } from './cup';
 import { Shell } from './kit';
 import { ProfileTabs } from './profile-tabs';
-import { R1_2027 } from '@/lib/mens-round';
+import { currentRound, gamesIn } from '@/lib/afl-fixture';
 import { liveOf, rtCol } from './mens';
 import type { MGame, MPlayer } from '@/lib/mens-round';
 
@@ -50,7 +50,7 @@ const Info = ({ p, onInfo }: { p: MdPlayer; onInfo: (p: MdPlayer) => void }) => 
 
 /* ---------------- profile pop-up (same layout as the Matchups pop-up) ---------------- */
 export function SquadSheet({ p, slot, cap, vc, onClose, clubName, gameName, label }: { p: MdPlayer; slot: string | null; cap: boolean; vc: boolean; onClose: () => void; clubName: string | null; gameName: string; /** replaces the keeper line, e.g. the club he plays for in a matchup */ label?: string }) {
-  const afl = p.club ? R1_2027.find((g) => g.home === p.club || g.away === p.club) : undefined;
+  const afl = p.club ? gamesIn(currentRound()).find((g) => g.home === p.club || g.away === p.club) : undefined;
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => { setNow(Date.now()); }, []);
   const t0 = afl ? Date.parse(afl.start) : 0;
@@ -124,10 +124,10 @@ function Selector({ game, games, onGame, rules, squad, initial, used, tied, club
   useEffect(() => { setMounted(true); }, []);
   /** this round's AFL game for a club: "v SYD · Wed 7:30pm" in the viewer's time */
   const fixtureOf = (club: string | null) => {
-    const g = club ? R1_2027.find((x) => x.home === club || x.away === club) : undefined;
+    const g = club ? gamesIn(currentRound()).find((x) => x.home === club || x.away === club) : undefined;
     if (!g) return 'No game this round';
     const opp = g.home === club ? g.away : `@ ${g.home}`;
-    const when = mounted ? new Date(g.start).toLocaleString('en-AU', { weekday: 'short', hour: 'numeric', minute: '2-digit' }).replace(',', '').replace(/\s?([ap])m/, '$1m') : '';
+    const when = mounted && g.timeSet ? new Date(g.start).toLocaleString('en-AU', { weekday: 'short', hour: 'numeric', minute: '2-digit' }).replace(',', '').replace(/\s?([ap])m/, '$1m') : '';
     return `${g.home === club ? 'v ' : ''}${opp}${when ? ` · ${when}` : ''}`;
   };
   const [pending, start] = useTransition();
