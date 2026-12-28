@@ -29,8 +29,8 @@ export const dynamic = 'force-dynamic';
 
 type Key = 'coaches' | 'season' | 'squads' | 'contracts' | 'money' | 'plan';
 const I = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
-const GROUPS: { key: Key; label: string; sub: string; icon: React.ReactNode; commish?: boolean }[] = [
-  { key: 'coaches', label: 'Coaches and clubs', sub: 'Invites, approvals, clubs, squads', commish: true, icon: <svg {...I}><circle cx="9" cy="8" r="4" /><path d="M2 20c0-4 3-6 7-6s7 2 7 6M19 7v6M16 10h6" /></svg> },
+const GROUPS: { key: Key; label: string; sub: string; icon: React.ReactNode }[] = [
+  { key: 'coaches', label: 'Coaches and clubs', sub: 'Invites and clubs', icon: <svg {...I}><circle cx="9" cy="8" r="4" /><path d="M2 20c0-4 3-6 7-6s7 2 7 6M19 7v6M16 10h6" /></svg> },
   { key: 'season', label: 'Season and scoring', sub: 'Key dates, scoring, Knockout Cup', icon: <svg {...I}><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></svg> },
   { key: 'squads', label: 'Squads and draft', sub: 'Squad size, positions, keepers, draft', icon: <svg {...I}><path d="M4 6h16M4 12h16M4 18h10" /></svg> },
   { key: 'contracts', label: 'Contracts and trades', sub: 'Salary cap, release clauses, trade rules', icon: <svg {...I}><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h5" /></svg> },
@@ -44,7 +44,7 @@ export default async function LeagueSettingsPage({ searchParams }: { searchParam
   const C = profile.charter;
   const [me, league, prizes, leagueName, kc, plan, siteAdmin, rules] = await Promise.all([getMe(), getLeague(), loadCupPrizes(), getLeagueName(), getContracts(), getPlan(), isSiteAdmin(), getLeagueRules()]);
   const commish = !!me?.is_commish;
-  const groups = GROUPS.filter((x) => !x.commish || commish);
+  const groups = GROUPS;
   const chosen = groups.find((x) => x.key === g);
   const cur = (chosen ?? groups[0]).key; // desktop opens on the first group; phones see the list first
   const listSize = kc.settings?.list_size ?? 33;
@@ -55,17 +55,17 @@ export default async function LeagueSettingsPage({ searchParams }: { searchParam
   const dropDay = kc.settings?.setup_until ?? null;
   const statsSeason = (kc.settings?.season ?? 2027) - 1;
   const statsCompare = commish && cur === 'season' ? ((await (await createClient()).rpc('stats_compare', { p_season: statsSeason })).data ?? null) : null;
-  const joinAdmin = me?.is_commish ? ((await (await createClient()).rpc('join_admin')).data as JoinAdmin | null) : null;
+  const joinAdmin = me ? ((await (await createClient()).rpc('join_admin')).data as JoinAdmin | null) : null;
   const coaches = commish && cur === 'coaches' ? ((await (await createClient()).rpc('league_coaches')).data ?? null) : null;
   const draftOpen = commish && cur === 'coaches' && !profile.legacy ? !!(await (await createClient()).rpc('league_draft_open')).data : false;
   const holders = new Set(league.picks.map((p) => p.owner_team_id));
   const teams = league.teams.filter((t) => holders.has(t.id)).map((t) => ({ id: t.id, name: t.name }));
-  const fill = joinAdmin && <FillLeague admin={joinAdmin} league={leagueTitle(leagueName)} clubs={league.teams.map((t) => ({ id: t.id, name: t.name, short_code: t.short_code }))} />;
+  const fill = joinAdmin && <FillLeague admin={joinAdmin} commish={commish} league={leagueTitle(leagueName)} clubs={league.teams.map((t) => ({ id: t.id, name: t.name, short_code: t.short_code }))} />;
   return (
     <div className="wrap" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <HashGroup />
       <SubHead eyebrow={leagueTitle(leagueName)} title="League settings" sub={`${league.teams.length} clubs · keeper league · head-to-head points · AFL Fantasy scoring`} />
-      {!chosen && fill && <div className="st-first">{fill}</div>}
+      {!chosen && commish && fill && <div className="st-first">{fill}</div>}
       <div className={`st-wrap ${chosen ? 'group' : 'index'}`}>
         <nav className="st-nav" aria-label="League settings">
           {groups.map((x) => (
@@ -79,8 +79,8 @@ export default async function LeagueSettingsPage({ searchParams }: { searchParam
         <div className="st-main">
           <Link href="/league/settings" className="st-back">‹ League settings</Link>
           <h2>{groups.find((x) => x.key === cur)?.label}</h2>
-          {cur === 'coaches' && chosen && fill}
-          {cur === 'coaches' && (
+          {cur === 'coaches' && (chosen || !commish) && fill}
+          {cur === 'coaches' && commish && (
           <div className="ls-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: 14 }}>
         {coaches && <LeagueCoaches rows={coaches} clubs={league.teams.map((t) => ({ id: t.id, name: t.name }))} />}
         {draftOpen && <LeagueClubs clubs={league.teams.filter((t) => !(t as { is_guest?: boolean }).is_guest).map((t) => {

@@ -1,6 +1,6 @@
 'use client';
-// Commish: "Fill your league". One panel showing which clubs have a coach, an Invite a coach button that opens the
-// code and link, and Approve / Decline for anyone waiting. Used on the League page and in League settings.
+// "Fill your league". One panel showing which clubs have a coach and an Invite a coach button that opens the code and
+// link, for every coach. The commish also gets Approve / Decline for anyone waiting, and can make a new code. Used on the League page and in League settings.
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { createClient } from '@/lib/supabase/client';
@@ -21,7 +21,7 @@ const Plus = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="9" cy="8" r="4" /><path d="M2 20c0-4 3-6 7-6s7 2 7 6M19 7v6M16 10h6" /></svg>
 );
 
-export function FillLeague({ admin, clubs, league }: { admin: JoinAdmin; clubs: Club[]; league: string }) {
+export function FillLeague({ admin, clubs, league, commish }: { admin: JoinAdmin; clubs: Club[]; league: string; commish: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const dlg = useRef<HTMLDialogElement>(null);
@@ -92,7 +92,7 @@ export function FillLeague({ admin, clubs, league }: { admin: JoinAdmin; clubs: 
       <dialog ref={dlg} className="fl-sheet" aria-labelledby="fl-sheet-h" onClose={() => { if (wants) router.replace('/league/settings?g=coaches', { scroll: false }); }} onClick={(e) => { if (e.target === dlg.current) dlg.current?.close(); }}>
         <div className="fl-in">
           <div className="fl-top"><h2 id="fl-sheet-h">Invite a coach</h2><button type="button" className="fl-x" aria-label="Close" onClick={() => dlg.current?.close()}>✕</button></div>
-          <p className="fl-p">They tap the link, sign up, pick a club, and you approve them.</p>
+          <p className="fl-p">They tap the link, sign up and pick a club, then {commish ? 'you approve' : 'your commish approves'} them.</p>
           <div className="fl-code"><span>League code</span><b>{admin.code ?? '–'}</b></div>
           <button type="button" className="fl-btn big" disabled={!link} onClick={share}>Share invite link</button>
           <div className="fl-two">
@@ -104,7 +104,7 @@ export function FillLeague({ admin, clubs, league }: { admin: JoinAdmin; clubs: 
           {full
             ? <p className="fl-p">Every club has a coach, so nobody else can join right now.</p>
             : <div><b>{admin.open.length === 1 ? '1 club needs a coach' : `${admin.open.length} clubs need a coach`}</b><p className="fl-p">{admin.open.map((o) => o.name).join(', ')}</p></div>}
-          <button type="button" className="fl-new" disabled={pending} onClick={() => { if (confirm('Make a new code? The old link stops working.')) act(() => createClient().rpc('join_reset_code'), 'New code made. Share the new link.', (r) => setNote(r.text)); }}>Make a new code</button>
+          {commish && <button type="button" className="fl-new" disabled={pending} onClick={() => { if (confirm('Make a new code? The old link stops working.')) act(() => createClient().rpc('join_reset_code'), 'New code made. Share the new link.', (r) => setNote(r.text)); }}>Make a new code</button>}
         </div>
       </dialog>
     </>
