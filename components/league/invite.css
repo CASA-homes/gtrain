@@ -48,3 +48,6 @@
   .st-wrap.index .st-main { display: none; } .st-wrap.group .st-nav { display: none; }
   .st-back { display: inline-flex; align-items: center; min-height: 40px; color: var(--khq-sage); font: 600 15px var(--font); text-decoration: none; }
 }
+
+.fl-pill { min-height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--khq-sage); background: #fff; color: var(--khq-sage); font: 600 13px var(--font); cursor: pointer; white-space: nowrap; } .fl-pill:hover { background: var(--khq-bg); }
+@media (max-width: 760px) { .fl-pill { min-height: 44px; } }

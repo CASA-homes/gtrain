@@ -21,7 +21,8 @@ const Plus = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="9" cy="8" r="4" /><path d="M2 20c0-4 3-6 7-6s7 2 7 6M19 7v6M16 10h6" /></svg>
 );
 
-export function FillLeague({ admin, clubs, league, commish }: { admin: JoinAdmin; clubs: Club[]; league: string; commish: boolean }) {
+/** popup: the League page. Only a small button on the page; the sheet opens by itself once a day until every club has a coach. */
+export function FillLeague({ admin, clubs, league, commish, popup }: { admin: JoinAdmin; clubs: Club[]; league: string; commish: boolean; popup?: string }) {
   const router = useRouter();
   const params = useSearchParams();
   const dlg = useRef<HTMLDialogElement>(null);
@@ -39,6 +40,13 @@ export function FillLeague({ admin, clubs, league, commish }: { admin: JoinAdmin
   const wants = params.get('invite') === '1';
   useEffect(() => { if (wants && dlg.current && !dlg.current.open) dlg.current.showModal(); }, [wants]);
 
+  useEffect(() => {
+    if (!popup) return;
+    const key = `khq-fill-${popup}`;
+    try { if (Date.now() - Number(localStorage.getItem(key) ?? 0) < 20 * 3600e3) return; localStorage.setItem(key, String(Date.now())); } catch { return; }
+    if (dlg.current && !dlg.current.open) dlg.current.showModal();
+  }, [popup]);
+
   const act = (fn: () => PromiseLike<{ error: { message: string } | null }>, ok: string, say: (r: { ok: boolean; text: string }) => void) => start(async () => {
     const { error } = await fn();
     say(error ? { ok: false, text: error.message } : { ok: true, text: ok });
@@ -53,9 +61,7 @@ export function FillLeague({ admin, clubs, league, commish }: { admin: JoinAdmin
     catch (e) { if ((e as Error).name !== 'AbortError') await copy(link, 'Invite link copied. Paste it in a message.'); }
   };
 
-  return (
-    <>
-      {admin.requests.length > 0 && (
+  const waiting = admin.requests.length > 0 && (
         <section className="fl-wait" aria-labelledby="fl-wait-h">
           <h2 id="fl-wait-h">{admin.requests.length === 1 ? '1 coach is waiting' : `${admin.requests.length} coaches are waiting`}</h2>
           {admin.requests.map((r) => {
@@ -78,20 +84,31 @@ export function FillLeague({ admin, clubs, league, commish }: { admin: JoinAdmin
             );
           })}
         </section>
-      )}
-      <section className={`fl-card${full ? ' full' : ''}`} aria-labelledby="fl-h">
-        <div className="fl-top"><h2 id="fl-h">{full ? 'Your league is full' : 'Fill your league'}</h2><span>{coached.length} of {clubs.length} clubs</span></div>
+      );
+  const tiles = (
         <ul className="fl-clubs">
           {coached.map((c) => <li key={c.id} title={c.name}><span aria-hidden="true">{(c.short_code || short(c.name)).slice(0, 4)}</span><span className="sr-only">{c.name} has a coach</span></li>)}
           {admin.open.map((c) => <li key={c.id} className="open" title={`${c.name} needs a coach`}><span aria-hidden="true">+</span><span className="sr-only">{c.name} needs a coach</span></li>)}
         </ul>
+  );
+
+  return (
+    <>
+      {popup ? (
+        <button type="button" className="fl-pill" onClick={show}>{admin.requests.length > 0 ? `${admin.requests.length} waiting to join` : 'Invite a coach'}</button>
+      ) : <>{waiting}
+      <section className={`fl-card${full ? ' full' : ''}`} aria-labelledby="fl-h">
+        <div className="fl-top"><h2 id="fl-h">{full ? 'Your league is full' : 'Fill your league'}</h2><span>{coached.length} of {clubs.length} clubs</span></div>
+        {tiles}
         <button type="button" className={`fl-btn big${full ? ' alt' : ''}`} onClick={show}><Plus />{full ? 'League code and link' : 'Invite a coach'}</button>
         {msg && <p className={`fl-msg${msg.ok ? '' : ' err'}`} role="status">{msg.text}</p>}
       </section>
+      </>}
 
       <dialog ref={dlg} className="fl-sheet" aria-labelledby="fl-sheet-h" onClose={() => { if (wants) router.replace('/league/settings?g=coaches', { scroll: false }); }} onClick={(e) => { if (e.target === dlg.current) dlg.current?.close(); }}>
         <div className="fl-in">
-          <div className="fl-top"><h2 id="fl-sheet-h">Invite a coach</h2><button type="button" className="fl-x" aria-label="Close" onClick={() => dlg.current?.close()}>✕</button></div>
+          <div className="fl-top"><h2 id="fl-sheet-h">{popup ? 'Fill your league' : 'Invite a coach'}</h2><button type="button" className="fl-x" aria-label="Close" onClick={() => dlg.current?.close()}>✕</button></div>
+          {popup && <><p className="fl-p">{coached.length} of {clubs.length} clubs have a coach.</p>{tiles}{waiting}{msg && <p className={`fl-msg${msg.ok ? '' : ' err'}`} role="status">{msg.text}</p>}</>}
           <p className="fl-p">They tap the link, sign up and pick a club, then {commish ? 'you approve' : 'your commish approves'} them.</p>
           <div className="fl-code"><span>League code</span><b>{admin.code ?? '–'}</b></div>
           <button type="button" className="fl-btn big" disabled={!link} onClick={share}>Share invite link</button>
