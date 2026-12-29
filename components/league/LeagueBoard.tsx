@@ -1,6 +1,6 @@
 'use client';
-// Top of the League page. Left: the ladder and cup tables behind tabs, then player news. Right: this round's games, league
-// trades and league news. The year switch moves the ladder and the round together.
+// Top of the League page. Left: the ladder and cup tables behind tabs. Right: this round's games, then league
+// news. Below, across the page: one row of player news, then league trades. The year switch moves the ladder and the round together.
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { TeamBadge } from '@/components/bits';
@@ -92,7 +92,6 @@ export function LeagueBoard({ seasons, clubs, me, commish, cup, invite, playerNe
             </div>
           )}
         </section>
-        <section className="card sp-card lb-pn" aria-labelledby="pn-h"><h3 id="pn-h">Player news</h3>{playerNews}</section>
       </div>
 
       <div className="lb-r">
@@ -115,9 +114,10 @@ export function LeagueBoard({ seasons, clubs, me, commish, cup, invite, playerNe
             {r.bye.map((id) => <div key={id} className={`sp-m bye${id === me ? ' me' : ''}`}>{club(id)}<span className="muted">Bye</span></div>)}
           </section>
         )}
-        <section className="card sp-card lb-tr" aria-labelledby="tr-h"><h3 id="tr-h">League trades</h3>{trades}</section>
         <section className="card sp-card lb-ln" aria-labelledby="ln-h"><h3 id="ln-h">League news</h3>{leagueNews}</section>
       </div>
+      <section className="card sp-card lb-pn" aria-labelledby="pn-h"><h3 id="pn-h">Player news</h3>{playerNews}</section>
+      <section className="card sp-card lb-tr" aria-labelledby="tr-h"><h3 id="tr-h">League trades</h3>{trades}</section>
     </div>
   );
 }

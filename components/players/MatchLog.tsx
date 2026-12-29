@@ -1,0 +1,97 @@
+'use client';
+// Matches tab on a player's profile: every game, what the score was built from, and the sums when you open one.
+import { Fragment, useState } from 'react';
+import { ClubDot } from '@/components/bits';
+import { CLUBS } from '@/lib/clubs';
+import { aflSized } from '@/lib/photos';
+import { tone } from '@/components/PlayerCard';
+
+export interface LogGame { n: number; rd: string; opp: string; venue: string; score: number; tog: number; k: number; h: number; m: number; t: number; ho: number; ff: number; fa: number; g: number; b: number; q: number[]; heat: string | null }
+export interface LogYear { year: number; games: LogGame[] }
+
+/** AFL Fantasy points for each stat. Frees against take 3 off. */
+const PARTS: { key: string; label: string; one: string; col: string; pts: (x: LogGame) => number; sum: (x: LogGame) => string }[] = [
+  { key: 'k', label: 'Kicks', one: 'kick', col: '#1f6b3a', pts: (x) => x.k * 3, sum: (x) => `${x.k} × 3` },
+  { key: 'h', label: 'Handballs', one: 'handball', col: '#8fc27b', pts: (x) => x.h * 2, sum: (x) => `${x.h} × 2` },
+  { key: 'm', label: 'Marks', one: 'mark', col: '#c9a24d', pts: (x) => x.m * 3, sum: (x) => `${x.m} × 3` },
+  { key: 't', label: 'Tackles', one: 'tackle', col: '#3f7fb5', pts: (x) => x.t * 4, sum: (x) => `${x.t} × 4` },
+  { key: 'ho', label: 'Hitouts', one: 'hitout', col: '#7b5ea7', pts: (x) => x.ho, sum: (x) => `${x.ho} × 1` },
+  { key: 'g', label: 'Goals', one: 'goal', col: '#151a16', pts: (x) => x.g * 6 + x.b, sum: (x) => [x.g && `${x.g} × 6`, x.b && `${x.b} ${x.b === 1 ? 'behind' : 'behinds'}`].filter(Boolean).join(', ') || '0' },
+  { key: 'ff', label: 'Frees', one: 'free', col: '#b8bfb5', pts: (x) => x.ff - x.fa * 3, sum: (x) => `${x.ff} for, ${x.fa} against` },
+];
+const COLS: [keyof LogGame, string][] = [['k', 'Kicks'], ['h', 'Hballs'], ['m', 'Marks'], ['t', 'Tackles'], ['ho', 'Hitouts'], ['g', 'Goals'], ['b', 'Behinds'], ['ff', 'Frees for'], ['fa', 'Against']];
+const Score = ({ v }: { v: number }) => <b className="ml-sc" style={{ background: tone(v)[0], color: tone(v)[1] }}>{v}</b>;
+
+export function MatchLog({ years, name }: { years: LogYear[]; name: string }) {
+  const [year, setYear] = useState(years[0]?.year);
+  const [open, setOpen] = useState<number | null>(null);
+  const y = years.find((x) => x.year === year);
+  if (!y) return <section className="pc-card"><p className="pc-note" style={{ fontSize: 14 }}>No AFL games since 2024.</p></section>;
+  const max = Math.max(100, ...y.games.map((g) => g.score));
+  const used = PARTS.filter((p) => y.games.some((g) => p.pts(g) > 0));
+  const bar = (g: LogGame) => (
+    <span className="ml-bar" style={{ width: `${Math.max(2, (Math.max(0, g.score) / max) * 100)}%` }} aria-hidden="true">
+      {PARTS.map((p) => p.pts(g) > 0 && <i key={p.key} style={{ background: p.col, flex: p.pts(g) }} />)}
+    </span>
+  );
+  const words = (g: LogGame) => PARTS.filter((p) => p.key !== 'ff' && (g[p.key as keyof LogGame] as number) > 0).map((p) => { const v = g[p.key as keyof LogGame] as number; return `${v} ${p.one}${v === 1 ? '' : 's'}`; }).join(', ');
+  const detail = (g: LogGame) => {
+    const rows = PARTS.filter((p) => (p.key === 'ff' ? g.ff || g.fa : p.pts(g))), top = Math.max(1, ...rows.map((p) => Math.abs(p.pts(g)))), hasQ = g.q.some((x) => x);
+    return (
+      <div className="ml-det">
+        <div>
+          <h4>How he got to {g.score}</h4>
+          {rows.map((p) => <div key={p.key} className="ml-ln"><span>{p.label}</span><span className="muted">{p.sum(g)}</span><i style={{ background: p.col, width: `${Math.max(1, (Math.max(0, p.pts(g)) / top) * 100)}%` }} /><b>{p.pts(g)}</b></div>)}
+        </div>
+        <div>
+          {hasQ && <><h4>By quarter</h4><div className="ml-q">{g.q.map((v, i) => <div key={i}><span className="muted">Q{i + 1}</span><b>{v}</b></div>)}</div></>}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {g.heat && <img src={aflSized(g.heat, 480) ?? g.heat} alt={`${name}'s heat map, ${g.rd} v ${CLUBS[g.opp]?.name ?? g.opp}`} className="pc-heat ml-heat" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
+        </div>
+      </div>
+    );
+  };
+  return (
+    <section className="pc-card ml" aria-label="Matches">
+      <div className="ml-top">
+        <div className="sp-years" role="group" aria-label="Season">{years.map((x) => <button key={x.year} type="button" aria-pressed={x.year === year} onClick={() => { setYear(x.year); setOpen(null); }}>{x.year}</button>)}</div>
+        <div className="ml-key">{used.map((p) => <span key={p.key}><i style={{ background: p.col }} />{p.label}</span>)}</div>
+      </div>
+      <table className="ml-t">
+        <thead><tr><th scope="col">Round</th><th scope="col">Opponent</th><th scope="col">Score</th><th scope="col" className="ml-b">Built from</th>{COLS.map(([k, l]) => <th key={k} scope="col">{l}</th>)}<th scope="col">Time</th></tr></thead>
+        <tbody>
+          {y.games.map((g) => {
+            const on = open === g.n;
+            return (
+              <Fragment key={g.n}>
+                <tr className={on ? 'on' : undefined} onClick={() => setOpen(on ? null : g.n)}>
+                  <td><button type="button" aria-expanded={on} aria-label={`${g.rd} v ${g.opp}, ${g.score}. ${on ? 'Hide' : 'Show'} how it was built`} onClick={(e) => { e.stopPropagation(); setOpen(on ? null : g.n); }}>{g.rd}</button></td>
+                  <td><span className="ml-opp"><ClubDot code={g.opp} size={14} />{g.opp}</span></td>
+                  <td><Score v={g.score} /></td><td className="ml-b">{bar(g)}</td>
+                  {COLS.map(([k]) => <td key={k} className={g[k] ? undefined : 'z'}>{g[k] as number}</td>)}
+                  <td className="muted">{g.tog ? `${g.tog}%` : ''}</td>
+                </tr>
+                {on && <tr className="ml-x"><td colSpan={COLS.length + 5}>{detail(g)}</td></tr>}
+              </Fragment>
+            );
+          })}
+        </tbody>
+      </table>
+      <div className="ml-m">
+        {y.games.map((g) => {
+          const on = open === g.n;
+          return (
+            <div key={g.n} className={on ? 'on' : undefined}>
+              <button type="button" aria-expanded={on} onClick={() => setOpen(on ? null : g.n)}>
+                <span className="ml-r"><b>{g.rd}</b><span className="ml-opp"><ClubDot code={g.opp} size={14} />{g.opp}</span>{g.tog > 0 && <span className="muted">{g.tog}% time</span>}<Score v={g.score} /></span>
+                {bar(g)}
+                <span className="muted ml-w">{words(g)}</span>
+              </button>
+              {on && detail(g)}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

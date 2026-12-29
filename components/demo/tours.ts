@@ -45,7 +45,7 @@ export function tourSteps(key: TourKey, g: DemoGuideData): TourStep[] {
     ];
     case 'players': return [
       { title: 'Every AFL player', body: 'Search and sort the whole competition. Filter by line, club, age or who’s available.' },
-      { title: 'Player profiles', body: 'Open anyone for form, heat maps, scoring range, price history, splits against his position, and his contract with your league.' },
+      { title: 'Player profiles', body: 'Open anyone for form, price and his contract. Matches shows how every score was built, with heat maps under each game.' },
     ];
     case 'rankings': return [
       { title: 'Rankings', body: 'Power rankings and list ratings across the league: who’s built to win now, who’s built for later, and where every line ranks.' },
