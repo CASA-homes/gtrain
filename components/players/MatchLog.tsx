@@ -26,7 +26,7 @@ export function MatchLog({ years, name }: { years: LogYear[]; name: string }) {
   const [year, setYear] = useState(years[0]?.year);
   const [open, setOpen] = useState<number | null>(null);
   const y = years.find((x) => x.year === year);
-  if (!y) return <section className="pc-card"><p className="pc-note" style={{ fontSize: 14 }}>No AFL games since 2024.</p></section>;
+  if (!y) return <section className="pc-card"><p className="pc-note" style={{ fontSize: 14 }}>No AFL games from 2024 on.</p></section>;
   const max = Math.max(100, ...y.games.map((g) => g.score));
   const used = PARTS.filter((p) => y.games.some((g) => p.pts(g) > 0));
   const bar = (g: LogGame) => (
@@ -41,7 +41,7 @@ export function MatchLog({ years, name }: { years: LogYear[]; name: string }) {
       <div className="ml-det">
         <div>
           <h4>How he got to {g.score}</h4>
-          {rows.map((p) => <div key={p.key} className="ml-ln"><span>{p.label}</span><span className="muted">{p.sum(g)}</span><i style={{ background: p.col, width: `${Math.max(1, (Math.max(0, p.pts(g)) / top) * 100)}%` }} /><b>{p.pts(g)}</b></div>)}
+          {rows.map((p) => <div key={p.key} className="ml-ln"><span>{p.label}</span><span className="muted">{p.sum(g)}</span><i style={{ background: p.col, width: `${Math.max(1, (Math.max(0, p.pts(g)) / top) * 100)}%` }} /><b>{p.pts(g) < 0 ? `−${-p.pts(g)}` : p.pts(g)}</b></div>)}
         </div>
         <div>
           {hasQ && <><h4>By quarter</h4><div className="ml-q">{g.q.map((v, i) => <div key={i}><span className="muted">Q{i + 1}</span><b>{v}</b></div>)}</div></>}

@@ -143,10 +143,10 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
         </>}
         matches={<MatchLog years={log} name={p.full_name ?? p.name} />}
         strengths={<>
-          <section className="pc-card pt-stars-c"><div className="pt-stars"><span>Ability <Stars value={r.valueStars} label="Current ability" /></span><span>Potential <Stars value={r.potential} colour={C.green5} label="Potential" /></span></div></section>
-          <div className="pt-2">
+          <div className="pt-2 pt-str">
         <section className="pc-card">
           <div className="row-between" style={{ paddingBottom: 8 }}><h2 className="h2">Fantasy profile</h2><span className="mono muted" style={{ fontSize: 11 }}>vs every {line}</span></div>
+          <div className="pt-stars"><span>Ability <Stars value={r.valueStars} label="Current ability" /></span><span>Potential <Stars value={r.potential} colour={C.green5} label="Potential" /></span></div>
           {profile.map(([label, v]) => (
             <div key={label} style={{ display: 'grid', gridTemplateColumns: '130px minmax(0, 1fr) 26px', gap: 12, alignItems: 'center', padding: '9px 0', borderTop: '1px solid var(--line)' }}>
               <span>{label}</span>
@@ -158,13 +158,13 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
         </section>
         <section className="pc-card">
           <div className="row-between" style={{ paddingBottom: 8 }}><h2 className="h2">Game attributes</h2><span className="mono muted" style={{ fontSize: 11 }}>{CURRENT_SEASON} · vs the league</span></div>
-          {attrs ? attrs.map((x) => (
+          {attrs ? <div className="pt-attr">{attrs.map((x) => (
             <div key={x.key} style={{ display: 'grid', gridTemplateColumns: '150px minmax(0, 1fr) 26px', gap: 12, alignItems: 'center', padding: '7px 0', borderTop: '1px solid var(--line)' }}>
               <span style={{ display: 'flex', flexDirection: 'column' }}>{x.label}<span className="muted" style={{ fontSize: 11 }}>{x.raw}</span></span>
               <Bar20 value={x.value} height={12} label={x.label} />
               <span className="mono" style={{ textAlign: 'right' }}>{x.value}</span>
             </div>
-          )) : <p className="muted" style={{ fontSize: 13 }}>No AFL games in {CURRENT_SEASON}, so there’s nothing to grade yet.</p>}
+          ))}</div> : <p className="muted" style={{ fontSize: 13 }}>No AFL games in {CURRENT_SEASON}, so there’s nothing to grade yet.</p>}
         </section>
           </div>
           {card && <PlayerCard {...card} part="strengths" />}

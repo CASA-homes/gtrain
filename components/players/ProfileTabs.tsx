@@ -28,7 +28,7 @@ export function ProfileTabs({ start, recent, ...panels }: { start: ProfileTab; r
         {tab === 'overview' && recent.length > 0 && (
           <section className="pc-card">
             <h3><span>{recent.length === 1 ? 'Last game' : `Last ${recent.length} games`}</span><button type="button" className="pt-all" onClick={() => go('matches')}>All matches</button></h3>
-            <div className="pt-rec">{recent.map((g, i) => <div key={i}><b style={{ background: tone(g.score)[0], color: tone(g.score)[1] }}>{g.score}</b><span>{g.opp}</span><small>{g.rd}</small></div>)}</div>
+            <div className="pt-rec" ref={(el) => { if (el) el.scrollLeft = el.scrollWidth; }}>{recent.map((g, i) => <div key={i}><b style={{ background: tone(g.score)[0], color: tone(g.score)[1] }}>{g.score}</b><span>{g.opp}</span><small>{g.rd}</small></div>)}</div>
           </section>
         )}
         {panels[tab]}
