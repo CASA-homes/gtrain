@@ -16,6 +16,7 @@ export interface CardProps {
   seasons: [number, number, number][];  // [year, games, average], newest first
   current: number;
   price?: PriceSeries | null;            // market value over time, for the price graph
+  part?: 'overview' | 'strengths' | 'career';   // which profile tab this is on
 }
 /** One range of the price graph: values in $k, oldest first, and three x-axis labels (start, middle, end). */
 export interface PriceLine { pts: number[]; xs: [string, string, string] }
@@ -73,7 +74,7 @@ function PriceGraph({ price }: { price: PriceSeries }) {
   );
 }
 
-const tone = (s: number): [string, string] => s >= 120 ? ['#1f6b3a', '#fff'] : s >= 100 ? ['#4f9a5f', '#fff'] : s >= 80 ? ['#9ccb84', '#151a16'] : s >= 70 ? ['#d6e49a', '#151a16'] : s >= 50 ? ['#f1e8a8', '#151a16'] : ['#f3c2b9', '#7a1d12'];
+export const tone = (s: number): [string, string] => s >= 120 ? ['#1f6b3a', '#fff'] : s >= 100 ? ['#4f9a5f', '#fff'] : s >= 80 ? ['#9ccb84', '#151a16'] : s >= 70 ? ['#d6e49a', '#151a16'] : s >= 50 ? ['#f1e8a8', '#151a16'] : ['#f3c2b9', '#7a1d12'];
 const pctTone = (p: number) => (p >= 80 ? '#1f6b3a' : p >= 60 ? '#4f9a5f' : p >= 40 ? '#b59a2a' : '#c4573f');
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
@@ -86,7 +87,7 @@ function Card({ title, note, o, children }: { title: string; note?: string; o?: 
   );
 }
 
-export function PlayerCard({ playerNo, games, prev, pct, lineName, poolNote, seasons, current, price }: CardProps) {
+export function PlayerCard({ playerNo, games, prev, pct, lineName, poolNote, seasons, current, price, part = 'overview' }: CardProps) {
   const rnd = (r: number | null) => aflRound(current, r);
   const [splitView, setSplitView] = useState<'pos' | 'opp'>('pos');
   const [ballView, setBallView] = useState<'where' | 'role'>('where');
@@ -94,26 +95,20 @@ export function PlayerCard({ playerNo, games, prev, pct, lineName, poolNote, sea
     for (let i = games.length - 1; i >= 0; i--) if (games[i][14]) return i;
     return -1;
   });
-  // No AFL games this season (e.g. injured all year): still show his season averages from previous years.
-  if (!games.length) {
-    if (!seasons.length) return null;
-    return (
-      <div className="pc-grid">
-        <div className="pc-top">
-          <Card title="Season averages" note={`${seasons.length} season${seasons.length > 1 ? 's' : ''} · AFL Fantasy · no games in ${current}`}>
-            <div className="pc-form pc-season pc-row">
-              {seasons.map(([y, gm, avg]) => (
-                <div key={y} className="pc-fchip" title={`${y}: ${gm} games`}>
-                  <b style={{ background: tone(avg)[0], color: tone(avg)[1] }}>{Math.round(avg)}</b>
-                  <span>’{String(y).slice(2)}</span><i>{gm} gm</i>
-                </div>
-              ))}
-            </div>
-          </Card>
-        </div>
+  if (part === 'career') return seasons.length ? (
+    <Card title="Season averages" note={`${seasons.length} season${seasons.length > 1 ? 's' : ''} · AFL Fantasy`}>
+      <div className="pc-form pc-season pc-row">
+        {seasons.map(([y, gm, avg]) => (
+          <div key={y} className="pc-fchip" title={`${y}: ${gm} games`}>
+            <b style={{ background: tone(avg)[0], color: tone(avg)[1] }}>{Math.round(avg)}</b>
+            <span>’{String(y).slice(2)}</span><i>{gm} gm</i>
+          </div>
+        ))}
       </div>
-    );
-  }
+    </Card>
+  ) : null;
+  // No AFL games this season (e.g. injured all year): nothing to chart, only his price.
+  if (!games.length) return part === 'overview' && price && (price.season || price.three || price.all) ? <PriceGraph price={price} /> : null;
   const scores = games.map((g) => g[3]);
   const sorted = [...scores].sort((a, b) => a - b);
   const median = sorted[Math.floor(sorted.length / 2)];
@@ -167,42 +162,20 @@ export function PlayerCard({ playerNo, games, prev, pct, lineName, poolNote, sea
     <div key={o.k} className="pc-orow"><span>{o.k}</span><em>{o.gm} gm</em><b style={{ background: tone(o.avg)[0], color: tone(o.avg)[1] }}>{o.avg}</b></div>
   );
 
-  return (
-    <div className="pc-grid">
-      <div className="pc-top">
-      {seasons.length > 0 && (
-        <Card title="Season averages" note={`${seasons.length} season${seasons.length > 1 ? 's' : ''} · AFL Fantasy`}>
-          <div className="pc-form pc-season pc-row">
-            {seasons.map(([y, gm, avg]) => (
-              <div key={y} className="pc-fchip" title={`${y}: ${gm} games`}>
-                <b style={{ background: tone(avg)[0], color: tone(avg)[1], outline: y === current ? '2px solid #151a16' : 'none', outlineOffset: 1 }}>{Math.round(avg)}</b>
-                <span>’{String(y).slice(2)}</span><i>{gm} gm</i>
-              </div>
-            ))}
-          </div>
-        </Card>
-      )}
-      <Card o={0} title="Form" note={`all ${games.length} game${games.length === 1 ? '' : 's'} this season · tap one for its heat map`}>
-        {/* Mobile scrolls sideways: start at the latest game, swipe back for round 1. */}
-        <div className="pc-form pc-season pc-row" ref={(el) => { if (el) el.scrollLeft = el.scrollWidth; }}>
-          {games.map((g, idx) => {
-            return (
-              <button key={idx} type="button" onClick={() => setHeatIdx(idx)} aria-pressed={heatIdx === idx} className="pc-fchip">
-                <b style={{ background: tone(g[3])[0], color: tone(g[3])[1], outline: heatIdx === idx ? '2px solid #151a16' : 'none', outlineOffset: 1 }}>{g[3]}</b>
-                <span>{g[1]}</span><i>{rnd(g[0])}</i>
-              </button>
-            );
-          })}
-        </div>
+  if (part === 'overview') return (
+    <>
+      <Card o={2} title="Scoring range" note={`floor ${sorted[0]} · median ${median} · ceiling ${sorted[n - 1]}`}>
+        <div className="pc-dist">{bands.filter((b) => b[1]).map(([l, c, bg]) => <div key={l} style={{ flex: c, background: bg }} title={l} />)}</div>
+        <div className="pc-distl">{bands.map(([l, c, bg]) => <div key={l}><span><i style={{ background: bg }} />{l}</span><b>{Math.round((c / n) * 100)}%</b></div>)}</div>
+        <p className="pc-note">{rangeNote}{rangeNote2}</p>
       </Card>
 
-      </div>
-
-      {/* Desktop: four stacked columns so short cards don't leave gaps. Narrower screens flatten them back into card order (pc-oN). */}
-      <div className="pc-cols">
-      <div className="pc-col">
       {price && (price.season || price.three || price.all) ? <PriceGraph price={price} /> : null}
-
+    </>
+  );
+  return (
+    <div className="pc-cols pc-three">
+      <div className="pc-col">
       <Card o={5} title={ballView === 'where' && zt > 0 ? 'Where he wins the ball' : 'TOG v score'} note={ballView === 'where' && zt > 0 ? `${zt} possessions in 2026` : `time on ground ${Math.round(mean(togs))}% · last 5: ${Math.round(mean(last5.map((g) => g[4] ?? 0)))}%`}>
         {zt > 0 && (
           <div className="pc-seg" role="tablist" aria-label="Where he wins the ball or time on ground">
@@ -236,14 +209,6 @@ export function PlayerCard({ playerNo, games, prev, pct, lineName, poolNote, sea
             )}
           </>
         )}
-      </Card>
-
-      </div>
-      <div className="pc-col">
-      <Card o={2} title="Scoring range" note={`floor ${sorted[0]} · median ${median} · ceiling ${sorted[n - 1]}`}>
-        <div className="pc-dist">{bands.filter((b) => b[1]).map(([l, c, bg]) => <div key={l} style={{ flex: c, background: bg }} title={l} />)}</div>
-        <div className="pc-distl">{bands.map(([l, c, bg]) => <div key={l}><span><i style={{ background: bg }} />{l}</span><b>{Math.round((c / n) * 100)}%</b></div>)}</div>
-        <p className="pc-note">{rangeNote}{rangeNote2}</p>
       </Card>
 
       <Card o={6} title="By quarter" note={`average points · ${current}`}>
@@ -301,7 +266,6 @@ export function PlayerCard({ playerNo, games, prev, pct, lineName, poolNote, sea
         <p className="pc-note" style={{ fontSize: 11 }}>AFL heat map: red is where he spent the most time. His team attacks left to right in the first half; use it for role, not direction.</p>
       </Card>
 
-      </div>
       </div>
     </div>
   );

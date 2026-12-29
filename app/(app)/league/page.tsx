@@ -3,7 +3,6 @@ import { OriginalDraft } from '@/components/OriginalDraft';
 import { Chat } from '@/components/Chat';
 import { Cup } from '@/components/bits';
 import { AllTeamField } from '@/components/AllTeamField';
-import { Face, TradeHighlights } from '@/components/TradeHighlights';
 import { TRADES_2026 } from '@/lib/trades-2026';
 import { newsFor } from '@/lib/player-news';
 import { best22, LINES } from '@/lib/ratings';
@@ -15,11 +14,12 @@ import { LeagueHistory } from '@/components/LeagueHistory';
 import { getLeagueProfile, isLegacyLeague } from '@/lib/league-scope';
 import { CupTables } from '@/components/live/cup';
 import { buildCup } from '@/lib/cup-data';
-import { CUP_NAME, CUP_SEASON } from '@/lib/cup';
+import { CUP_NAME } from '@/lib/cup';
 import { MarketMovers } from '@/components/MarketMovers';
 import { NextUp, SeasonSchedule, type Milestones } from '@/components/SeasonSchedule';
 import { getLeagueRules } from '@/lib/league-rules-server';
-import { SeasonPanel } from '@/components/league/SeasonPanel';
+import { LeagueBoard } from '@/components/league/LeagueBoard';
+import { PlayerNews } from '@/components/league/PlayerNews';
 import { seasonViews } from '@/lib/season-server';
 import { FillLeague, type JoinAdmin } from '@/components/league/InviteSheet';
 
@@ -59,6 +59,11 @@ export default async function LeaguePage() {
   const isDemo = !!(lgRow as { settings?: { demo?: unknown } | null } | null)?.settings?.demo;
   const needsCoach = new Set((isDemo ? [] : join?.open ?? []).map((o) => o.id));
   const season = await seasonViews();
+  const leagueId = await currentLeagueId();
+  // Each side reads as what it got. G-Train's 2026 trades are kept by hand; other leagues use their approved trades.
+  const tradeRows = legacy
+    ? TRADES_2026.map((t) => ({ date: t.date, a: t.sides[0].team, b: t.sides[1].team, aGets: t.sides[1].gives.join(', '), bGets: t.sides[0].gives.join(', ') }))
+    : ownTrades.map((t) => ({ date: new Date(t.decided_at ?? t.created_at).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', timeZone: 'Australia/Perth' }), a: name(t.team_a), b: name(t.team_b), aGets: t.b_gives, bGets: t.a_gives }));
 
   // All-G-Train team: best 2026 averages per line (min. 10 games), 5/7/1/5 + 4 bench.
   const allTeam = best22(league.players.filter((p) => (p.games ?? 0) >= 10 && p.average != null));
@@ -89,95 +94,59 @@ export default async function LeaguePage() {
         </div>
       </header>
 
-      {join && (join.open.length > 0 || join.requests.length > 0) && (
-        <FillLeague admin={join} commish={!!me?.is_commish} league={leagueTitle(leagueName)} clubs={league.teams.map((t) => ({ id: t.id, name: t.name, short_code: t.short_code }))} />
-      )}
-
-      <SeasonPanel seasons={season} me={me?.team_id ?? null} commish={!!me?.is_commish}
-        clubs={league.teams.map((t) => ({ id: t.id, name: t.name, short: t.short_code, logo: t.logo_url ?? null, open: needsCoach.has(t.id) }))} />
-      <div className="lg-top card two">
-        <section className="lg-col lg-fit" aria-labelledby="cup-h">
-          <div className="card-h"><div><span className="mm-eyebrow">Group stage · rounds 5 to 8</span><h2 id="cup-h">{CUP_NAME} {CUP_SEASON}</h2></div><Link href="/live/cup" className="muted" style={{ fontSize: 12 }}>Full cup →</Link></div>
-          <CupTables data={cup} />
-        </section>
-        <div className="lg-col lg-fit"><MarketMovers compact /></div>
-      </div>
-      <SeasonSchedule m={milestones} />
-
-      <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <h2 className="h2" style={{ fontSize: 20 }}>News board</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14 }}>
-          {(news ?? []).map((n, i) => {
+      <LeagueBoard seasons={season} me={me?.team_id ?? null} commish={!!me?.is_commish}
+        clubs={league.teams.map((t) => ({ id: t.id, name: t.name, short: t.short_code, logo: t.logo_url ?? null, open: needsCoach.has(t.id) }))}
+        cup={<><CupTables data={cup} /><Link href="/live/cup" className="lb-more">Full {CUP_NAME} →</Link></>}
+        invite={join && !isDemo && (join.open.length > 0 || join.requests.length > 0) && (
+          <FillLeague popup={String(leagueId)} admin={join} commish={!!me?.is_commish} league={leagueTitle(leagueName)} clubs={league.teams.map((t) => ({ id: t.id, name: t.name, short_code: t.short_code }))} />
+        )}
+        playerNews={<PlayerNews items={newsFor(legacy)} players={league.players.map((p) => ({ id: p.id, name: p.name, afl_club: p.afl_club ?? null }))} />}
+        trades={tradeRows.length ? (
+          <div className="lb-list">{tradeRows.map((t, i) => (
+            <div key={i} className="lb-t"><p><b>{t.a}</b> get {t.aGets}</p><p><b>{t.b}</b> get {t.bGets}</p><time>{t.date}</time></div>
+          ))}</div>
+        ) : <p className="muted" style={{ margin: '6px 0 0', fontSize: 13 }}>{settingUp ? 'Trades show here once squads are locked.' : 'No trades yet.'}</p>}
+        leagueNews={<>
+          {(news ?? []).map((n) => {
             const d = n.happens_at ? new Date(n.happens_at) : null;
             const going = (rsvps ?? []).filter((r) => r.news_id === n.id && r.answer === 'yes').length;
             const mine = (rsvps ?? []).find((r) => r.news_id === n.id && r.user_id === me?.user_id)?.answer;
-            const hero = i === 0;
             return (
-              <article key={n.id} style={{ display: 'flex', flexDirection: 'column', gap: 14, justifyContent: 'space-between', borderRadius: 16, padding: 18, ...(hero ? { background: 'var(--g5)', color: 'var(--cream)' } : { background: '#fff', border: '1px solid var(--line)' }) }}>
-                <div style={{ display: 'flex', gap: 14 }}>
-                  <div style={{ flex: 'none', width: 64, padding: '8px 0', borderRadius: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', ...(hero ? { background: 'var(--cream)', color: 'var(--ink)' } : { background: 'var(--ink)', color: 'var(--cream)' }) }}>
-                    <span style={{ font: '500 11px var(--mono)', textTransform: 'uppercase' }}>{d ? d.toLocaleString('en-AU', { month: 'short' }) : 'TBC'}</span>
-                    <span style={{ font: '900 32px/1 var(--display)' }}>{d ? d.getDate() : '?'}</span>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
-                    <span style={{ font: '500 10px var(--mono)', letterSpacing: '.08em', textTransform: 'uppercase', color: hero ? '#cfe6c2' : 'var(--g5)' }}>{n.kind}</span>
-                    <span style={{ font: '600 17px var(--font)' }}>{n.title}</span>
-                    <span style={{ fontSize: 13, color: hero ? '#d5ddd3' : 'var(--muted)' }}>{[n.location, n.details].filter(Boolean).join(' · ')}</span>
-                  </div>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: 13, color: hero ? '#d5ddd3' : 'var(--muted)' }}>{going} going</span>
-                  <div style={{ display: 'flex', gap: 6 }}>
+              <article key={n.id} className="lb-n">
+                <b>{n.title}</b>
+                <p>{[d?.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Australia/Perth' }), n.location, n.details].filter(Boolean).join(' · ')}</p>
+                {d && (
+                  <div className="lb-rsvp">
                     {(['yes', 'maybe', 'no'] as const).map((ans) => (
                       <form key={ans} action={rsvp.bind(null, n.id, ans)}>
-                        <button type="submit" className="btn" aria-pressed={mine === ans} style={mine === ans ? { background: 'var(--ink)', color: '#fff', borderColor: 'var(--ink)' } : undefined}>
-                          {ans === 'yes' ? 'In' : ans === 'maybe' ? 'Maybe' : 'Out'}
-                        </button>
+                        <button type="submit" className="btn" aria-pressed={mine === ans} style={mine === ans ? { background: 'var(--ink)', color: '#fff', borderColor: 'var(--ink)' } : undefined}>{ans === 'yes' ? 'In' : ans === 'maybe' ? 'Maybe' : 'Out'}</button>
                       </form>
                     ))}
+                    <span>{going} going</span>
                   </div>
-                </div>
+                )}
               </article>
             );
           })}
-          {!news?.length && <div className="card muted" style={{ padding: 18 }}>Nothing posted yet. The commish posts draft day, deadlines and catch-ups here.</div>}
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span className="eyebrow">Player news</span>
-          <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingBottom: 6, scrollSnapType: 'x mandatory' }}>
-            {newsFor(legacy).map((n) => {
-              const p = league.players.find((x) => x.name === n.player) ?? null;
-              return (
-                <article key={n.player} className="card" style={{ flex: '0 0 260px', scrollSnapAlign: 'start', padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                    <Face p={p} label={n.player} size={44} />
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-                      <span style={{ font: '500 10px var(--mono)', letterSpacing: '.08em', textTransform: 'uppercase', color: n.tag === 'Off-field' || n.tag === 'Injury' ? '#b4532a' : 'var(--g5)' }}>{n.tag}</span>
-                      <span style={{ font: '600 14px/1.2 var(--font)' }}>{p ? <Link href={`/players/${p.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>{n.title}</Link> : n.title}</span>
-                      {p && <span className="muted" style={{ fontSize: 11 }}>{name(p.team_id)}</span>}
-                    </div>
-                  </div>
-                  <p style={{ margin: 0, fontSize: 13, lineHeight: 1.45, color: 'var(--muted)' }}>{n.body}</p>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-        {me?.is_commish && (
-          <details className="card" style={{ padding: 14 }}>
-            <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Post news</summary>
-            <form action={postNews} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10, marginTop: 12 }}>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span className="eyebrow">Type</span>
-                <select name="kind" className="input">{['Draft day', 'Deadline', 'Catch-up', 'Market', 'News'].map((k) => <option key={k}>{k}</option>)}</select></label>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span className="eyebrow">Title</span><input name="title" required className="input" /></label>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span className="eyebrow">When</span><input name="happens_at" type="datetime-local" className="input" /></label>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span className="eyebrow">Where</span><input name="location" className="input" /></label>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, gridColumn: '1 / -1' }}><span className="eyebrow">Details</span><input name="details" className="input" /></label>
-              <button type="submit" className="btn dark" style={{ justifySelf: 'start' }}>Post</button>
-            </form>
-          </details>
-        )}
-      </section>
+          {!news?.length && <p className="muted" style={{ margin: '6px 0 0', fontSize: 13 }}>Nothing posted yet.</p>}
+          {me?.is_commish && (
+            <details style={{ marginTop: 8 }}>
+              <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: 13, minHeight: 32, alignContent: 'center' }}>Post news</summary>
+              <form action={postNews} style={{ display: 'grid', gap: 10, marginTop: 8 }}>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span>Type</span>
+                  <select name="kind" className="input">{['Draft day', 'Deadline', 'Catch-up', 'Market', 'News'].map((k) => <option key={k}>{k}</option>)}</select></label>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span>Title</span><input name="title" required className="input" /></label>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span>When</span><input name="happens_at" type="datetime-local" className="input" /></label>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span>Where</span><input name="location" className="input" /></label>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span>Details</span><input name="details" className="input" /></label>
+                <button type="submit" className="btn dark" style={{ justifySelf: 'start' }}>Post</button>
+              </form>
+            </details>
+          )}
+        </>}
+      />
+      <SeasonSchedule m={milestones} />
+      <MarketMovers />
 
       <div className="split" style={{ gap: 22 }}>
         {/* Left: honour roll, flags */}
@@ -211,32 +180,8 @@ export default async function LeaguePage() {
           </section>
         </div>
 
-        {/* Middle: trade highlights, then chat */}
+        {/* Middle: chat */}
         <div style={{ flex: '999 1 380px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 24 }}>
-          {legacy ? (
-            <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div>
-                <span className="eyebrow">{TRADES_2026.length} trades this season · newest first</span>
-                <h2 className="h2" style={{ fontSize: 22 }}>Trade highlights {CURRENT_SEASON}</h2>
-              </div>
-              <TradeHighlights trades={TRADES_2026} players={league.players} teams={league.teams} />
-            </section>
-          ) : (
-            // Other leagues: only this league's own approved trades, and only once its squads are locked in.
-            <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div>
-                <span className="eyebrow">{settingUp ? 'Starts once squads are locked' : `${ownTrades.length} trade${ownTrades.length === 1 ? '' : 's'} · newest first`}</span>
-                <h2 className="h2" style={{ fontSize: 22 }}>Trade highlights</h2>
-              </div>
-              {settingUp || !ownTrades.length
-                ? <div className="card muted" style={{ padding: 18, fontSize: 14 }}>{settingUp ? 'Trades are recorded here once your league is fully set up and squads are locked.' : 'No trades yet. Approved trades show up here.'}</div>
-                : <div className="card" style={{ padding: 0 }}>{ownTrades.map((t) => (
-                    <div key={t.id} style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 8, padding: '10px 14px', borderTop: '1px solid var(--line)', fontSize: 13.5 }}>
-                      <span><b>{name(t.team_a)}</b> get {t.b_gives} · <b>{name(t.team_b)}</b> get {t.a_gives}</span>
-                      <span className="muted" style={{ fontSize: 12 }}>{new Date(t.decided_at ?? t.created_at).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', timeZone: 'Australia/Perth' })}</span>
-                    </div>))}</div>}
-            </section>
-          )}
           <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <h2 className="h2" style={{ fontSize: 20 }}>Chat</h2>
             {me && <Chat initial={(chat ?? []).reverse()} teams={league.teams} myTeamId={me.team_id} readOnly={!!me.is_guest} />}
