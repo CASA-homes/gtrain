@@ -100,7 +100,7 @@ export default async function LeaguePage() {
         invite={join && !isDemo && (join.open.length > 0 || join.requests.length > 0) && (
           <FillLeague popup={String(leagueId)} admin={join} commish={!!me?.is_commish} league={leagueTitle(leagueName)} clubs={league.teams.map((t) => ({ id: t.id, name: t.name, short_code: t.short_code }))} />
         )}
-        playerNews={<PlayerNews items={newsFor(legacy)} players={league.players.map((p) => ({ id: p.id, name: p.name, afl_club: p.afl_club ?? null }))} />}
+        playerNews={<PlayerNews items={newsFor(legacy)} players={[...league.players, ...league.freeAgents].map((p) => ({ id: p.id, name: p.name, afl_club: p.afl_club ?? null }))} />}
         trades={tradeRows.length ? (
           <div className="lb-list">{tradeRows.map((t, i) => (
             <div key={i} className="lb-t"><p><b>{t.a}</b> get {t.aGets}</p><p><b>{t.b}</b> get {t.bGets}</p><time>{t.date}</time></div>
