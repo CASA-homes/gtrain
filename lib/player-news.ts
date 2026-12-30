@@ -5,6 +5,10 @@ export interface PlayerStory { player: string; tag: 'Trade' | 'Off-field' | 'Inj
 
 export const PLAYER_NEWS: PlayerStory[] = [
   {
+    player: 'J. Impey', tag: 'Off-field', date: '2026-12-30', title: 'Vale Jarman Impey',
+    body: 'The Hawthorn defender died after a boating accident on the Murray River near Moama on Monday evening, aged 31, with his body recovered on Tuesday. He played 244 games for Port Adelaide and Hawthorn and was an All-Australian, and tributes have poured in from both clubs and across the AFL. Serong So’Right had kept him off an 86 average, but footy is a long way second this week.',
+  },
+  {
     player: 'N. Wanganeen-Milera', tag: 'Role', date: '2026-12-25', title: 'Crows join the Nas chase',
     body: 'Adelaide are now reported to see the South Aussie as a possible priority target ahead of 2027, pitching their new $100 million Thebarton headquarters as a lure, though there’s no formal approach on record. That adds to Tasmania’s reported mega-offer and interest from Geelong and Port. Pato’s Fantasy Team kept him off a 105.4 average, and none of it changes his 2027 at St Kilda.',
   },
@@ -71,10 +75,6 @@ export const PLAYER_NEWS: PlayerStory[] = [
   {
     player: 'M. Murdock', tag: 'Role', date: '2026-12-07', title: 'Murdock tipped for bigger forward role',
     body: 'West Coast are backing the second-year small forward to play deeper and carry real load in 2027, with the Eagles light on proven smalls and Jamie Cripps retiring. Murdock says he’s been picking Cripps’ brain on the craft after averaging 16 disposals, four tackles and a goal across 20 games. NSW-ACT Academy let him go after a 70 average, so he’s a handy late draft option if the role sticks.',
-  },
-  {
-    player: 'N. Madden', tag: 'Role', date: '2026-12-07', title: 'Giants back Madden as No.1 ruck',
-    body: 'After missing out on Tim English and Rowan Marshall, GWS have added ex-Blue Alex Mirkov as ruck support for Madden rather than a big-name rival. That leaves the job squarely with Madden heading into 2027. Fo’ Sheezel my Neezel kept him off a 68 average in nine games, and a full season as the main man is where the upside is.',
   },
 ];
 
