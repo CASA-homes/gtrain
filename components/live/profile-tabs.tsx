@@ -6,7 +6,7 @@ import { usePremium } from '@/components/PlanContext';
 import { loadClubRows } from '@/app/(app)/live/club-rows-action';
 import type { MProfile } from '@/lib/mens-round';
 
-import { aflSized } from '@/lib/photos';
+import { heatMapUrl, SHOW_HEAT_MAPS } from '@/lib/heat';
 type Tab = 'round' | 'season' | 'club';
 
 export function ProfileTabs({ roundLabel, round, prof, proj, clubName, defaultTab = 'season', fullName }: {
@@ -136,7 +136,7 @@ export function RoundDetail({ g, playerNo, proj }: { g: [number, string | null, 
   const qs = [g[6], g[7], g[8], g[9]], zones: [string, number | null][] = [['D50', g[10]], ['D-mid', g[11]], ['A-mid', g[12]], ['A50', g[13]]];
   const qMax = Math.max(30, ...qs.map((x) => x ?? 0));
   const zTot = zones.reduce((a, [, v]) => a + (v ?? 0), 0);
-  const heat = g[14] && playerNo ? aflSized(`https://s.afl.com.au/heatmaps/2026/match-${g[14]}-${playerNo}.png`, 480) : null;
+  const heat = heatMapUrl(2026, g[14], playerNo);
   return (
     <>
       <div className="pt-tiles">
@@ -153,11 +153,11 @@ export function RoundDetail({ g, playerNo, proj }: { g: [number, string | null, 
       <div className="mx-sh-sec"><span className="rh-k">Where he won the ball · {zTot} possessions</span>
         <div className="rd-zones">{zones.map(([k, v]) => <div key={k} style={{ flexGrow: Math.max(1, v ?? 0) }}><b className="rh-mono">{v ?? 0}</b><em>{k}</em></div>)}</div>
       </div>
-      <div className="mx-sh-sec"><span className="rh-k">Heat map</span>
+      {SHOW_HEAT_MAPS && <div className="mx-sh-sec"><span className="rh-k">Heat map</span>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {heat ? <img src={heat} alt={`Heat map v ${g[1]}`} className="rd-heat" loading="lazy" /> : <span className="rh-dim" style={{ fontSize: 13 }}>No heat map for this game.</span>}
         {heat && <span className="rh-dim" style={{ fontSize: 11.5 }}>AFL heat map: red is where he spent the most time.</span>}
-      </div>
+      </div>}
     </>
   );
 }
