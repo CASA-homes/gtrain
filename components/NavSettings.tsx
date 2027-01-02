@@ -2,6 +2,7 @@
 // Header settings cog: commish alerts, theme, profile, this league, notifications, sign out. Leagues live in LeagueSwitch.
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { openGuide } from '@/components/guide/open';
 import { PushToggle } from '@/components/PushToggle';
 
 export type MyLeague = { id: number; name: string; is_commish: boolean };
@@ -56,6 +57,7 @@ export function NavSettings({ leagues, current, siteAdmin = false, todo = [] }: 
             {here && <Link href="/league/settings?g=coaches&invite=1" className="nset-row" onClick={() => setOpen(false)}><b>Invite a coach</b><span>League code and link</span></Link>}
             {here?.is_commish && <Link href="/league/settings" className="nset-row" onClick={() => setOpen(false)}><b>League settings</b><span>Coaches, dates, rules</span></Link>}
             <Link href="/membership" className="nset-row" onClick={() => setOpen(false)}><b>Membership</b><span>Your league’s plan and your add-ons</span></Link>
+            <button type="button" className="nset-row" onClick={() => { setOpen(false); openGuide(); }}><b>Coach’s guide</b><span>Contracts, salary cap, KT</span></button>
             <Link href="/help" className="nset-row" onClick={() => setOpen(false)}><b>Help and glossary</b><span>FAQs, what every term means</span></Link>
             {siteAdmin && <Link href="/admin" className="nset-row" onClick={() => setOpen(false)}><b>Site admin</b><span>Every league, users, health</span></Link>}
           </div>

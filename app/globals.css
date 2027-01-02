@@ -106,10 +106,13 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
 .nav .nav-short { display: none; }
 .nav-out button { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 
+/* The header has to hold one line on a laptop; Sign out is in the settings menu too. */
+@media (min-width: 641px) and (max-width: 1400px) { .nav-out { display: none; } .nav-in { column-gap: 10px; } .nav .nav-search { min-width: 120px; } }
+
 /* Phones: slim top row (brand, my club, sign out) and an icon tab strip underneath. */
 @media (max-width: 640px) {
   .nav { padding-top: env(safe-area-inset-top, 0px); }
-  .nav-in { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 8px 10px; min-height: 0; padding: 8px 0 10px; }
+  .nav-in { display: grid; grid-template-columns: 1fr auto auto auto auto; align-items: center; gap: 8px 8px; min-height: 0; padding: 8px 0 10px; }
   .nav-search { width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 10px; }
   .nav-brand { margin: 0; gap: 8px; }
   .nav-mark { width: 28px; height: 28px; }
@@ -2970,6 +2973,11 @@ html.theme-dark img, html.theme-dark video, html.theme-dark picture, html.theme-
 .st-seg button { min-width: 52px; min-height: 42px; border-radius: 12px; border: 1px solid var(--khq-line); background: var(--surface); font: 600 15px var(--font); cursor: pointer; }
 .st-seg button[aria-pressed='true'] { border: 2px solid var(--khq-sage); background: #eef3ec; }
 .st-opt { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--khq-line); background: var(--surface); font: inherit; color: inherit; cursor: pointer; text-decoration: none; }
+button.lg-alt { border: 1px solid var(--khq-line); background: var(--surface); border-radius: 12px; min-height: 44px; padding: 0 18px; font: 600 14px var(--font); color: var(--ink); cursor: pointer; }
+.st-switch { position: relative; display: flex; align-items: center; gap: 14px; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--khq-line); background: var(--surface); cursor: pointer; }
+.st-switch > span { flex: 1; display: flex; flex-direction: column; gap: 3px; } .st-switch b { font-size: 15px; } .st-switch small { font-size: 13px; line-height: 1.4; color: var(--muted); }
+.st-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; } .st-switch i { flex: none; width: 46px; height: 27px; border-radius: 99px; background: #cdd4c9; position: relative; transition: background .15s; } .st-switch i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .25); transition: transform .15s; }
+.st-switch input:checked + i { background: var(--khq-sage); } .st-switch input:checked + i::after { transform: translateX(19px); } .st-switch input:focus-visible + i { outline: 2px solid var(--khq-sage); outline-offset: 2px; }
 .st-opt b { font-size: 15px; } .st-opt span { font-size: 13px; color: var(--muted); }
 .st-opt[aria-pressed='true'] { border: 2px solid var(--khq-sage); padding: 12px 13px; background: #f4f7f3; }
 a.st-opt:hover, button.st-opt:hover { border-color: var(--khq-sage); }

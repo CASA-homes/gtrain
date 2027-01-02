@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 const TABS = [['stock', 'Stock market'], ['clauses', 'Release clauses'], ['free-agents', 'Free agents']] as const;
 type Tab = (typeof TABS)[number][0];
 
-export function MarketTabs({ stock, clauses, fa, counts, initial = 'stock' }: { stock: ReactNode; clauses: ReactNode; fa: ReactNode; counts: { clauses: number; fa: number }; initial?: Tab }) {
+export function MarketTabs({ stock, clauses, fa, counts, initial = 'stock', shares = true }: { /** extra finances on: the board is a stock market, else a price list */ shares?: boolean; stock: ReactNode; clauses: ReactNode; fa: ReactNode; counts: { clauses: number; fa: number }; initial?: Tab }) {
   const [tab, setTab] = useState<Tab>(initial);
   useEffect(() => {
     const u = new URL(window.location.href);
@@ -18,7 +18,7 @@ export function MarketTabs({ stock, clauses, fa, counts, initial = 'stock' }: { 
       <div className="mt-tabs" role="tablist" aria-label="Player market">
         {TABS.map(([k, label]) => (
           <button key={k} type="button" role="tab" id={`mt-${k}`} aria-selected={tab === k} aria-controls={`mt-p-${k}`} className={tab === k ? 'on' : undefined} onClick={() => setTab(k)}>
-            {label}{k === 'clauses' ? <em>{counts.clauses}</em> : k === 'free-agents' ? <em>{counts.fa}</em> : null}
+            {k === 'stock' && !shares ? 'Player values' : label}{k === 'clauses' ? <em>{counts.clauses}</em> : k === 'free-agents' ? <em>{counts.fa}</em> : null}
           </button>
         ))}
       </div>

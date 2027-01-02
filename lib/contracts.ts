@@ -62,14 +62,16 @@ export function clauseFor(s: KcSettings, tier: Tier, rate: number): number | nul
   if (tier !== 'standard' && tier !== 'high') return null;
   return Math.round((rate * s.kt_per_k * (tier === 'high' ? s.clause_high_pct ?? 100 : s.clause_std_pct ?? 50)) / 100);
 }
-/** A contract's clause: fixed at signing (clause_kt). None in his last 6 months (final year, once the mid-season window
+/** A contract's clause: the higher of where it was set at signing (clause_kt) and the same share of his value today
+ *  (migration 0134, mirrors kc_clause), so it climbs as he does. None in his last 6 months (final year, once the mid-season window
  *  has closed), for no-clause deals or pending free agents. */
 export function clauseKt(s: KcSettings, c: Pick<Contract, 'tier' | 'end_season'> & { clause_kt?: number | null; ext?: Contract['ext'] }, rate: number, pending = false): number | null {
   // Extended: the extension's clause applies now (mirrors kc_clause).
-  if (c.ext) return c.ext.tier === 'none' ? null : c.ext.clause_kt ?? clauseFor(s, c.ext.tier, rate);
+  if (c.ext) return c.ext.tier === 'none' ? null : risen(c.ext.clause_kt, clauseFor(s, c.ext.tier, rate));
   if (c.tier === 'none' || c.tier === 'protected' || (c.end_season <= s.season && !!s.midseason_at) || pending) return null;
-  return c.clause_kt ?? clauseFor(s, c.tier, rate);
+  return risen(c.clause_kt, clauseFor(s, c.tier, rate));
 }
+const risen = (signed: number | null | undefined, now: number | null) => (signed == null && now == null ? null : Math.max(signed ?? 0, now ?? 0));
 export interface Claim { id: number; contract_id: number; player_id: number; buyer_team: number; seller_team: number; price_kt: number; season: number; expires_at: string; status: string; created_at: string; drop_player?: number | null; offer_years?: number | null; offer_salary_k?: number | null }
 export interface CapAdjust { team_id: number; season: number; amount_k: number; reason: string }
 /** Cost of releasing a contract now: 50% of salary dead this season, 20% a season after that, and a KT fee of

@@ -19,6 +19,9 @@ function watch(page: Page, origin: string) {
 async function settle(page: Page) {
   await page.waitForLoadState('domcontentloaded');
   await page.waitForTimeout(1500);
+  // The start-of-game tutorial opens over the first page.
+  const tut = page.getByRole('button', { name: 'Skip tutorial' });
+  if (await tut.isVisible().catch(() => false)) await tut.click();
   // The demo guide's page tour: skip it so it never covers what we click.
   const skip = page.getByRole('button', { name: 'Skip this tour' });
   if (await skip.isVisible().catch(() => false)) await skip.click();
