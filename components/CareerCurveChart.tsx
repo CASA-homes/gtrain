@@ -21,8 +21,6 @@ export function CareerCurveChart({ c, lineName, name }: { c: CareerCurve; lineNa
   const conePath = cone.length
     ? `${cone.map((k, i) => `${i ? 'L' : 'M'}${x(k.age).toFixed(1)},${y(k.hi).toFixed(1)}`).join(' ')} ${[...cone].reverse().map((k) => `L${x(k.age).toFixed(1)},${y(k.lo).toFixed(1)}`).join(' ')} Z`
     : '';
-  const bestCase = cone.reduce<{ age: number; hi: number } | null>((m, k) => (!m || k.hi > m.hi ? k : m), null);
-  const lowAt = (bestCase && cone.find((k) => k.age === bestCase.age)) ?? cone[cone.length - 1];
 
   return (
     <figure style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -54,8 +52,6 @@ export function CareerCurveChart({ c, lineName, name }: { c: CareerCurve; lineNa
             <path d={conePath} fill="#1f6b3a" opacity=".12" />
             <path d={cone.map((k, i) => `${i ? 'L' : 'M'}${x(k.age).toFixed(1)},${y(k.hi).toFixed(1)}`).join(' ')} fill="none" stroke="#1f6b3a" strokeWidth="1" strokeDasharray="2 4" opacity=".7" />
             <path d={cone.map((k, i) => `${i ? 'L' : 'M'}${x(k.age).toFixed(1)},${y(k.lo).toFixed(1)}`).join(' ')} fill="none" stroke="#1f6b3a" strokeWidth="1" strokeDasharray="2 4" opacity=".7" />
-            {bestCase && bestCase.hi > (peakProj?.avg ?? 0) + 2 && <text x={x(bestCase.age)} y={y(bestCase.hi) - 7} textAnchor="middle" style={{ font: '600 12px var(--font)', fill: '#1f6b3a' }}>best case {Math.round(bestCase.hi)}</text>}
-            {lowAt && lowAt.lo < (peakProj?.avg ?? 999) - 2 && <text x={x(lowAt.age)} y={y(lowAt.lo) + 14} textAnchor="middle" style={{ font: '12px var(--font)', fill: '#1f6b3a' }}>low end {Math.round(lowAt.lo)}</text>}
           </g>
         )}
         {c.projected.length > 1 && <path d={path(c.projected)} fill="none" stroke="#1f6b3a" strokeWidth="2.5" strokeDasharray="6 5" strokeLinecap="round" />}
