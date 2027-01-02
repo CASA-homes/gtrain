@@ -193,7 +193,7 @@ export function Tutorial({ rules: r, auto, club }: { rules: GuideRules; auto: bo
         </div>
         <div className="tu-foot">
           {i > 0 && !end_ && <button type="button" className="tu-btn" onClick={() => setI(i - 1)}>Back</button>}
-          {end_ && <button type="button" className="tu-btn" onClick={() => { close(); openGuide('contracts'); }}>Open the guide</button>}
+          {end_ && <button type="button" className="tu-btn" onClick={() => { close(); openGuide('contracts'); }}>Guide</button>}
           <button type="button" className="tu-btn go" onClick={() => (end_ ? close() : setI(i + 1))}>{st.next}</button>
         </div>
       </div>
