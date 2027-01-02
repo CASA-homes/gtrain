@@ -109,7 +109,7 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
 /* Phones: slim top row (brand, my club, sign out) and an icon tab strip underneath. */
 @media (max-width: 640px) {
   .nav { padding-top: env(safe-area-inset-top, 0px); }
-  .nav-in { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 8px 10px; min-height: 0; padding: 8px 0 10px; }
+  .nav-in { display: grid; grid-template-columns: 1fr auto auto auto auto; align-items: center; gap: 8px 8px; min-height: 0; padding: 8px 0 10px; }
   .nav-search { width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 10px; }
   .nav-brand { margin: 0; gap: 8px; }
   .nav-mark { width: 28px; height: 28px; }

@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { PrefetchKind } from 'next/dist/client/components/router-reducer/router-reducer-types';
 import { NavSearch } from '@/components/NavSearch';
 import { type CommishTodo, NavSettings, type MyLeague } from '@/components/NavSettings';
+import { openGuide } from '@/components/guide/open';
 import { LeagueSwitch } from '@/components/LeagueSwitch';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -147,6 +148,9 @@ export function Nav({ myTeamId, shortCode, guest = false, logo, leagues = [], le
         </div>
         <NavSearch />
         <LeagueSwitch leagues={leagues} current={leagueId} myTeamId={myTeamId} shortCode={shortCode} logo={logo ?? null} guest={guest} />
+        <button type="button" className="nset-btn nav-guide" onClick={() => openGuide()} aria-label="Coach’s guide" title="Coach’s guide: contracts, salary cap and KT">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.2-2.6 3.9" /><path d="M12 17.2v.1" /></svg>
+        </button>
         <NavSettings leagues={leagues} current={leagueId} siteAdmin={siteAdmin} todo={todo} />
         <form action="/auth/signout" method="post" className="nav-out">
           <button type="submit" aria-label="Sign out" title="Sign out"><Icon name="signout" /><span className="nav-label">Sign out</span></button>

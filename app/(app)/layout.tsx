@@ -13,6 +13,9 @@ import { TradeWatch } from '@/components/TradeWatch';
 import { PushPrompt } from '@/components/PushToggle';
 import { DemoGuide } from '@/components/demo/DemoGuide';
 import { getDemoGuide, type DemoSettings } from '@/lib/demo';
+import { Tutorial } from '@/components/guide/Tutorial';
+import { Guide } from '@/components/guide/Guide';
+import { guideRules } from '@/lib/guide';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,9 +25,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const supabase = await createClient();
   const lid = await currentLeagueId();
   // While a new league's coaches pick their squads, every page points them (and the commish) at squad setup.
-  const [{ teams }, { data: lq }, lgQ, siteAdmin, todoQ, trades] = await Promise.all([getLeague(), supabase.rpc('my_leagues'),
+  const [{ teams }, { data: lq }, lgQ, siteAdmin, todoQ, trades, { data: kcRules }] = await Promise.all([getLeague(), supabase.rpc('my_leagues'),
     lid !== 1 && !me.is_guest ? supabase.from('leagues').select('setup_mode, squads_locked_at, settings').eq('id', lid).maybeSingle() : Promise.resolve({ data: null }), isSiteAdmin(),
-    me.is_commish ? supabase.rpc('commish_todo') : Promise.resolve({ data: [] }), me.is_guest ? null : getTradeInbox(me.team_id)]);
+    me.is_commish ? supabase.rpc('commish_todo') : Promise.resolve({ data: [] }), me.is_guest ? null : getTradeInbox(me.team_id),
+    supabase.from('kc_settings').select('*').eq('league_id', lid).maybeSingle()]);
+  const rules = guideRules(kcRules);
   // The red dot: offers waiting on this club first, then (commish) deals to approve and everything in commish_todo.
   const waiting = trades?.waiting ?? [];
   const agreed = me.is_commish ? trades?.agreed ?? [] : [];
@@ -61,6 +66,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         {!demo && !me.is_guest && <PushPrompt />}
         {children}
       </main>
+      {/* The start-of-game tutorial opens once by itself, unless the coach is being sent to pick a squad first. */}
+      <Guide rules={rules} teamId={me.is_guest ? null : me.team_id} />
+      <Tutorial rules={rules} club={me.is_guest ? null : mine?.name ?? null} auto={!me.is_guest && !(picking && !me.is_commish && myStatus === 'picking')} />
       {demo && <span hidden data-demo-league />}
       {demo && <DemoGuide g={demo} anon={anon} />}
       {picking && !me.is_commish && !me.is_guest && myStatus === 'picking' && (

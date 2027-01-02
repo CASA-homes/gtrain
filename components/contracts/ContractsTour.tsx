@@ -125,7 +125,7 @@ export function ContractsTour({ setup, keeperCap, softCap, deadline, showButton 
   const list = useMemo(() => steps(setup, keeperCap, softCap, deadline, keepers, clause), [setup, keeperCap, softCap, deadline, keepers, clause]);
   const [i, setI] = useState<number | null>(null);
   // Opens by itself the first time, except in a demo league, where the demo guide already tours this page.
-  useEffect(() => { if (document.querySelector('[data-demo-league]')) return; try { if (!localStorage.getItem(KEY)) setI(0); } catch { /* storage blocked: skip the auto tour */ } }, []);
+  useEffect(() => { if (document.querySelector('[data-demo-league]')) return; /* the start-of-game tutorial goes first; this waits for the next visit */ try { if (localStorage.getItem('khq-tutorial-v1') && !localStorage.getItem(KEY)) setI(0); } catch { /* storage blocked: skip the auto tour */ } }, []);
 
   useEffect(() => { const o = () => setI(0); window.addEventListener('khq-tour-open', o); return () => window.removeEventListener('khq-tour-open', o); }, []);
   const close = useCallback(() => { setI(null); try { localStorage.setItem(KEY, '1'); } catch { /* ignore */ } }, []);
