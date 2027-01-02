@@ -15,7 +15,11 @@ import { DraftProfileCard } from '@/components/DraftProfileCard';
 import { draftProfileFor } from '@/lib/draft-profiles';
 import { PlayerCard } from '@/components/PlayerCard';
 import { playerCard } from '@/lib/player-card';
-import { matchLog } from '@/lib/player-log';
+import { matchLog, seasonRounds } from '@/lib/player-log';
+import { extraFor } from '@/lib/player-extra';
+import { similarPlayers } from '@/lib/similar';
+import { ClubHistory } from '@/components/players/ClubHistory';
+import { LikeHim } from '@/components/players/LikeHim';
 import { MatchLog } from '@/components/players/MatchLog';
 import { ProfileTabs, type ProfileTab } from '@/components/players/ProfileTabs';
 import { DRAFTEES } from '@/lib/draft-history';
@@ -51,7 +55,9 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
   const prof = draftProfileFor(drafted?.y ?? p.draft_year, drafted?.n ?? p.full_name ?? p.name);
   const start: ProfileTab = view === 'draft' ? 'career' : (['matches', 'strengths', 'career'] as const).find((t) => t === tab) ?? 'overview';
   const log = matchLog(p.dfs_id);
-  const recent = (log[0]?.games ?? []).slice(0, 10).reverse().map((g) => ({ rd: g.rd, opp: g.opp, score: g.score }));
+  const recent = seasonRounds(log[0]);
+  const extra = extraFor(p.dfs_id);
+  const like = similarPlayers(p, [...league.players, ...league.freeAgents], rates, (q) => league.ratings.get(q.id)?.line ?? 'MID', (t) => league.teams.find((x) => x.id === t)?.name ?? null);
   const card = playerCard(p, r, league.players, league.ratings);
   const pool26 = [...league.players, ...league.freeAgents].filter((x) => (x.games ?? 0) >= 10 && x.average != null).sort((x, y) => (y.average ?? 0) - (x.average ?? 0));
   const rank26 = pool26.findIndex((x) => x.id === p.id);
@@ -69,6 +75,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
     ['Drafted', p.draft_pick ? `#${p.draft_pick} ’${String(p.draft_year).slice(2)}` : p.draft_year ? `${p.draft_year}` : '–'],
     ['Games', p.career_games != null ? String(p.career_games) : '–'],
     ['Debut', p.debut_year ? String(p.debut_year) : '–'],
+    ...(extra?.f === 'L' ? [['Foot', 'Left footer'] as [string, string]] : []),
   ];
 
   return (
@@ -93,7 +100,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
               </div>
               <h1 className="phx-name">{p.full_name ?? p.name}</h1>
               <div className="phx-bio">
-                {bio.map(([k, v]) => <span key={k}>{k === 'Age' ? `${v} yrs` : k === 'Height' ? v : k === 'Drafted' ? `Drafted ${v}` : k === 'Games' ? `${v} games` : `Debut ${v}`}</span>)}
+                {bio.map(([k, v]) => <span key={k}>{k === 'Age' ? `${v} yrs` : k === 'Height' || k === 'Foot' ? v : k === 'Drafted' ? `Drafted ${v}` : k === 'Games' ? `${v} games` : `Debut ${v}`}</span>)}
                 {prof ? (
                   <Link href={`/players/${p.id}?tab=career#draft`} className="phx-draft">Draft profile</Link>
                 ) : null}
@@ -113,7 +120,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
         </div>
       </header>
 
-      <ProfileTabs key={`${p.id}-${start}`} start={start} recent={recent}
+      <ProfileTabs key={`${p.id}-${start}`} start={start} recent={recent} year={log[0]?.year ?? null}
         overview={<>
           <div className="pt-3">
             <section className="pc-card"><h3>Summary</h3><SummaryClamp paras={summary} /></section>
@@ -167,14 +174,17 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
           ))}</div> : <p className="muted" style={{ fontSize: 13 }}>No AFL games in {CURRENT_SEASON}, so there’s nothing to grade yet.</p>}
         </section>
           </div>
-          {card && <PlayerCard {...card} part="strengths" />}
+          {card && <PlayerCard {...card} part="strengths" like={like.rows.length ? <LikeHim {...like} name={p.name.split(' ').slice(-1)[0]} avg={p.average} value={mv} /> : null} />}
         </>}
         career={<>
           {card && <PlayerCard {...card} part="career" />}
+          <div className={extra?.c?.length ? 'pt-cc' : undefined}>
+          {extra?.c?.length ? <ClubHistory spells={extra.c} now={p.list_status ? null : p.afl_club} season={CURRENT_SEASON} pick={p.draft_pick} /> : null}
           <section className="pc-card">
             <h3><span>Career curve</span><small>average by age</small></h3>
             <CareerCurveChart c={cc} lineName={LINE_NAME[line]} name={p.name} />
           </section>
+          </div>
           {prof && (
         <section id="draft" className="card" style={{ padding: '20px 22px', display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div className="row-between" style={{ flexWrap: 'wrap', gap: 8 }}>

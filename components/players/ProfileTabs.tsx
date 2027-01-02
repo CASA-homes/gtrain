@@ -6,9 +6,9 @@ import '@/components/league/season.css';
 import './profile.css';
 
 export type ProfileTab = 'overview' | 'matches' | 'strengths' | 'career';
-const TABS: [ProfileTab, string][] = [['overview', 'Overview'], ['matches', 'Matches'], ['strengths', 'Strengths'], ['career', 'Career']];
+const TABS: [ProfileTab, string][] = [['overview', 'Overview'], ['matches', 'Matches'], ['strengths', 'Attributes'], ['career', 'Career']];
 
-export function ProfileTabs({ start, recent, ...panels }: { start: ProfileTab; recent: { rd: string; opp: string; score: number }[] } & Record<ProfileTab, ReactNode>) {
+export function ProfileTabs({ start, recent, year, ...panels }: { start: ProfileTab; /** every round of his latest season; a round he missed has no score */ recent: { rd: string; opp: string | null; score: number | null }[]; year: number | null } & Record<ProfileTab, ReactNode>) {
   const [tab, setTab] = useState(start);
   const go = (t: ProfileTab) => {
     setTab(t);
@@ -27,8 +27,10 @@ export function ProfileTabs({ start, recent, ...panels }: { start: ProfileTab; r
       <div id="pt-panel" role="tabpanel" aria-labelledby={`pt-${tab}`} className="pt-panel">
         {tab === 'overview' && recent.length > 0 && (
           <section className="pc-card">
-            <h3><span>{recent.length === 1 ? 'Last game' : `Last ${recent.length} games`}</span><button type="button" className="pt-all" onClick={() => go('matches')}>All matches</button></h3>
-            <div className="pt-rec" ref={(el) => { if (el) el.scrollLeft = el.scrollWidth; }}>{recent.map((g, i) => <div key={i}><b style={{ background: tone(g.score)[0], color: tone(g.score)[1] }}>{g.score}</b><span>{g.opp}</span><small>{g.rd}</small></div>)}</div>
+            <h3><span>{year} season</span><small>Played {recent.filter((g) => g.score != null).length} of {recent.length} <button type="button" className="pt-all" onClick={() => go('matches')}>All matches</button></small></h3>
+            <div className="pt-szn" style={{ '--n': recent.length } as React.CSSProperties}>{recent.map((g) => g.score == null
+              ? <div key={g.rd} className="no"><b aria-label="Didn’t play">–</b><span>&nbsp;</span><small>{g.rd}</small></div>
+              : <div key={g.rd}><b style={{ background: tone(g.score)[0], color: tone(g.score)[1] }}>{g.score}</b><span>{g.opp}</span><small>{g.rd}</small></div>)}</div>
           </section>
         )}
         {panels[tab]}

@@ -53,6 +53,7 @@ export interface Box {
   gm?: number; k?: number; h?: number; m?: number; t?: number; ho?: number; ff?: number; fa?: number;
   g?: number; b?: number; tog?: number; cba?: number; de?: number; ki?: number; rc?: number; mx?: number; ppm?: number;
   cp?: number; up?: number; cl?: number; mg?: number; i5?: number; r5?: number; it?: number; cm?: number; mi5?: number; rp?: number;
+  /** Kicks that hit the target, % (from player-extra.json) */ ke?: number;
 }
 
 // ---------------------------------------------------------------- colours

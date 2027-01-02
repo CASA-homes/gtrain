@@ -1,6 +1,7 @@
 // Box-score attributes (1–20, FM style) and the written scouting report on each player profile.
 // Attributes are percentiles against every rostered player with 5+ AFL games in 2026.
 import { age, played, primaryLine, type Box, type PlayerRow, type Ratings } from '@/lib/ratings';
+import { extraFor } from '@/lib/player-extra';
 import { noteFor, type Verdict } from '@/lib/notes';
 import { bounceBack, CURRENT_YEAR, FORCED_BOUNCE, INJURY_2026 } from '@/lib/injury';
 
@@ -16,6 +17,7 @@ export const ATTRS: Def[] = [
   { key: 'cp', label: 'Contested ball', f: (b) => b.cp ?? null, raw: (b) => `${f1(b.cp)} contested poss.` },
   { key: 'cl', label: 'Clearances', f: (b) => b.cl ?? null, raw: (b) => `${f1(b.cl)} clearances` },
   { key: 'k', label: 'Kicking', f: (b) => n(b.k) * (0.6 + n(b.de) / 250), raw: (b) => `${f1(b.k)} kicks · ${b.de ?? '–'}% DE` },
+  { key: 'ke', label: 'Kick accuracy', f: (b) => b.ke ?? null, raw: (b) => (b.ke == null ? '–' : `${Math.round(b.ke)}% hit the target`) },
   { key: 'mg', label: 'Metres gained', f: (b) => b.mg ?? null, raw: (b) => `${b.mg == null ? '–' : Math.round(b.mg)} m` },
   { key: 'm', label: 'Marking', f: (b) => n(b.m) + n(b.cm) * 1.5, raw: (b) => `${f1(b.m)} marks · ${f1(b.cm)} contested` },
   { key: 't', label: 'Tackling', f: (b) => b.t ?? null, raw: (b) => `${f1(b.t)} tackles` },
@@ -44,8 +46,9 @@ const SPECIALIST: Record<string, number> = { ki: 1.5, ho: 8, cba: 20 };
 /** Box-score attributes, graded against rostered players; `extra` (free agents) are graded against the same pool. */
 export function buildAttrs(rostered: PlayerRow[], extra: PlayerRow[] = []): Map<number, Attr[]> {
   const all = [...rostered, ...extra];
+  for (const p of all) { const ke = p.box && extraFor(p.dfs_id)?.ke; if (p.box && ke != null) p.box = { ...p.box, ke }; }
   const pool = rostered.filter(usable);
-  const sorted = new Map(ATTRS.map((a) => [a.key, pool.map((p) => a.f(p.box!) ?? 0).sort((x, y) => x - y)]));
+  const sorted = new Map(ATTRS.map((a) => [a.key, pool.filter((p) => a.key !== 'ke' || p.box!.ke != null).map((p) => a.f(p.box!) ?? 0).sort((x, y) => x - y)]));
   // Specialist stats most players never record. Rank only against players who do it regularly, otherwise half a
   // kick-in a game would beat the hundreds of zeroes and look elite. Below the bar: 1–3.
   const sparse = new Map(Object.entries(SPECIALIST).map(([k, min]) => [k, sorted.get(k)!.filter((x) => x >= min)]));
@@ -58,7 +61,7 @@ export function buildAttrs(rostered: PlayerRow[], extra: PlayerRow[] = []): Map<
   const out = new Map<number, Attr[]>();
   for (const p of all) {
     if (!p.box) continue;
-    out.set(p.id, ATTRS.map((a) => ({ key: a.key, label: a.label, value: grade(a.key, a.f(p.box!) ?? 0), raw: a.raw(p.box!) })));
+    out.set(p.id, ATTRS.filter((a) => a.key !== 'ke' || p.box!.ke != null).map((a) => ({ key: a.key, label: a.label, value: grade(a.key, a.f(p.box!) ?? 0), raw: a.raw(p.box!) })));
   }
   return out;
 }

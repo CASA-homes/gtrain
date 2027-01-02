@@ -2,7 +2,6 @@
 import { useState } from 'react';
 
 import { aflRound } from '@/lib/afl-rounds';
-import { aflSized } from '@/lib/photos';
 /** One 2026 game: round, opponent, venue, score, TOG %, CBA %, Q1–Q4 points, possessions by zone (D50, D-mid, A-mid, A50), heat map id. */
 export type CardGame = [number | null, string | null, string | null, number, number | null, number | null, number | null, number | null, number | null, number | null,
   number | null, number | null, number | null, number | null, string | null];
@@ -16,6 +15,7 @@ export interface CardProps {
   seasons: [number, number, number][];  // [year, games, average], newest first
   current: number;
   price?: PriceSeries | null;            // market value over time, for the price graph
+  like?: React.ReactNode;                // the players-like-him card, beside Splits
   part?: 'overview' | 'strengths' | 'career';   // which profile tab this is on
 }
 /** One range of the price graph: values in $k, oldest first, and three x-axis labels (start, middle, end). */
@@ -87,14 +87,9 @@ function Card({ title, note, o, children }: { title: string; note?: string; o?: 
   );
 }
 
-export function PlayerCard({ playerNo, games, prev, pct, lineName, poolNote, seasons, current, price, part = 'overview' }: CardProps) {
+export function PlayerCard({ games, prev, pct, lineName, poolNote, seasons, current, price, part = 'overview', like }: CardProps) {
   const rnd = (r: number | null) => aflRound(current, r);
   const [splitView, setSplitView] = useState<'pos' | 'opp'>('pos');
-  const [ballView, setBallView] = useState<'where' | 'role'>('where');
-  const [heatIdx, setHeatIdx] = useState(() => {
-    for (let i = games.length - 1; i >= 0; i--) if (games[i][14]) return i;
-    return -1;
-  });
   if (part === 'career') return seasons.length ? (
     <Card title="Season averages" note={`${seasons.length} season${seasons.length > 1 ? 's' : ''} · AFL Fantasy`}>
       <div className="pc-form pc-season pc-row">
@@ -156,8 +151,6 @@ export function PlayerCard({ playerNo, games, prev, pct, lineName, poolNote, sea
   const opps = split(0, 2).sort((a, b) => b.avg - a.avg);
   const vens = split(1, 3).sort((a, b) => b.gm - a.gm).slice(0, 5);
 
-  const heat = heatIdx >= 0 ? games[heatIdx] : null;
-  const heatUrl = heat?.[14] && playerNo ? aflSized(`https://s.afl.com.au/heatmaps/2026/match-${heat[14]}-${playerNo}.png`, 480) : null;
   const oRow = (o: { k: string; avg: number; gm: number }) => (
     <div key={o.k} className="pc-orow"><span>{o.k}</span><em>{o.gm} gm</em><b style={{ background: tone(o.avg)[0], color: tone(o.avg)[1] }}>{o.avg}</b></div>
   );
@@ -176,26 +169,14 @@ export function PlayerCard({ playerNo, games, prev, pct, lineName, poolNote, sea
   return (
     <div className="pc-cols pc-three">
       <div className="pc-col">
-      <Card o={5} title={ballView === 'where' && zt > 0 ? 'Where he wins the ball' : 'TOG v score'} note={ballView === 'where' && zt > 0 ? `${zt} possessions in 2026` : `time on ground ${Math.round(mean(togs))}% · last 5: ${Math.round(mean(last5.map((g) => g[4] ?? 0)))}%`}>
-        {zt > 0 && (
-          <div className="pc-seg" role="tablist" aria-label="Where he wins the ball or time on ground">
-            <button type="button" role="tab" aria-selected={ballView === 'where'} className={ballView === 'where' ? 'on' : ''} onClick={() => setBallView('where')}>Where he wins it</button>
-            <button type="button" role="tab" aria-selected={ballView === 'role'} className={ballView === 'role' ? 'on' : ''} onClick={() => setBallView('role')}>TOG</button>
-          </div>
-        )}
-        {ballView === 'where' && zt > 0 ? (
+      <Card o={5} title={zt > 0 ? 'Where he wins the ball' : 'TOG v score'} note={zt > 0 ? `${zt} possessions in 2026` : `time on ground ${Math.round(mean(togs))}% · last 5: ${Math.round(mean(last5.map((g) => g[4] ?? 0)))}%`}>
+        {zt > 0 ? (
           <>
-            <div className="pc-zones">
-              {(['Defensive 50', 'Defensive mid', 'Attacking mid', 'Attacking 50'] as const).map((z, i) => {
-                const s = zones[i] / zt;
-                return (
-                  <div key={z} style={{ background: `rgb(31 107 58 / ${0.08 + s * 1.6})`, color: s > 0.3 ? '#fff' : '#151a16' }}>
-                    <b>{Math.round(s * 100)}%</b><span>{z}</span>
-                  </div>
-                );
-              })}
+            <div className="pz">
+              {(['Defensive 50', 'Defensive mid', 'Attacking mid', 'Attacking 50'] as const).map((z, i) => (
+                <div key={z}><span>{z}</span><u><i style={{ width: `${(zones[i] / Math.max(...zones)) * 100}%` }} /></u><b>{Math.round((zones[i] / zt) * 100)}%</b></div>
+              ))}
             </div>
-            <div className="pc-legend"><span>← defending</span><span style={{ marginLeft: 'auto' }}>attacking →</span></div>
           </>
         ) : (
           <>
@@ -250,21 +231,7 @@ export function PlayerCard({ playerNo, games, prev, pct, lineName, poolNote, sea
       })()}
       </div>
       <div className="pc-col">
-      <Card o={4} title="Heat map" note={heat ? `${rnd(heat[0])} v ${heat[1]} · ${heat[3]} points` : undefined}>
-        {heatUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={heatUrl} alt={`Heat map, ${rnd(heat![0])} v ${heat![1]}`} className="pc-heat" loading="lazy" />
-        ) : <p className="pc-note">No heat map for this game.</p>}
-        <div className="pc-games" role="tablist" aria-label="Pick a game">
-          {games.map((g, i) => [g, i] as const).reverse().map(([g, i]) => g[14] && (
-            <button key={i} type="button" role="tab" aria-selected={heatIdx === i} onClick={() => setHeatIdx(i)}
-              style={{ background: heatIdx === i ? '#151a16' : '#f2f4ef', color: heatIdx === i ? '#fff' : '#151a16' }}>
-              {rnd(g[0])}<small>{g[1]}</small>
-            </button>
-          ))}
-        </div>
-        <p className="pc-note" style={{ fontSize: 11 }}>AFL heat map: red is where he spent the most time. His team attacks left to right in the first half; use it for role, not direction.</p>
-      </Card>
+      {like}
 
       </div>
     </div>
