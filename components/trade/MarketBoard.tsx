@@ -34,6 +34,8 @@ export interface BoardShares { rules: ShareRules; bank: number; heldCost: number
 
 export function MarketBoard({ rows, cur, meCode, shares }: { rows: BoardRow[]; cur: number; meCode: string | null; shares: BoardShares }) {
   const R = shares.rules;
+  // Extra finances off: the board is a price list, with no shares to buy (anyone still holding some can sell).
+  const on = R.open || rows.some((r) => r.mine > 0);
   const prot = (r: BoardRow) => r.cg < R.lockGames;
   const buyable = (r: BoardRow) => r.db && !prot(r) && r.sold < R.supply;
   const [sheet, setSheet] = useState<{ mode: 'buy' | 'sell'; t: ShareTarget } | null>(null);
@@ -100,7 +102,7 @@ export function MarketBoard({ rows, cur, meCode, shares }: { rows: BoardRow[]; c
       <div className="mb-top">
         <div>
           <h2 id="mb-h">Player market</h2>
-          <p className="mb-mut">Every player priced like a stock. Value comes from where his last-30-game average ranks, so the best player is always the most expensive and it rewards sustained form, not a hot streak. Tap a column to sort.</p>
+          <p className="mb-mut">{on ? 'Every player priced like a stock.' : 'What every player is worth.'} Value comes from where his last-30-game average ranks, so the best player is always the most expensive and it rewards sustained form, not a hot streak. Tap a column to sort.</p>
         </div>
         <label className="mb-search"><span className="sr-only">Search players</span>
           <input type="search" placeholder="Search a player or club code" value={q} onChange={(e) => { setQ(e.target.value); reset(); }} />
@@ -108,9 +110,9 @@ export function MarketBoard({ rows, cur, meCode, shares }: { rows: BoardRow[]; c
       </div>
 
       <div className="mb-filters">
-        <div className="mb-seg" role="group" aria-label="Shares">
+        {on && <div className="mb-seg" role="group" aria-label="Shares">
           {SHOW.filter(([k]) => k !== 'mine' || counts.mine > 0).map(([k, l, tip]) => <button key={k} type="button" title={k === 'prot' ? `Under ${R.lockGames} games: shares open once he's played ${R.lockGames}` : tip} className={show === k ? 'on' : ''} onClick={() => { setShow(k); reset(); }}>{l}<em>{counts[k] ?? 0}</em></button>)}
-        </div>
+        </div>}
         <div className="mb-seg" role="group" aria-label="Position">
           <button type="button" className={pos === 'all' ? 'on' : ''} onClick={() => { setPos('all'); reset(); }}>All</button>
           {POS.map((p) => <button key={p} type="button" className={pos === p ? 'on' : ''} onClick={() => { setPos(p); reset(); }}>{p}</button>)}
@@ -125,7 +127,7 @@ export function MarketBoard({ rows, cur, meCode, shares }: { rows: BoardRow[]; c
       <div className="mb-wrap">
         <table className={`mb-tbl${hl ? ' hl' : ''}`}>
           <thead>
-            <tr className="mb-grp"><th colSpan={3} /><th colSpan={3} className="g">Form</th><th colSpan={2} className="g">Value</th><th colSpan={3} className="g">Change</th><th /><th /></tr>
+            <tr className="mb-grp"><th colSpan={3} /><th colSpan={3} className="g">Form</th><th colSpan={2} className="g">Value</th><th colSpan={3} className="g">Change</th><th />{on && <th />}</tr>
             <tr>
               <th className="c-rk">#</th>
               <H k="n" cls="c-pl">Player</H>
@@ -138,7 +140,7 @@ export function MarketBoard({ rows, cur, meCode, shares }: { rows: BoardRow[]; c
               <H k="w" cls="r c-w" title="Value move since last round">Week</H>
               <H k="m" cls="r c-m" title="Value move over the last four rounds">Month</H>
               <H k="s" cls="r c-s" title="Value move since the start of the season">Season</H>
-              <th className="c-sh" title={`${R.supply} shares a player, max ${R.maxClub} per club`}>Shares</th>
+              {on && <th className="c-sh" title={`${R.supply} shares a player, max ${R.maxClub} per club`}>Shares</th>}
               <th className="c-go" aria-label="Open" />
             </tr>
           </thead>
@@ -151,7 +153,7 @@ export function MarketBoard({ rows, cur, meCode, shares }: { rows: BoardRow[]; c
                   <td className="c-pl">
                     <Link href={`/players/${r.id}`} className="mb-who">
                       <ClubDot code={r.club} size={18} />
-                      <span><b>{r.n}</b><small>{r.pos.join('/')}{r.st !== 'c' ? <em className={`mb-st s-${r.st}`}>{ST_LABEL[r.st]}</em> : r.to ? <> · to {r.to}</> : null}{prot(r) && <em className="mb-st s-x">Protected</em>}</small></span>
+                      <span><b>{r.n}</b><small>{r.pos.join('/')}{r.st !== 'c' ? <em className={`mb-st s-${r.st}`}>{ST_LABEL[r.st]}</em> : r.to ? <> · to {r.to}</> : null}{on && prot(r) && <em className="mb-st s-x">Protected</em>}</small></span>
                     </Link>
                   </td>
                   <td className="r c-age tn">{r.age ?? '–'}</td>
@@ -163,13 +165,13 @@ export function MarketBoard({ rows, cur, meCode, shares }: { rows: BoardRow[]; c
                   <td className="r c-w"><Chg x={r.w} /></td>
                   <td className="r c-m"><Chg x={r.m} /></td>
                   <td className="r c-s"><Chg x={r.s} /></td>
-                  <td className="c-sh">{r.mine > 0 && shares.canTrade
+                  {on && <td className="c-sh">{r.mine > 0 && shares.canTrade
                     ? <button type="button" className="mb-sh mine" onClick={() => open(r, 'sell')} title={`You own ${r.mine}. Sell or check your return.`}>You {r.mine} · Sell</button>
                     : prot(r) ? <span className="mb-sh-lock" title={`Protected: ${r.cg} of ${R.lockGames} games`}>🔒 {r.cg}/{R.lockGames}</span>
                     : !r.db ? <span className="mb-sh-out">—</span>
                     : r.sold >= R.supply ? <span className="mb-sh-out">Sold out</span>
                     : shares.canTrade && R.open ? <button type="button" className="mb-sh" onClick={() => open(r, 'buy')}>{R.supply - r.sold} left · Buy</button>
-                    : <span className="mb-sh-out">{R.supply - r.sold} left</span>}</td>
+                    : <span className="mb-sh-out">{R.supply - r.sold} left</span>}</td>}
                   <td className="c-go"><Link href={`/players/${r.id}`} aria-label={`Open ${r.n}`}>›</Link></td>
                 </tr>
               );

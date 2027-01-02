@@ -117,6 +117,7 @@ export async function ClubFinances({ teamId }: { teamId: number }) {
   ];
   // Shares
   const shRules = shareRules(s as unknown as Record<string, unknown>);
+  // Extra finances (stock market, deposits, loans) can be off for the league; anything already running still shows.
   const soldBy = new Map<number, number>();
   for (const h of d.shares) soldBy.set(h.player_id, (soldBy.get(h.player_id) ?? 0) + h.qty);
   const holdings: Holding[] = d.shares.filter((h) => h.team_id === teamId).map((h) => {
@@ -128,6 +129,7 @@ export async function ClubFinances({ teamId }: { teamId: number }) {
   }).sort((a, b) => b.price * b.qty - a.price * a.qty);
   const { data: histRows } = await (await createClient()).rpc('kc_share_history', { t: teamId });
   const shareHistory = ((histRows ?? []) as { day: string; value: number; cost: number; realised: number }[]).map((r) => ({ day: r.day, profit: r.value - r.cost + r.realised, value: r.value }));
+  const showShares = shRules.open || holdings.length > 0, showDeps = shRules.open || deposits.length > 0, showLoans = shRules.open || loans.length > 0;
   const shPaid = holdings.reduce((t, h) => t + h.cost, 0);
   const shValue = holdings.reduce((t, h) => t + h.price * h.qty, 0);
   const emptySpots = Math.max(0, 33 - club.list.size);
@@ -159,7 +161,7 @@ export async function ClubFinances({ teamId }: { teamId: number }) {
     const cut = covers(season + 1).filter((c) => c.rookie_slot_season !== season + 1).sort((a, b) => ((d.rates.get(a.player_id) ?? 0) - a.salary_k) - ((d.rates.get(b.player_id) ?? 0) - b.salary_k))[0];
     if (cut) tips.push({ t: `Move on ${name(cut.player_id)}`, d: `Your most overpaid keeper: ${moneyK(cut.salary_k)} against a ${moneyK(d.rates.get(cut.player_id) ?? 0)} market value. Trade or release to clear ${s.season + 1} room.`, v: `+${moneyK(cut.salary_k)}` });
   }
-  if (club.bank >= 200 && !openDeps.length) tips.push({ t: 'Put idle KT to work', d: `A ${kt(Math.floor(club.bank / 2))} one-year term deposit returns 10%.`, v: `+${kt(Math.floor((Math.floor(club.bank / 2) * 10) / 100))}` });
+  if (shRules.open && club.bank >= 200 && !openDeps.length) tips.push({ t: 'Put idle KT to work', d: `A ${kt(Math.floor(club.bank / 2))} one-year term deposit returns 10%.`, v: `+${kt(Math.floor((Math.floor(club.bank / 2) * 10) / 100))}` });
 
   const lowered = club.keeperCapNow < s.keeper_cap_k;
   const deficitRoom = club.deficitUsed || lowered ? 0 : s.deficit_max_k;
@@ -258,12 +260,12 @@ export async function ClubFinances({ teamId }: { teamId: number }) {
         <div className="row-between"><h2 id="bk-h">Your bank</h2><span className="kc-sub">1 KT = $1k</span></div>
         <div className="fn-bank-big"><b>{kt(club.bank)}</b><span>available to spend</span></div>
         <div className="fn-bank-grid three">
-          <div><span>Invested</span><b>{kt(shValue)}</b><em>{holdings.length ? `${holdings.reduce((t, h) => t + h.qty, 0)} shares in ${holdings.length} player${holdings.length > 1 ? 's' : ''} · paid ${kt(shPaid)}` : 'No shares yet'}</em></div>
-          <div><span>Savings</span><b>{kt(locked)}</b><em>{openDeps.length ? `${openDeps.length} deposit${openDeps.length > 1 ? 's' : ''} · +${kt(depReturn)} due` : 'No deposits'}</em></div>
+          {showShares && <div><span>Invested</span><b>{kt(shValue)}</b><em>{holdings.length ? `${holdings.reduce((t, h) => t + h.qty, 0)} shares in ${holdings.length} player${holdings.length > 1 ? 's' : ''} · paid ${kt(shPaid)}` : 'No shares yet'}</em></div>}
+          {showDeps && <div><span>Savings</span><b>{kt(locked)}</b><em>{openDeps.length ? `${openDeps.length} deposit${openDeps.length > 1 ? 's' : ''} · +${kt(depReturn)} due` : 'No deposits'}</em></div>}
           <div><span>Held in offers</span><b>{kt(heldInOffers)}</b><em>{d.myOffers.length ? `${d.myOffers.length} free-agent offer${d.myOffers.length > 1 ? 's' : ''}` : 'No offers tabled'}</em></div>
-          <div><span>Lent out</span><b className={dueBack ? 'up' : ''}>{kt(dueBack)}</b><em>{lent.length ? 'back with interest' : 'No loans out'}</em></div>
-          <div><span>Debts</span><b className={dueOut ? 'dn' : ''}>{dueOut ? `−${kt(dueOut)}` : kt(0)}</b><em>{owed.length ? `${owed.length} loan${owed.length > 1 ? 's' : ''} · due season end` : 'Nothing owed'}</em></div>
-          <div className="nw"><span>Net worth</span><b>{kt(netWorth + shValue)}</b><em>bank + savings + shares + lent − debts</em></div>
+          {showLoans && <div><span>Lent out</span><b className={dueBack ? 'up' : ''}>{kt(dueBack)}</b><em>{lent.length ? 'back with interest' : 'No loans out'}</em></div>}
+          {showLoans && <div><span>Debts</span><b className={dueOut ? 'dn' : ''}>{dueOut ? `−${kt(dueOut)}` : kt(0)}</b><em>{owed.length ? `${owed.length} loan${owed.length > 1 ? 's' : ''} · due season end` : 'Nothing owed'}</em></div>}
+          {(showShares || showDeps || showLoans) && <div className="nw"><span>Net worth</span><b>{kt(netWorth + shValue)}</b><em>bank + savings + shares + lent − debts</em></div>}
         </div>
         <p className="fn-bank-note row-between"><span>Clause buys: {buysLeft} of {s.max_buys} left this window · extensions cost {kt(s.ext_fee_kt)}{setupNow ? ' (free until deadline day)' : ''}</span><span style={{ display: 'flex', gap: 12 }}>{d.me?.is_commish && <Link href="/contracts/admin#rf-h">Commish: club finances →</Link>}<Link href="/market">Trademarket →</Link></span></p>
       </section>
@@ -273,17 +275,17 @@ export async function ClubFinances({ teamId }: { teamId: number }) {
       {!mine ? <p className="kc-sub" style={{ margin: 0, textAlign: 'center' }}>The rest of {club.team.name}’s finances are private to their coach.</p> : <>
 
       <section className="kc-card fn-tabs fn-overview" aria-labelledby="ov-h">
-        <input type="radio" name="fn-tab" id="fn-t4" defaultChecked hidden />
-        <input type="radio" name="fn-tab" id="fn-t1" hidden />
+        <input type="radio" name="fn-tab" id="fn-t4" defaultChecked={showShares} hidden />
+        <input type="radio" name="fn-tab" id="fn-t1" defaultChecked={!showShares} hidden />
         <input type="radio" name="fn-tab" id="fn-t2" hidden />
         <input type="radio" name="fn-tab" id="fn-t3" hidden />
         <div className="fn-ovhead">
           <h2 id="ov-h">Finances overview</h2>
           <div className="fn-tabbar" role="tablist">
-            <label htmlFor="fn-t4" role="tab">Stock ownership</label>
+            {showShares && <label htmlFor="fn-t4" role="tab">Stock ownership</label>}
             <label htmlFor="fn-t1" role="tab">Transactions</label>
-            <label htmlFor="fn-t2" role="tab">Investments</label>
-            <label htmlFor="fn-t3" role="tab">Loans{offersIn.length ? <i>{offersIn.length}</i> : null}</label>
+            {showDeps && <label htmlFor="fn-t2" role="tab">Investments</label>}
+            {showLoans && <label htmlFor="fn-t3" role="tab">Loans{offersIn.length ? <i>{offersIn.length}</i> : null}</label>}
           </div>
         </div>
 
@@ -319,7 +321,7 @@ export async function ClubFinances({ teamId }: { teamId: number }) {
                 <strong className={x.status === 'open' ? 'kc-up' : undefined}>{x.status === 'open' ? '→ ' : ''}{kt(x.amount + Math.floor((x.amount * x.rate_pct) / 100))}<small>+{x.rate_pct}%</small></strong>
               </div>
             )) : <p className="kc-sub" style={{ margin: '6px 0' }}>No deposits yet.</p>}
-            {mine && <DepositForm bank={club.bank} />}
+            {mine && shRules.open && <DepositForm bank={club.bank} />}
           </div>
         </div>
 
@@ -337,7 +339,7 @@ export async function ClubFinances({ teamId }: { teamId: number }) {
             {owed.map((l) => <div key={l.id} className="kc-kv"><span>Owed to {team(l.lender)} · due end of {l.season}</span><strong className="kc-down">{kt(l.amount + Math.floor((l.amount * l.rate_pct) / 100))}</strong></div>)}
             {loans.filter((l) => l.status === 'repaid').map((l) => <div key={l.id} className="kc-kv"><span className="muted">{l.lender === teamId ? `Lent to ${team(l.borrower)}` : `Borrowed from ${team(l.lender)}`} · repaid</span><strong className="muted">{kt(l.amount)}</strong></div>)}
             {!offersIn.length && !offersOut.length && !lent.length && !owed.length && <p className="kc-sub" style={{ margin: '6px 0' }}>No loans.</p>}
-            {mine && <LoanForm bank={club.bank} teams={d.teams.filter((t) => t.id !== teamId).map((t) => ({ id: t.id, name: t.name }))} maxRate={s.loan_max_pct} />}
+            {mine && shRules.open && <LoanForm bank={club.bank} teams={d.teams.filter((t) => t.id !== teamId).map((t) => ({ id: t.id, name: t.name }))} maxRate={s.loan_max_pct} />}
           </div>
         </div>
       </section>

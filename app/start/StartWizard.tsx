@@ -27,6 +27,7 @@ export function StartWizard({ defaultCoach }: { defaultCoach: string }) {
   const [names, setNames] = useState<string[]>([]);
   const [draftAt, setDraftAt] = useState('');
   const [custom, setCustom] = useState(false);
+  const [extras, setExtras] = useState(false);
   const [r, setR] = useState(STD);
   const set = (k: keyof typeof STD, v: number) => setR({ ...r, [k]: Number.isFinite(v) ? v : 0 });
   const setLine = (k: 'DEF' | 'MID' | 'RUC' | 'FWD', v: number) => setR({ ...r, lineup: { ...r.lineup, [k]: v } });
@@ -59,7 +60,7 @@ export function StartWizard({ defaultCoach }: { defaultCoach: string }) {
     if (rules.season_cap < rules.keeper_cap) return setErr('The soft cap has to be at least the keeper cap.');
     if (rules.list_size < rules.keepers + 4) return setErr('The list needs room for at least 4 draftees beyond your keepers.');
     if (rules.list_size < starters + 4) return setErr('The list has to fit your starting team plus a bench.');
-    const res = await createLeague({ name, club, coach, names: [club, ...Array.from({ length: clubs - 1 }, (_, i) => names[i + 1] ?? '')], rules: { ...rules, clubs, draft_at: draftIso } });
+    const res = await createLeague({ name, club, coach, names: [club, ...Array.from({ length: clubs - 1 }, (_, i) => names[i + 1] ?? '')], rules: { ...rules, clubs, draft_at: draftIso }, extras });
     if (!res.ok) return setErr(res.error);
     setMade({ leagueId: res.leagueId, code: res.code }); setStep(2);
   });
@@ -158,6 +159,12 @@ export function StartWizard({ defaultCoach }: { defaultCoach: string }) {
               <p className="st-hint">Over the keeper cap: allowed up to your max at lock-in, but the overage comes off next year&apos;s cap and costs KT. Everything else follows the standard keeper rules and can be changed later in league settings.</p>
             </div>
           )}
+          <span className="st-lab">Extra finances</span>
+          <label className="st-switch">
+            <span><b>Stock market, deposits and loans</b><small>{extras ? 'On: coaches can buy shares in players, lock KT away to earn interest, and lend to each other.' : 'Off: the game is contracts, the salary cap and KT. Best for a first season.'}</small></span>
+            <input type="checkbox" role="switch" checked={extras} onChange={(e) => setExtras(e.target.checked)} /><i aria-hidden="true" />
+          </label>
+          <p className="st-hint" style={{ marginTop: 6 }}>You can switch this any time in League settings › Economy.</p>
           {err && <p role="alert" className="lg-err">{err}</p>}
           <div className="st-row">
             <button type="button" className="lg-alt" onClick={() => setStep(0)}>Back</button>

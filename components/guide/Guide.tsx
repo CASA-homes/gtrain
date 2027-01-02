@@ -100,7 +100,7 @@ export function Guide({ rules: r, teamId }: { rules: GuideRules; teamId: number 
             )}
             <h3>When a rival pays a clause</h3>
             <ol className="gd-ol">
-              <li>They pay the clause, say {gkt(clause)}, and offer him a new contract. Each club can do this {r.maxBuys} times a season.</li>
+              <li>They pay the clause, say {gkt(clause)}, and offer him a new contract. Each club gets {r.maxBuys} of these a window.</li>
               <li>You get a notification and 48 hours to decide.</li>
               <li><b>Keep him:</b> match their offer{r.retain > 0 ? ` and pay ${r.retain}% of the clause (${gkt((clause * r.retain) / 100)})` : ''}. The rival gets their KT back.</li>
               <li><b>Let him go:</b> you bank {gkt((clause * (100 - r.levy)) / 100)}{r.levy > 0 ? `, after the ${r.levy}% league levy` : ''}.</li>

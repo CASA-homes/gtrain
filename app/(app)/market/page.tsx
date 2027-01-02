@@ -34,7 +34,7 @@ export default async function MarketHome({ searchParams }: { searchParams: Promi
   const clauseRows = buildClauseRows(m);
   // The stock market is Premium: Standard leagues open on release clauses and see the lock card on the stock tab.
   const premium = (await getPlan()).isPro;
-  const initialTab = sp.tab === 'clauses' || sp.tab === 'free-agents' ? sp.tab : premium ? 'stock' : 'clauses';
+  const initialTab = sp.tab === 'clauses' || sp.tab === 'free-agents' ? sp.tab : premium && board.shares.rules.open ? 'stock' : 'clauses';
   const { d, s, meId, teamName, teamCode, allPlayers, pname } = m;
   const me = d.me;
   const seasonPct = (pid: number) => {
@@ -126,7 +126,7 @@ export default async function MarketHome({ searchParams }: { searchParams: Promi
         )}
 
         <div className="th-split">
-          <MarketTabs initial={initialTab} counts={{ clauses: clauseRows.length, fa: faRows.filter((r) => r.st !== 'final').length }}
+          <MarketTabs shares={board.shares.rules.open} initial={initialTab} counts={{ clauses: clauseRows.length, fa: faRows.filter((r) => r.st !== 'final').length }}
             stock={premium ? <MarketBoard rows={board.rows} cur={board.cur} meCode={board.meCode} shares={board.shares} /> : <ProLock feature="The stock market" blurb="Buy and sell shares in every player with KT, and cash out when his value climbs." />}
             clauses={<ClauseBoard rows={clauseRows} intro={s ? `Other clubs’ players you can buy on their release clause. Pay it, offer him 1 to ${s.max_years} years at market rate, and his club gets 48 hours to keep him on your terms. If they don’t, he’s yours: straight away in a window, otherwise on deadline day. Max ${s.max_buys} buys a window.` : 'Other clubs’ players you can buy on their release clause.'} />}
             fa={<>

@@ -47,7 +47,7 @@ const MENUS: Record<string, (team: number) => MenuItem[]> = {
     { href: `/clubhouse/${t}?view=finances`, label: 'Finances', sub: 'Your KT bank, cap room and history', view: 'finances' },
   ],
   '/market': () => [
-    { href: '/market', label: 'League Market', sub: 'Stock market, release clauses and free agents', also: ['/market/free-agents', '/market/clauses', '/market/auctions'] },
+    { href: '/market', label: 'League Market', sub: 'Player values, release clauses and free agents', also: ['/market/free-agents', '/market/clauses', '/market/auctions'] },
     { href: '/market/desk', label: 'Trade Desk', sub: 'Make a trade, list a player, plan ahead', also: ['/market/planner', '/market/new', '/market/listings'] },
   ],
   '/league': () => [

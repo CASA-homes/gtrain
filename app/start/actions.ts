@@ -10,7 +10,7 @@ export interface LeagueRules {
   /** When the national draft starts (ISO). Contracts lock at this moment. */
   draft_at?: string;
 }
-export interface NewLeague { name: string; club: string; coach: string; names: string[]; rules: LeagueRules }
+export interface NewLeague { name: string; club: string; coach: string; names: string[]; rules: LeagueRules; /** stock market, term deposits and club loans */ extras: boolean }
 type Res = { ok: true; leagueId: number; code: string } | { ok: false; error: string };
 
 /** Create the league, name its clubs, and point this browser at it. */
@@ -24,5 +24,12 @@ export async function createLeague(n: NewLeague): Promise<Res> {
   const names = [n.club, ...n.names.slice(1)].map((x) => x.trim());
   if (names.slice(1).some(Boolean)) await supabase.rpc('rename_clubs', { p_league: r.league_id, p_names: names });
   (await cookies()).set(LEAGUE_COOKIE, String(r.league_id), { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' });
+  // New leagues are made with the extra finances on, so only switching them off needs saving. A fresh client, so the
+  // request carries the new league. If it fails the league still stands and the commish can switch it in settings.
+  if (!n.extras) {
+    const sb = await createClient();
+    const { data: k } = await sb.from('kc_settings').select('topup_kt, payout').eq('league_id', r.league_id).maybeSingle();
+    if (k) await sb.rpc('kc_set_economy', { p_shares_open: false, p_topup: k.topup_kt ?? 0, p_payout: k.payout });
+  }
   return { ok: true, leagueId: r.league_id, code: r.join_code };
 }

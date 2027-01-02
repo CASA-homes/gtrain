@@ -65,11 +65,11 @@ export function Economy({ d, commish, paid = [] }: { d: EconomyData; commish: bo
     <div className="ec">
       <section className="ec-grid">
         <div className="card ec-card">
-          <div className="ec-row"><h2 className="h2">Stock market</h2>
-            {commish ? <label className="ec-sw"><input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} aria-label="Stock market on" /><span /></label>
+          <div className="ec-row"><h2 className="h2">Extra finances</h2>
+            {commish ? <label className="ec-sw"><input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} aria-label="Extra finances on" /><span /></label>
               : <span className={`ec-pill ${d.shares_open ? 'on' : ''}`}>{d.shares_open ? 'On' : 'Off'}</span>}
           </div>
-          <p className="muted">Clubs buy shares in players with KT. Off means nobody can buy; anyone holding shares can still sell them back at market value.</p>
+          <p className="muted">The stock market, term deposits and club loans. Off leaves contracts, the salary cap and KT. Anyone holding shares, a deposit or a loan keeps it until it’s sold, matures or is repaid.</p>
           <dl className="ec-kv"><div><dt>Shares held</dt><dd>{d.shares.qty} shares · {d.shares.clubs} club{d.shares.clubs === 1 ? '' : 's'}</dd></div><div><dt>Worth today</dt><dd>{kt(d.shares.value)}</dd></div></dl>
           {commish && d.shares.qty > 0 && (
             <button type="button" className="kc-btn" disabled={pending} onClick={() => go(cashOutShares, `Every share sells back to the league at market value, with no fee or tax, and the stock market closes. ${kt(d.shares.value)} goes back to ${d.shares.clubs} club${d.shares.clubs === 1 ? '' : 's'}. This can’t be undone.`, { title: 'Close and cash out?', cta: 'Cash out', tone: 'danger' })}>Close and cash everyone out</button>
