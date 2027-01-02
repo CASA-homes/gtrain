@@ -15,3 +15,6 @@ export function aflRound(season: number, r: number | null): string {
   if (s && r === 0 && s.firstRound === 0) return 'OR';
   return (s && r > s.lastHomeAndAway ? s.finals[r - s.lastHomeAndAway - 1]?.label : undefined) ?? `R${r}`;
 }
+
+/** First and last home-and-away rounds of a season. */
+export const homeAndAway = (season: number) => ({ first: SEASONS[season]?.firstRound ?? 1, last: SEASONS[season]?.lastHomeAndAway ?? 24 });

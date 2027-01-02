@@ -1,6 +1,6 @@
 import { CURVE_FROM, CURVE_TO, type CareerCurve, type CurvePoint } from '@/lib/careercurve';
 
-const W = 640, H = 270, L = 40, R = 14, T = 16, B = 34;
+const W = 430, H = 262, L = 34, R = 16, T = 14, B = 26;
 
 /** Career line chart: his seasons (solid), most likely path to 32 (dashed) inside a range of outcomes, similar players (grey). */
 export function CareerCurveChart({ c, lineName, name }: { c: CareerCurve; lineName: string; name: string }) {
@@ -15,7 +15,7 @@ export function CareerCurveChart({ c, lineName, name }: { c: CareerCurve; lineNa
   const yTicks: number[] = [];
   for (let v = lo; v <= hi; v += hi - lo > 60 ? 20 : 10) yTicks.push(v);
   const xTicks: number[] = [];
-  for (let a = CURVE_FROM; a <= toAge; a += 2) xTicks.push(a);
+  for (let a = CURVE_FROM; a <= toAge; a += toAge - CURVE_FROM > 12 ? 4 : 2) xTicks.push(a);
   const peakProj = c.projected.slice(1).reduce<CurvePoint | null>((m, p) => (!m || p.avg > m.avg ? p : m), null);
   const cone = c.cone.length > 1 ? c.cone : [];
   const conePath = cone.length
@@ -30,23 +30,22 @@ export function CareerCurveChart({ c, lineName, name }: { c: CareerCurve; lineNa
         {c.prime && (
           <g>
             <rect x={x(c.prime[0] - 0.5)} y={T} width={x(c.prime[1] + 0.5) - x(c.prime[0] - 0.5)} height={H - T - B} fill="#1f6b3a" opacity=".07" />
-            <text x={(x(c.prime[0] - 0.5) + x(c.prime[1] + 0.5)) / 2} y={H - B - 6} textAnchor="middle" style={{ font: '600 10px var(--mono)', fill: '#1f6b3a', letterSpacing: '.08em' }}>PRIME</text>
+            <text x={(x(c.prime[0] - 0.5) + x(c.prime[1] + 0.5)) / 2} y={H - B - 6} textAnchor="middle" style={{ font: '600 12px var(--font)', fill: '#1f6b3a', letterSpacing: '.08em' }}>Prime</text>
           </g>
         )}
         {yTicks.map((v) => (
           <g key={v}>
             <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--line)" />
-            <text x={L - 6} y={y(v) + 3.5} textAnchor="end" style={{ font: '10px var(--mono)', fill: 'var(--muted)' }}>{v}</text>
+            <text x={L - 6} y={y(v) + 3.5} textAnchor="end" style={{ font: '12px var(--font)', fill: 'var(--muted)' }}>{v}</text>
           </g>
         ))}
         {xTicks.map((a) => (
-          <text key={a} x={x(a)} y={H - B + 16} textAnchor="middle" style={{ font: '10px var(--mono)', fill: 'var(--muted)' }}>{a}</text>
+          <text key={a} x={x(a)} y={H - B + 16} textAnchor="middle" style={{ font: '12px var(--font)', fill: 'var(--muted)' }}>{a}</text>
         ))}
-        <text x={(L + W - R) / 2} y={H - 4} textAnchor="middle" style={{ font: '10px var(--mono)', fill: 'var(--muted)' }}>AGE</text>
         {c.nowAge != null && c.nowAge >= CURVE_FROM && c.nowAge <= toAge && (
           <g>
             <line x1={x(c.nowAge)} x2={x(c.nowAge)} y1={T} y2={H - B} stroke="var(--muted)" strokeDasharray="2 3" opacity=".6" />
-            <text x={c.nowAge >= toAge - 1 ? x(c.nowAge) - 4 : x(c.nowAge) + 4} y={H - B - 6} textAnchor={c.nowAge >= toAge - 1 ? 'end' : 'start'} style={{ font: '10px var(--mono)', fill: 'var(--muted)' }}>now</text>
+            <text x={c.nowAge >= toAge - 1 ? x(c.nowAge) - 4 : x(c.nowAge) + 4} y={H - B - 6} textAnchor={c.nowAge >= toAge - 1 ? 'end' : 'start'} style={{ font: '12px var(--font)', fill: 'var(--muted)' }}>now</text>
           </g>
         )}
         {c.similar.length > 1 && <path d={path(c.similar)} fill="none" stroke="#9aa39b" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" opacity=".8" />}
@@ -55,8 +54,8 @@ export function CareerCurveChart({ c, lineName, name }: { c: CareerCurve; lineNa
             <path d={conePath} fill="#1f6b3a" opacity=".12" />
             <path d={cone.map((k, i) => `${i ? 'L' : 'M'}${x(k.age).toFixed(1)},${y(k.hi).toFixed(1)}`).join(' ')} fill="none" stroke="#1f6b3a" strokeWidth="1" strokeDasharray="2 4" opacity=".7" />
             <path d={cone.map((k, i) => `${i ? 'L' : 'M'}${x(k.age).toFixed(1)},${y(k.lo).toFixed(1)}`).join(' ')} fill="none" stroke="#1f6b3a" strokeWidth="1" strokeDasharray="2 4" opacity=".7" />
-            {bestCase && bestCase.hi > (peakProj?.avg ?? 0) + 2 && <text x={x(bestCase.age)} y={y(bestCase.hi) - 7} textAnchor="middle" style={{ font: '600 10px var(--mono)', fill: '#1f6b3a' }}>best case {Math.round(bestCase.hi)}</text>}
-            {lowAt && lowAt.lo < (peakProj?.avg ?? 999) - 2 && <text x={x(lowAt.age)} y={y(lowAt.lo) + 14} textAnchor="middle" style={{ font: '10px var(--mono)', fill: '#1f6b3a' }}>low end {Math.round(lowAt.lo)}</text>}
+            {bestCase && bestCase.hi > (peakProj?.avg ?? 0) + 2 && <text x={x(bestCase.age)} y={y(bestCase.hi) - 7} textAnchor="middle" style={{ font: '600 12px var(--font)', fill: '#1f6b3a' }}>best case {Math.round(bestCase.hi)}</text>}
+            {lowAt && lowAt.lo < (peakProj?.avg ?? 999) - 2 && <text x={x(lowAt.age)} y={y(lowAt.lo) + 14} textAnchor="middle" style={{ font: '12px var(--font)', fill: '#1f6b3a' }}>low end {Math.round(lowAt.lo)}</text>}
           </g>
         )}
         {c.projected.length > 1 && <path d={path(c.projected)} fill="none" stroke="#1f6b3a" strokeWidth="2.5" strokeDasharray="6 5" strokeLinecap="round" />}
@@ -69,7 +68,7 @@ export function CareerCurveChart({ c, lineName, name }: { c: CareerCurve; lineNa
         {c.projected.slice(1).map((p) => (
           <circle key={p.age} cx={x(p.age)} cy={y(p.avg)} r="2.5" fill="var(--bg, #fff)" stroke="#1f6b3a" strokeWidth="1.5"><title>{`Projected at ${p.age}: ${Math.round(p.avg)}`}</title></circle>
         ))}
-        {peakProj && <text x={x(peakProj.age)} y={y(peakProj.avg) - 9 < T + 22 ? y(peakProj.avg) + 18 : y(peakProj.avg) - 9} textAnchor="middle" style={{ font: '600 10px var(--mono)', fill: '#1f6b3a' }}>{Math.round(peakProj.avg)}</text>}
+        {peakProj && <text x={x(peakProj.age)} y={y(peakProj.avg) - 9 < T + 22 ? y(peakProj.avg) + 18 : y(peakProj.avg) - 9} textAnchor="middle" style={{ font: '600 12px var(--font)', fill: '#1f6b3a' }}>{Math.round(peakProj.avg)}</text>}
       </svg>
       <figcaption style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px', fontSize: 12 }} className="muted">
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="#1f6b3a" strokeWidth="3" /></svg>{name}</span>
