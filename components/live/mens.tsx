@@ -309,6 +309,7 @@ export function PlayerSheet({ open, onClose, gameByClub, now }: { open: ProfileO
         </div>
         {!pre && <div className="mx-statline">{([['K', l.st.k], ['HB', l.st.h], ['D', l.st.k + l.st.h], ['M', l.st.m], ['T', l.st.t], ['G', l.st.g], ['B', l.st.b], ['HO', l.st.ho], ['TOG%', p.tog]] as [string, number][]).filter(([k, v]) => k !== 'HO' || v).map(([k, v]) => <span key={k}><b className="rh-mono">{v}</b><em>{k}</em></span>)}</div>}
         {l.injured && <span className="rh-down" style={{ fontSize: 12.5 }}>Injured during the game.</span>}
+        <div className="mx-sh-sec"><span className="rh-k">Heat map</span><span className="rh-dim" style={{ fontSize: 13 }}>{pre ? 'His heat map shows here after his game.' : 'Heat maps come from the AFL once the real 2027 games are played. This round is simulated.'}</span></div>
         </>} />
 
         <a href={`/players/${p.id}`} className="rh-btn go lg" style={{ alignSelf: 'stretch' }}>Open full profile →</a>

@@ -16,7 +16,7 @@
 .pt-3 .pc-distl { grid-template-columns: minmax(0, 1fr); font-size: 14px; gap: 6px; } .pt-3 .pc-distl div { flex-direction: row; justify-content: space-between; } .pt-3 .pc-distl b { font: 600 14px var(--font); }
 .pt-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
 .pt-str { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: stretch; } .pt-attr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
-.pc-cols.pc-three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } .pc-cols.pc-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .pc-three .pc-col, .pc-duo .pc-col { gap: 14px; }
+.pc-cols.pc-three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } .pc-three .pc-col { gap: 14px; }
 .pt-stars { display: flex; flex-wrap: wrap; gap: 6px 28px; font-size: 14px; } .pt-stars span { display: inline-flex; gap: 8px; align-items: center; }
 .ml-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 18px; }
 .ml-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: #3a423c; } .ml-key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
@@ -33,7 +33,7 @@
 .ml-q { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .ml-q div { background: #f4f6f1; border-radius: 9px; padding: 7px 10px; font-size: 13px; } .ml-q b { display: block; font-size: 17px; }
 .ml-heat { margin-top: 12px; max-width: 320px; } .ml-m { display: none; }
 @media (max-width: 1000px) {
-  .pt-3, .pt-2, .pt-str, .pc-cols.pc-three, .pc-cols.pc-duo { grid-template-columns: minmax(0, 1fr); } .ml-t { display: none; } .ml-m { display: block; }
+  .pt-3, .pt-2, .pt-str, .pc-cols.pc-three { grid-template-columns: minmax(0, 1fr); } .ml-t { display: none; } .ml-m { display: block; }
   .ml-m > div { border-top: 1px solid var(--line-soft); } .ml-m > div > button { width: 100%; display: flex; flex-direction: column; gap: 7px; text-align: left; border: 0; background: none; padding: 11px 0; font: 400 14px var(--font); color: inherit; cursor: pointer; }
   .ml-r { display: flex; align-items: center; gap: 10px; } .ml-r > b:first-child { min-width: 34px; } .ml-r .ml-sc { margin-left: auto; } .ml-w { font-size: 13px; }
   .ml-det { grid-template-columns: minmax(0, 1fr); padding: 4px 0 16px; border-radius: 0; } .ml-heat { max-width: none; } .ml-ln { grid-template-columns: 76px 106px minmax(0, 1fr) 30px; gap: 8px; }

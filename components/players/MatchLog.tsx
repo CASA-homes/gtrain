@@ -3,6 +3,7 @@
 import { Fragment, useState } from 'react';
 import { ClubDot } from '@/components/bits';
 import { CLUBS } from '@/lib/clubs';
+import { aflSized } from '@/lib/photos';
 import { tone } from '@/components/PlayerCard';
 
 export interface LogGame { n: number; rd: string; opp: string; venue: string; score: number; tog: number; k: number; h: number; m: number; t: number; ho: number; ff: number; fa: number; g: number; b: number; q: number[]; heat: string | null }
@@ -45,7 +46,7 @@ export function MatchLog({ years, name }: { years: LogYear[]; name: string }) {
         <div>
           {hasQ && <><h4>By quarter</h4><div className="ml-q">{g.q.map((v, i) => <div key={i}><span className="muted">Q{i + 1}</span><b>{v}</b></div>)}</div></>}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {g.heat && <img src={g.heat} alt={`${name}'s heat map, ${g.rd} v ${CLUBS[g.opp]?.name ?? g.opp}`} className="pc-heat ml-heat" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
+          {g.heat && <img src={aflSized(g.heat, 480) ?? g.heat} alt={`${name}'s heat map, ${g.rd} v ${CLUBS[g.opp]?.name ?? g.opp}`} className="pc-heat ml-heat" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
         </div>
       </div>
     );

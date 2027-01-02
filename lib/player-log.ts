@@ -2,7 +2,6 @@
 import log from '@/lib/player-log.json';
 import games from '@/lib/player-games.json';
 import { aflRound, PLAYER_GAMES_SEASON } from '@/lib/afl-rounds';
-import { heatMapUrl } from '@/lib/heat';
 import type { LogGame, LogYear } from '@/components/players/MatchLog';
 
 const L = (log as unknown as { players: Record<string, (number | string | null)[][]> }).players;
@@ -19,7 +18,7 @@ export function matchLog(dfsId: string | null | undefined): LogYear[] {
     const hm = y === PLAYER_GAMES_SEASON ? heat.get(rd) : null;
     (by.get(y) ?? by.set(y, []).get(y)!).push({
       n: rd, rd: aflRound(y, rd), opp: String(opp ?? ''), venue: String(venue ?? ''), score, tog, k, h, m, t, ho, ff, fa, g, b, q: [q1, q2, q3, q4],
-      heat: heatMapUrl(y, hm, no),
+      heat: hm && no ? `https://s.afl.com.au/heatmaps/${y}/match-${hm}-${no}.png` : null,
     });
   }
   return [...by].sort((a, b) => b[0] - a[0]).map(([year, g]) => ({ year, games: g.sort((a, b) => b.n - a.n) }));

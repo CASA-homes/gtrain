@@ -2,7 +2,7 @@
 import { useState } from 'react';
 
 import { aflRound } from '@/lib/afl-rounds';
-import { heatMapUrl, SHOW_HEAT_MAPS } from '@/lib/heat';
+import { aflSized } from '@/lib/photos';
 /** One 2026 game: round, opponent, venue, score, TOG %, CBA %, Q1–Q4 points, possessions by zone (D50, D-mid, A-mid, A50), heat map id. */
 export type CardGame = [number | null, string | null, string | null, number, number | null, number | null, number | null, number | null, number | null, number | null,
   number | null, number | null, number | null, number | null, string | null];
@@ -157,7 +157,7 @@ export function PlayerCard({ playerNo, games, prev, pct, lineName, poolNote, sea
   const vens = split(1, 3).sort((a, b) => b.gm - a.gm).slice(0, 5);
 
   const heat = heatIdx >= 0 ? games[heatIdx] : null;
-  const heatUrl = heatMapUrl(2026, heat?.[14], playerNo);
+  const heatUrl = heat?.[14] && playerNo ? aflSized(`https://s.afl.com.au/heatmaps/2026/match-${heat[14]}-${playerNo}.png`, 480) : null;
   const oRow = (o: { k: string; avg: number; gm: number }) => (
     <div key={o.k} className="pc-orow"><span>{o.k}</span><em>{o.gm} gm</em><b style={{ background: tone(o.avg)[0], color: tone(o.avg)[1] }}>{o.avg}</b></div>
   );
@@ -174,7 +174,7 @@ export function PlayerCard({ playerNo, games, prev, pct, lineName, poolNote, sea
     </>
   );
   return (
-    <div className={`pc-cols ${SHOW_HEAT_MAPS ? 'pc-three' : 'pc-duo'}`}>
+    <div className="pc-cols pc-three">
       <div className="pc-col">
       <Card o={5} title={ballView === 'where' && zt > 0 ? 'Where he wins the ball' : 'TOG v score'} note={ballView === 'where' && zt > 0 ? `${zt} possessions in 2026` : `time on ground ${Math.round(mean(togs))}% · last 5: ${Math.round(mean(last5.map((g) => g[4] ?? 0)))}%`}>
         {zt > 0 && (
@@ -249,7 +249,7 @@ export function PlayerCard({ playerNo, games, prev, pct, lineName, poolNote, sea
         );
       })()}
       </div>
-      {SHOW_HEAT_MAPS && <div className="pc-col">
+      <div className="pc-col">
       <Card o={4} title="Heat map" note={heat ? `${rnd(heat[0])} v ${heat[1]} · ${heat[3]} points` : undefined}>
         {heatUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -266,7 +266,7 @@ export function PlayerCard({ playerNo, games, prev, pct, lineName, poolNote, sea
         <p className="pc-note" style={{ fontSize: 11 }}>AFL heat map: red is where he spent the most time. His team attacks left to right in the first half; use it for role, not direction.</p>
       </Card>
 
-      </div>}
+      </div>
     </div>
   );
 }
