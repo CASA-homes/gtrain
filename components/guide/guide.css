@@ -16,7 +16,7 @@
 .tu-card { border: 1px solid var(--line); border-radius: 16px; background: #fbfcfa; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .tu-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .tu-h b { font-size: 15px; } .tu-h span { font-size: 12.5px; color: var(--muted); }
 .tu-row { display: flex; align-items: center; gap: 10px; min-height: 34px; }
-.tu-row > span { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; } .tu-row b { font-size: 14.5px; font-weight: 600; } .tu-row small { font-size: 12.5px; color: var(--muted); }
+.tu-row > .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; } .tu-row b { font-size: 14.5px; font-weight: 600; } .tu-row small { font-size: 12.5px; color: var(--muted); }
 .tu-row em { font: 600 14px var(--mono); }
 .tu-row.pick { padding: 10px 12px; border: 2px solid var(--khq-sage); border-radius: 12px; background: #fff; }
 .tu-tag { font: 600 12px var(--font); padding: 4px 9px; border-radius: 99px; min-width: 84px; text-align: center; white-space: nowrap; } .tu-tag.ok { background: #e2eee2; color: #1f5a36; } .tu-tag.red { background: #fbe3dd; color: #8a2815; }
@@ -50,6 +50,7 @@
 .gd-len { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; align-items: end; text-align: center; } .gd-len i { display: block; border-radius: 6px 6px 2px 2px; background: #a9c3ae; margin: 3px auto 5px; width: 70%; } .gd-len em { font: 600 13.5px var(--mono); } .gd-len span { font-size: 13px; color: var(--muted); }
 .gd-t { width: 100%; border-collapse: collapse; font-size: 14px; } .gd-t th { text-align: left; font-weight: 500; font-size: 12.5px; color: var(--muted); } .gd-t th, .gd-t td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--line-soft); } .gd-t td:first-child { font-weight: 600; }
 .gd-ol { margin: 0; padding-left: 20px; display: grid; gap: 7px; font-size: 14.5px; line-height: 1.45; }
+@media (min-width: 561px) { .tu { min-height: min(570px, calc(100dvh - 32px)); } }
 @media (max-width: 560px) {
   .tu-bg { padding: 0; place-items: end stretch; }
   .tu, .gd { max-width: none; max-height: calc(100dvh - env(safe-area-inset-top) - 20px); border-radius: 20px 20px 0 0; }

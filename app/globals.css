@@ -106,6 +106,9 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
 .nav .nav-short { display: none; }
 .nav-out button { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 
+/* The header has to hold one line on a laptop; Sign out is in the settings menu too. */
+@media (min-width: 641px) and (max-width: 1400px) { .nav-out { display: none; } }
+
 /* Phones: slim top row (brand, my club, sign out) and an icon tab strip underneath. */
 @media (max-width: 640px) {
   .nav { padding-top: env(safe-area-inset-top, 0px); }

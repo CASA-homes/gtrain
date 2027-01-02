@@ -68,7 +68,7 @@ export function Tutorial({ rules: r, auto, club }: { rules: GuideRules; auto: bo
       art: (
         <div className="tu-card">
           <div className="tu-h"><b>{club ?? 'Your club'}</b><span>End of {last}</span></div>
-          {SIGNED.map(([n, c, p, k, y]) => <div key={n} className="tu-row"><ClubDot code={c} size={20} /><span><b>{n}</b><small>{p}</small></span><em>{gk(k)}</em><i className="tu-tag ok">{yrs(y)} left</i></div>)}
+          {SIGNED.map(([n, c, p, k, y]) => <div key={n} className="tu-row"><ClubDot code={c} size={20} /><span className="tx"><b>{n}</b><small>{p}</small></span><em>{gk(k)}</em><i className="tu-tag ok">{yrs(y)} left</i></div>)}
           <div className="tu-more">+ {total - 1 - SIGNED.length} more signed</div>
         </div>
       ), next: 'Next',
@@ -79,7 +79,7 @@ export function Tutorial({ rules: r, auto, club }: { rules: GuideRules; auto: bo
       art: (
         <div className="tu-card">
           <div className="tu-h"><b>Free agents</b><span>Contracts expired</span></div>
-          {FREE.map(([n, c, p, k]) => <div key={n} className="tu-row"><ClubDot code={c} size={20} /><span><b>{n}</b><small>{p}</small></span><em>{gk(k)}</em><i className="tu-tag red">Expired</i></div>)}
+          {FREE.map(([n, c, p, k]) => <div key={n} className="tu-row"><ClubDot code={c} size={20} /><span className="tx"><b>{n}</b><small>{p}</small></span><em>{gk(k)}</em><i className="tu-tag red">Expired</i></div>)}
         </div>
       ), next: 'Next',
     },
@@ -90,7 +90,7 @@ export function Tutorial({ rules: r, auto, club }: { rules: GuideRules; auto: bo
         <div className="tu-card">
           <div className="tu-two"><div><span>Keepers</span><b>{total - 1} <small>of {total}</small></b></div><div><span>Cap room</span><b className="up">{gk(ROOM)}</b></div></div>
           <CapLine add={0} />
-          <div className="tu-row pick"><ClubDot code={LH.club} size={24} /><span><b>{LH.name}</b><small>{LH.pos} · {LH.age} · averaged {LH.avg}</small></span><em>{gk(LH.value)}</em></div>
+          <div className="tu-row pick"><ClubDot code={LH.club} size={24} /><span className="tx"><b>{LH.name}</b><small>{LH.pos} · {LH.age} · averaged {LH.avg}</small></span><em>{gk(LH.value)}</em></div>
         </div>
       ), next: 'Offer him a contract',
     },
@@ -165,7 +165,7 @@ export function Tutorial({ rules: r, auto, club }: { rules: GuideRules; auto: bo
       art: (
         <>
           <div className="tu-card tu-deal">
-            <div className="tu-row"><ClubDot code={LH.club} size={28} /><span><b>{LH.name}</b><small>{LH.pos} · {club ?? 'Your club'}</small></span><i className="tu-tag ok">Signed ✓</i></div>
+            <div className="tu-row"><ClubDot code={LH.club} size={28} /><span className="tx"><b>{LH.name}</b><small>{LH.pos} · {club ?? 'Your club'}</small></span><i className="tu-tag ok">Signed ✓</i></div>
             <div className="tu-two three"><div><span>Salary</span><b>{gk(price)}</b></div><div><span>Years</span><b>{r.season === end ? end : `${r.season}–${String(end).slice(2)}`}</b></div><div><span>Clause</span><b>{clause == null ? 'None' : gkt(clause)}</b></div></div>
             <div className="tu-two"><div><span>Keepers</span><b>{total} <small>of {total}</small></b></div><div><span>Cap room left</span><b>{gk(ROOM - price)}</b></div></div>
           </div>
