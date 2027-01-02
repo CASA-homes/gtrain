@@ -126,7 +126,7 @@ export function Tutorial({ rules: r, auto, club }: { rules: GuideRules; auto: bo
     },
     {
       t: 'Can a rival take him?',
-      body: <p>A <b>release clause</b> is the price, in KT, a rival has to pay to go after him. It’s set by his value. The harder he is to poach, the more salary he costs you.</p>,
+      body: <p>A <b>release clause</b> is the price, in KT, a rival has to pay to go after him. It’s set by his value, and climbs if he does. The harder he is to poach, the more salary he costs you.</p>,
       art: (
         <div className="tu-card">
           <div className="tu-tiers" role="radiogroup" aria-label="Release clause">

@@ -58,7 +58,7 @@ export function Guide({ rules: r, teamId }: { rules: GuideRules; teamId: number 
             <div className="gd-len">{lens.map((y) => <div key={y}><em>{gk(gPrice(r, eg, y))}</em><i style={{ height: `${(gPrice(r, eg, y) / gPrice(r, eg, 1)) * 54}px` }} /><span>{y} yr{y > 1 ? 's' : ''}</span></div>)}</div>
             <p>The risk is a player who goes backwards. Release him early and half his salary stays on your cap this season, then 20% for each year left.</p>
             <h3>Release clauses</h3>
-            <p>A clause is the KT a rival pays to go after your player. For a {gk(eg)} player on 3 years:</p>
+            <p>A clause is the KT a rival pays to go after your player. It’s set by his value and climbs as he does. For a {gk(eg)} player on 3 years:</p>
             <table className="gd-t"><thead><tr><th>Clause</th><th>You pay him</th><th>Rival pays</th></tr></thead><tbody>
               <tr><td>Standard</td><td>{gk(gPrice(r, eg, 3))}</td><td>{gkt(clause)}</td></tr>
               <tr><td>High</td><td>{gk(gPrice(r, eg, 3, 'high'))}</td><td>{gkt(gClause(r, eg, 'high')!)}</td></tr>

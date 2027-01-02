@@ -56,7 +56,7 @@ function steps(setup: boolean, keeperCap: number, softCap: number, deadline: str
             <li><b>High:</b> +{c.highPrem}% salary. Clause is {perK(c.high)} KT per $1k ({ktFmt(eg * perK(c.high))} for a ${eg}k player).</li>
             <li><b>No clause</b> <span aria-hidden="true">🔒</span>: +{c.nonePrem}% salary. Nobody can buy him.</li>
           </ul>
-          <p style={{ margin: '6px 0 0' }}>The clause follows his market value, so a player in form gets dearer to poach. Draftees have no clause until the mid-season window. Rising young players on a standard clause are the ones rivals target.</p>
+          <p style={{ margin: '6px 0 0' }}>The clause climbs with his market value and never drops below where you signed it, so a player in form gets dearer to poach. Draftees have no clause until the mid-season window. Rising young players on a standard clause are the ones rivals target.</p>
         </>
       ),
     },
